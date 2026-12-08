@@ -1,8 +1,9 @@
-// A Theme as a shadcn `registry:theme` item: `shadcn add @fma-ds/theme-<name>`
+// A Theme as a shadcn `registry:theme` item: `shadcn add <namespace>/theme-<name>`
 // writes cssVars.light/dark into the consumer's :root/.dark and cssVars.theme
 // into its @theme block. Same shape tweakcn serves from /r/themes/<id>.json.
 
 import type { RegistryItem } from "@fma-ds/registry";
+import { DISTRIBUTION } from "@fma-ds/registry/distribution";
 import { softBase } from "./contrast";
 import { themeFontPackages } from "./fonts";
 import { COLOR_TOKENS, type Theme, type ThemeMode } from "./schema";
@@ -46,7 +47,7 @@ export function themeRegistryItem(theme: Theme): RegistryItem {
     type: "registry:theme",
     title: theme.title,
     description: theme.description,
-    author: "@fma-ds/ds",
+    author: `${DISTRIBUTION.namespace}/ds`,
     categories: ["theme"],
     ...(fonts.unpackaged.length > 0 && {
       docs: `This theme also uses ${fonts.unpackaged.join(", ")}, which isn't installed for you. Load ${fonts.unpackaged.length > 1 ? "them" : "it"} in your app, e.g. with next/font/google, @fontsource or a <link> to fonts.googleapis.com.`,

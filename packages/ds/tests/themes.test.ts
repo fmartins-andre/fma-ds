@@ -11,7 +11,7 @@ import { checkContrast } from "@/lib/theme/contrast";
 import { themeFontPackages } from "@/lib/theme/fonts";
 import { parseCssVars } from "@/lib/theme/parse";
 import { COLOR_TOKENS, ThemeSchema } from "@/lib/theme/schema";
-import { DEFAULT_THEME, THEMES } from "@/themes/index";
+import { ALL_THEMES, DEFAULT_THEME } from "@/themes/index";
 import { processThemes } from "../scripts/gen-registry-json";
 import { REQUIRED_TOKENS } from "./required-tokens";
 
@@ -24,13 +24,13 @@ it("COLOR_TOKENS is the same contract as tests/required-tokens.ts", () => {
   expect([...COLOR_TOKENS]).toEqual(REQUIRED_TOKENS);
 });
 
-it("src/themes/index.ts lists every theme file, default first", () => {
-  expect(THEMES.map((theme) => `${theme.name}.json`).sort()).toEqual([...files].sort());
+it("src/themes/index.ts finds every theme file, default first", () => {
+  expect(ALL_THEMES.map((theme) => `${theme.name}.json`).sort()).toEqual([...files].sort());
   expect(DEFAULT_THEME.name).toBe("default");
 });
 
 it("every theme becomes a registry item", () => {
-  expect(processThemes(UI_ROOT).map((item) => item.name)).toEqual(
+  expect(processThemes(UI_ROOT, "*").map((item) => item.name)).toEqual(
     files.map((file) => `theme-${file.replace(/\.json$/, "")}`).sort(),
   );
 });

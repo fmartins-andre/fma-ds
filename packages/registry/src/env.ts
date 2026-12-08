@@ -10,7 +10,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 
-const ROOT_ENV_FILE = join(import.meta.dirname, "..", "..", "..", ".env");
+/** The repository root (where .env and distribution.json live). */
+export const REPO_ROOT = join(import.meta.dirname, "..", "..", "..");
+const ROOT_ENV_FILE = join(REPO_ROOT, ".env");
 
 const SITE_URL_HELP =
   "public URL where apps/web is deployed, e.g. https://ui.example.com — the registry's " +

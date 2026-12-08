@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { HAS_WEB, WEB_DIR } from "./web-dir";
 
 const COMPONENT_CATEGORIES = [
   "buttons",
@@ -36,11 +37,8 @@ describe("item categories", () => {
     expect(ALLOWED[item.type]).toContain(item.categories?.[0]);
   });
 
-  it("the site has a title for every component category", () => {
-    const site = readFileSync(
-      join(__dirname, "..", "..", "..", "apps", "web", "src", "site", "registry.ts"),
-      "utf8",
-    );
+  it.skipIf(!HAS_WEB)("the site has a title for every component category", () => {
+    const site = readFileSync(join(WEB_DIR, "src", "site", "registry.ts"), "utf8");
     const titles = /CATEGORY_TITLES[^{]*\{([^}]*)\}/.exec(site)?.[1] ?? "";
     const keys = [...titles.matchAll(/^\s*"?([a-z-]+)"?:/gm)].map((match) => match[1]);
     expect(keys.sort()).toEqual([...COMPONENT_CATEGORIES].sort());
