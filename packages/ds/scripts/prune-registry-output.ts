@@ -18,11 +18,25 @@ export function orphanOutputs(itemNames: string[], files: string[]): string[] {
   return files.filter((file) => file.endsWith(".json") && !expected.has(file));
 }
 
-export function readOrphanOutputs(): string[] {
+function registryItemNames(): string[] {
   const registry: { items: { name: string }[] } = JSON.parse(readFileSync(REGISTRY_FILE, "utf8"));
-  return orphanOutputs(
-    registry.items.map((item) => item.name),
-    readdirSync(OUTPUT_DIR),
+  return registry.items.map((item) => item.name);
+}
+
+// Only files shadcn wrote count: a registryOutDir pointing at a source folder by
+// mistake must never cost its package.json or tsconfig.json.
+function isRegistryItemFile(path: string): boolean {
+  try {
+    const { $schema } = JSON.parse(readFileSync(path, "utf8"));
+    return typeof $schema === "string" && $schema.endsWith("/registry-item.json");
+  } catch {
+    return false;
+  }
+}
+
+export function readOrphanOutputs(dir = OUTPUT_DIR, itemNames = registryItemNames()): string[] {
+  return orphanOutputs(itemNames, readdirSync(dir)).filter((file) =>
+    isRegistryItemFile(join(dir, file)),
   );
 }
 

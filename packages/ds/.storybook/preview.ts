@@ -1,3 +1,4 @@
+import { namespacedItem } from "@fma-ds/registry/distribution";
 import type { Preview } from "@storybook/react-vite";
 import { createElement } from "react";
 import { configure } from "storybook/test";
@@ -66,7 +67,7 @@ const preview: Preview = {
       },
     },
     themePreset: {
-      description: "Curated theme from src/themes (published as @fma-ds/theme-<name>)",
+      description: `Curated theme from src/themes (published as ${namespacedItem("theme-<name>")})`,
       toolbar: {
         icon: "paintbrush",
         dynamicTitle: true,

@@ -20,8 +20,8 @@ export const DistributionSchema = z.object({
   registryOutDir: z
     .string()
     .refine(
-      (dir) => dir.length > 0 && !dir.startsWith("/") && !dir.split("/").includes(".."),
-      "must be a path relative to the repo root, without ..",
+      (dir) => dir.split("/").every((part) => part !== "" && part !== "." && part !== ".."),
+      "must be a folder path relative to the repo root (no leading /, ., .. or empty parts)",
     )
     .describe("where `shadcn build` writes the published <item>.json files"),
   themes: z

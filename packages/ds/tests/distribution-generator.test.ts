@@ -16,7 +16,7 @@ vi.mock("@fma-ds/registry/distribution", async (importOriginal) => {
   return { ...real, DISTRIBUTION, namespacedItem: (name: string) => `@acme/${name}` };
 });
 
-const { processComponent } = await import("../scripts/gen-registry-json");
+const { processComponent, processThemes } = await import("../scripts/gen-registry-json");
 const { installedImport } = await import("../scripts/story-snippets");
 const { OUTPUT_DIR } = await import("../scripts/prune-registry-output");
 const { registryBuildArgs } = await import("../scripts/registry-build");
@@ -30,6 +30,12 @@ describe("another distribution", () => {
     expect(item?.registryDependencies?.length).toBeGreaterThan(0);
     expect(item?.registryDependencies?.every((d) => d.startsWith("@acme/"))).toBe(true);
     expect(JSON.stringify(item)).not.toContain("fma-ds");
+  });
+
+  it("theme items carry the fork's author", () => {
+    const themes = processThemes(join(import.meta.dirname, ".."), "*");
+    expect(themes.length).toBeGreaterThan(0);
+    expect(themes.every((item) => item.author === "@acme/ds")).toBe(true);
   });
 
   it("copyable code imports from the fork's folders", () => {
