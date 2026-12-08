@@ -26,6 +26,7 @@ export const GOOGLE_FONTS: Record<FontCategory, string[]> = {
     "DM Sans",
     "Manrope",
     "Nunito",
+    "Nunito Sans",
     "Figtree",
     "Work Sans",
     "IBM Plex Sans",
