@@ -114,6 +114,7 @@ describe("fonts", () => {
   it("maps catalog families to @fontsource packages and their weights", () => {
     expect(fontsourcePackage("Source Serif 4")).toBe("@fontsource/source-serif-4");
     expect(fontsourcePackage("Some Custom")).toBeNull();
+    expect(fontsourcePackage("Nunito Sans")).toBe("@fontsource/nunito-sans");
     expect(themeFontPackages({ fonts: { sans: "Lato, sans-serif" } })).toEqual({
       dependencies: ["@fontsource/lato@^5.3.0"],
       imports: ["@fontsource/lato/400.css", "@fontsource/lato/700.css"],
