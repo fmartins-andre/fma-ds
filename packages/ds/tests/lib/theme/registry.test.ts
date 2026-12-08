@@ -11,10 +11,11 @@ import {
 import { themeRegistryItem } from "@/lib/theme/registry";
 import { COLOR_TOKENS } from "@/lib/theme/schema";
 import { shadowScale, TAILWIND_SHADOWS } from "@/lib/theme/shadows";
-import { DEFAULT_THEME, getTheme } from "@/themes/index";
+import { ALL_THEMES, DEFAULT_THEME } from "@/themes/index";
 
+// Fixtures come from every theme file, published by this distribution or not.
 // biome-ignore lint/style/noNonNullAssertion: curated theme exists
-const violet = getTheme("violet-bloom")!;
+const violet = ALL_THEMES.find((theme) => theme.name === "violet-bloom")!;
 
 describe("themeRegistryItem", () => {
   it("is a namespaced registry:theme item with no files", () => {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { mixColors } from "@/lib/theme/color";
 import { TONE_MIX } from "@/lib/theme/contrast";
 import { deriveToneText } from "@/lib/theme/tone-text";
-import { DEFAULT_THEME, THEMES } from "@/themes/index";
+import { ALL_THEMES, DEFAULT_THEME } from "@/themes/index";
 
 describe("deriveToneText", () => {
   it("starts from half tone, half foreground", () => {
@@ -20,7 +20,7 @@ describe("deriveToneText", () => {
   });
 
   it("moves only L when the mix fails", () => {
-    const kodama = THEMES.find((theme) => theme.name === "kodama-grove");
+    const kodama = ALL_THEMES.find((theme) => theme.name === "kodama-grove");
     if (!kodama) throw new Error("kodama-grove missing");
     expect(deriveToneText(kodama.light, "primary", "light")).toBe("oklch(0.471 0.062 106.4)");
   });

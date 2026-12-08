@@ -7,7 +7,7 @@ import { generateIndexCss, generateThemeCss } from "@/lib/theme/css";
 import { parseCssVars, parseThemeInput, themeFromCssVars } from "@/lib/theme/parse";
 import { themeRegistryItem } from "@/lib/theme/registry";
 import { deriveToneText } from "@/lib/theme/tone-text";
-import { DEFAULT_THEME, getTheme, THEMES } from "@/themes/index";
+import { ALL_THEMES, DEFAULT_THEME, getTheme, THEMES } from "@/themes/index";
 
 const identity = { name: "imported", title: "Imported" };
 const STYLES = join(__dirname, "..", "..", "..", "src", "styles.css");
@@ -260,7 +260,10 @@ describe("themeFromCssVars defaults", () => {
 
 describe("parseThemeInput", () => {
   // biome-ignore lint/style/noNonNullAssertion: curated theme exists
-  const violet = { ...getTheme("violet-bloom")!, letterSpacing: "0.01em" };
+  const violet = {
+    ...ALL_THEMES.find((theme) => theme.name === "violet-bloom")!,
+    letterSpacing: "0.01em",
+  };
 
   it("round-trips our own CSS export", () => {
     const theme = parseThemeInput(generateThemeCss(violet), DEFAULT_THEME, {

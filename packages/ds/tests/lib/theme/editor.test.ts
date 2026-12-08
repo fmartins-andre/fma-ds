@@ -10,10 +10,11 @@ import {
   themeEditorReducer,
 } from "@/lib/theme/editor";
 import type { Theme } from "@/lib/theme/schema";
-import { DEFAULT_THEME, getTheme } from "@/themes/index";
+import { ALL_THEMES, DEFAULT_THEME } from "@/themes/index";
 
+// Fixtures come from every theme file, published by this distribution or not.
 // biome-ignore lint/style/noNonNullAssertion: curated theme exists
-const violet = getTheme("violet-bloom")!;
+const violet = ALL_THEMES.find((theme) => theme.name === "violet-bloom")!;
 
 const withRadius = (radius: string) => (theme: Theme) => ({ ...theme, radius });
 
