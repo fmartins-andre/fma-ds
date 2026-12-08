@@ -259,8 +259,8 @@ describe("themeFromCssVars defaults", () => {
 });
 
 describe("parseThemeInput", () => {
-  // biome-ignore lint/style/noNonNullAssertion: curated theme exists
   const violet = {
+    // biome-ignore lint/style/noNonNullAssertion: curated theme exists
     ...ALL_THEMES.find((theme) => theme.name === "violet-bloom")!,
     letterSpacing: "0.01em",
   };
