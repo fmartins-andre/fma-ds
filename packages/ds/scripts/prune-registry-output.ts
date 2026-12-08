@@ -1,4 +1,4 @@
-// `shadcn build` only writes apps/web/public/r/<item>.json, never deletes. When
+// `shadcn build` only writes <registryOutDir>/<item>.json (distribution.json), never deletes. When
 // an item leaves src/, its JSON would stay behind and keep it installable from
 // the published site. Runs after `registry:build` and removes every .json in
 // the output that isn't an item of registry.json (or registry.json itself).
@@ -7,8 +7,10 @@
 
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { DISTRIBUTION } from "@fma-ds/registry/distribution";
+import { REPO_ROOT } from "@fma-ds/registry/env";
 
-export const OUTPUT_DIR = join(import.meta.dirname, "..", "..", "..", "apps", "web", "public", "r");
+export const OUTPUT_DIR = join(REPO_ROOT, DISTRIBUTION.registryOutDir);
 const REGISTRY_FILE = join(import.meta.dirname, "..", "registry.json");
 
 export function orphanOutputs(itemNames: string[], files: string[]): string[] {

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { DISTRIBUTION } from "@fma-ds/registry/distribution";
 import { describe, expect, it } from "vitest";
 import {
   detectNpmDependencies,
@@ -12,6 +13,8 @@ import {
   processModule,
   withVersion,
 } from "../scripts/gen-registry-json";
+
+const DIR = DISTRIBUTION.installDir;
 
 describe("detectNpmDependencies", () => {
   it("collects real npm package imports", () => {
@@ -100,7 +103,7 @@ describe("detectRegistryDependencies", () => {
   });
 });
 
-// Built from the real sources: everything installs under "fma-ds" folders and
+// Built from the real sources: everything installs under the installDir folders and
 // depends on other items through the namespace, so a consumer's official
 // shadcn components can't overwrite or stand in for ours.
 describe("generated items", () => {
@@ -110,28 +113,28 @@ describe("generated items", () => {
     return processModule(module);
   };
 
-  it("installs components into components/fma-ds with namespaced dependencies", () => {
+  it("installs components into components/<installDir> with namespaced dependencies", () => {
     const item = processComponent("menubar");
     expect(item?.files).toEqual([
-      expect.objectContaining({ target: "components/fma-ds/menubar.tsx" }),
+      expect.objectContaining({ target: `components/${DIR}/menubar.tsx` }),
     ]);
     expect(item?.registryDependencies).toEqual([`${NAMESPACE}/dropdown-menu`, `${NAMESPACE}/tone`]);
   });
 
-  it("installs hooks and libs into hooks/fma-ds and lib/fma-ds", () => {
+  it("installs hooks and libs into hooks/<installDir> and lib/<installDir>", () => {
     const hook = moduleItem("use-mask");
-    expect(hook.files.map((file) => file.target)).toEqual(["hooks/fma-ds/use-mask.ts"]);
+    expect(hook.files.map((file) => file.target)).toEqual([`hooks/${DIR}/use-mask.ts`]);
     expect(hook.registryDependencies).toEqual([`${NAMESPACE}/i18n`, `${NAMESPACE}/input-masks`]);
 
     const lib = moduleItem("input-masks");
-    expect(lib.files.map((file) => file.target)).toContain("lib/fma-ds/input-masks/cpf-mask.ts");
+    expect(lib.files.map((file) => file.target)).toContain(`lib/${DIR}/input-masks/cpf-mask.ts`);
   });
 
-  it("installs blocks into their own folder under components/fma-ds", () => {
+  it("installs blocks into their own folder under components/<installDir>", () => {
     const block = moduleItem("app-sidebar");
     expect(block.type).toBe("registry:block");
     expect(block.files.map((file) => file.target)).toContain(
-      "components/fma-ds/app-sidebar/app-sidebar.tsx",
+      `components/${DIR}/app-sidebar/app-sidebar.tsx`,
     );
     expect(block.registryDependencies).toContain(`${NAMESPACE}/sidebar`);
   });

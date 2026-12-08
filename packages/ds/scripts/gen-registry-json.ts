@@ -11,18 +11,21 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ComponentMeta, Registry, RegistryItem } from "@fma-ds/registry";
 import { ComponentMetaSchema } from "@fma-ds/registry";
+import { DISTRIBUTION, namespacedItem } from "@fma-ds/registry/distribution";
 import { readRegistryEnv } from "@fma-ds/registry/env";
 import { ThemeSchema, themeRegistryItem } from "../src/lib/theme/index";
 
 const CORE_DIR = "src/core";
 
-// Everything installs under "fma-ds" folders and depends on other items
-// through the "@fma-ds" namespace, so a consumer's official shadcn
-// components (components/ui, hooks, lib) can never overwrite or stand in for
-// ours. Consumers register the namespace in their components.json.
-export const NAMESPACE = "@fma-ds";
-const INSTALL_DIR = "fma-ds";
-const toRegistryDependency = (id: string) => `${NAMESPACE}/${id}`;
+// Everything installs under the distribution's folders ("fma-ds") and depends on
+// other items through its namespace ("@fma-ds"), both from distribution.json, so a
+// consumer's official shadcn components (components/ui, hooks, lib) can never
+// overwrite or stand in for ours. Consumers register the namespace in their
+// components.json.
+export const NAMESPACE = DISTRIBUTION.namespace;
+const INSTALL_DIR = DISTRIBUTION.installDir;
+const AUTHOR = `${NAMESPACE}/ds`;
+const toRegistryDependency = namespacedItem;
 
 // npm dependencies ship with the range from package.json ("pkg@^8.21.3"), so
 // consumers get the major these components were tested against, not whatever
@@ -56,8 +59,8 @@ export function packageName(dependency: string): string {
 // Modules published as their own registry items, besides src/core. Two shapes:
 //   <dir>/<name>/meta.json       → every .ts/.tsx file in that folder (e.g. lib/input-masks/)
 //   <dir>/<name>.meta.json       → the single <dir>/<name>.ts(x) next to it (e.g. lib/types.ts)
-// Files keep their relative path under lib/fma-ds/, hooks/fma-ds/ or
-// components/fma-ds/ on install; the shadcn CLI rewrites imports between
+// Files keep their relative path under lib/<installDir>/, hooks/<installDir>/ or
+// components/<installDir>/ on install; the shadcn CLI rewrites imports between
 // registry files to their installed paths.
 // Blocks (src/blocks/<name>/) are multi-file compositions of core components,
 // installed as components/<name>/; their stories are left out like core's.
@@ -167,7 +170,7 @@ export function processComponent(componentId: string): RegistryItem | null {
     type: "registry:ui",
     title: toTitle(componentId),
     description: meta.description,
-    author: "@fma-ds/ds",
+    author: AUTHOR,
     categories: [meta.category],
     files: [
       {
@@ -282,7 +285,7 @@ export function processModule(module: {
     type: base.type,
     title: toTitle(module.id),
     description: meta.description,
-    author: "@fma-ds/ds",
+    author: AUTHOR,
     categories: [meta.category],
     files: [
       ...module.files.map((file) => ({
@@ -300,10 +303,15 @@ export function processModule(module: {
   };
 }
 
-/** Every src/themes/<name>.json as a registry:theme item; the file name must match its `name`. */
-export function processThemes(root = "."): RegistryItem[] {
-  return readdirSync(join(root, THEMES_DIR))
-    .filter((file) => file.endsWith(".json"))
+/** The src/themes/<name>.json picked by distribution.json as registry:theme items; the file name must match its `name`. */
+export function processThemes(root = ".", wanted = DISTRIBUTION.themes): RegistryItem[] {
+  const files = readdirSync(join(root, THEMES_DIR)).filter((file) => file.endsWith(".json"));
+  for (const name of wanted === "*" ? [] : wanted) {
+    if (!files.includes(`${name}.json`))
+      throw new Error(`Unknown theme in distribution.json: ${name}`);
+  }
+  return files
+    .filter((file) => wanted === "*" || wanted.includes(file.replace(/\.json$/, "")))
     .sort()
     .map((file) => {
       const theme = ThemeSchema.parse(
@@ -371,7 +379,7 @@ export function main() {
   for (const item of items) item.meta = { ...item.meta, contentHash: contentHash(item) };
 
   const registry: Registry = {
-    name: "@fma-ds",
+    name: NAMESPACE,
     $schema: "https://ui.shadcn.com/schema/registry.json",
     // Where apps/web is deployed (FMA_DS_SITE_URL). shadcn's `build` command
     // requires a valid URL here, even locally.

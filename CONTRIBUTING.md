@@ -6,7 +6,7 @@ customizar componentes, testar e publicar o registro.
 O site publicado (docs, editor de temas, Storybook e o registro em `/r/`) fica em
 [ds.fmartinsandre.dev.br](https://ds.fmartinsandre.dev.br).
 
-> Usando um agente de IA? As regras resumidas para agentes estão em [`AGENTS.md`](AGENTS.md).
+> Usando um agente de IA? As regras resumidas para agentes estão em [`AGENTS.md`](AGENTS.md) e, para os componentes, em [`packages/ds/AGENTS.md`](packages/ds/AGENTS.md).
 
 ## Sumário
 
@@ -327,7 +327,8 @@ Temas curados ficam em `packages/ds/src/themes/<nome>.json` (schema `ThemeSchema
   item; temas curados só podem usar fontes do catálogo (o teste confere). Fonte nova no
   catálogo: confirme que `@fontsource/<slug>` existe com os pesos de `catalogWeights`.
 - `default.json` espelha o `styles.css`; o teste `themes.test.ts` falha se divergirem.
-- Todo tema novo entra na lista de `src/themes/index.ts` (o teste confere).
+- Tema novo é só um arquivo em `src/themes/`: o `index.ts` o descobre sozinho, e o `themes` do
+  `distribution.json` escolhe quais são publicados.
 - Gate de contraste (`themes.test.ts`): texto principal ≥ 4.5:1, preenchimentos com texto
   (`primary`, `muted-foreground`, status…) ≥ 3:1, em light e dark.
 - `*-foreground` é texto sobre a cor cheia em todos os tons (como `primary-foreground`); os

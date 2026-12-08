@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parse } from "@babel/parser";
 import type * as t from "@babel/types";
+import { DISTRIBUTION } from "@fma-ds/registry/distribution";
 
 /**
  * Copyable example code for each story of a stories file, as the docs site shows
@@ -12,7 +13,7 @@ import type * as t from "@babel/types";
  * `{...args}` and `args.x` become the props they stand for (the meta's args
  * merged with the story's), `fn()` spies and play functions are dropped, the
  * file's constants and helpers the example uses come along, and imports point
- * where the shadcn CLI installs the items (`@/components/fma-ds/<name>`).
+ * where the shadcn CLI installs the items (`@/components/${INSTALL_DIR}/<name>`).
  *
  * A story that can't be expressed this way sets its own code through
  * Storybook's `parameters.docs.source.code`, which wins over the generated one.
@@ -20,6 +21,8 @@ import type * as t from "@babel/types";
  * Node-only (it parses with babel): the docs site runs it at build time, through
  * a Vite plugin, and the llms.txt generator and the unit tests call it directly.
  */
+
+const INSTALL_DIR = DISTRIBUTION.installDir;
 
 export type SnippetKind = "core" | "blocks";
 
@@ -136,22 +139,22 @@ function staticString(node: Node | null | undefined): string | undefined {
 
 /**
  * Where a story file's import lands in a consumer's project: registry items
- * install into `fma-ds` folders, so siblings resolve to those paths.
+ * install into the distribution's folders (`installDir`), so siblings resolve to those paths.
  */
 export function installedImport(source: string, name: string, kind: SnippetKind) {
   const sibling = source.match(/^\.\/(.+)$/);
   if (sibling) {
     return kind === "core"
-      ? `@/components/fma-ds/${sibling[1]}`
-      : `@/components/fma-ds/${name}/${sibling[1]}`;
+      ? `@/components/${INSTALL_DIR}/${sibling[1]}`
+      : `@/components/${INSTALL_DIR}/${name}/${sibling[1]}`;
   }
   const component = source.match(/^(?:@\/core|\.\.)\/([\w-]+)\/\1$/);
-  if (component) return `@/components/fma-ds/${component[1]}`;
+  if (component) return `@/components/${INSTALL_DIR}/${component[1]}`;
   const block = source.match(/^@\/blocks\/(.+)$/);
-  if (block) return `@/components/fma-ds/${block[1]}`;
+  if (block) return `@/components/${INSTALL_DIR}/${block[1]}`;
   if (source === "@/lib/utils") return source;
   const libOrHook = source.match(/^@\/(lib|hooks)\/(.+)$/);
-  if (libOrHook) return `@/${libOrHook[1]}/fma-ds/${libOrHook[2]}`;
+  if (libOrHook) return `@/${libOrHook[1]}/${INSTALL_DIR}/${libOrHook[2]}`;
   return source;
 }
 

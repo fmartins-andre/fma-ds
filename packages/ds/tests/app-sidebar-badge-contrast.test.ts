@@ -7,7 +7,7 @@ import {
   VARIANT_MENU_BADGE,
 } from "@/blocks/app-sidebar/nav-item-status";
 import { CONTRAST_AA, CONTRAST_AA_LARGE, contrastRatio } from "@/lib/color-contrast";
-import { THEMES } from "@/themes";
+import { ALL_THEMES as THEMES } from "@/themes";
 
 type Tokens = Record<string, string>;
 

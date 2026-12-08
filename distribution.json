@@ -1,0 +1,6 @@
+{
+  "namespace": "@fma-ds",
+  "installDir": "fma-ds",
+  "registryOutDir": "apps/web/public/r",
+  "themes": "*"
+}

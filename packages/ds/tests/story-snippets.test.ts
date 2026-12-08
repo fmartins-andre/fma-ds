@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "@babel/parser";
 import type * as t from "@babel/types";
+import { DISTRIBUTION } from "@fma-ds/registry/distribution";
 import { describe, expect, it } from "vitest";
 import {
   formatSnippets,
@@ -10,6 +11,8 @@ import {
   storyDescriptions,
   storySnippets,
 } from "../scripts/story-snippets";
+
+const DIR = DISTRIBUTION.installDir;
 
 // The docs site shows each story's generated snippet as the example's code, for
 // readers to paste into their own project. These gates keep that code
@@ -184,7 +187,7 @@ function snippetProblems(code: string) {
     if (statement.type !== "ImportDeclaration") continue;
     const source = statement.source.value;
     const local = /^(\.|@\/(core|blocks)\/|@\/components\/ui\/)/.test(source);
-    const lib = /^@\/(lib|hooks)\/(?!fma-ds\/)/.test(source) && source !== "@/lib/utils";
+    const lib = new RegExp(`^@/(lib|hooks)/(?!${DIR}/)`).test(source) && source !== "@/lib/utils";
     if (local || lib) problems.push(`imports ${source}, not an installed path`);
   }
   return problems;
@@ -205,18 +208,18 @@ describe("story snippets", () => {
 
 describe("installedImport", () => {
   it("maps story imports to where the shadcn CLI installs the items", () => {
-    expect(installedImport("./badge", "badge", "core")).toBe("@/components/fma-ds/badge");
+    expect(installedImport("./badge", "badge", "core")).toBe(`@/components/${DIR}/badge`);
     expect(installedImport("@/core/button/button", "badge", "core")).toBe(
-      "@/components/fma-ds/button",
+      `@/components/${DIR}/button`,
     );
-    expect(installedImport("../button/button", "badge", "core")).toBe("@/components/fma-ds/button");
+    expect(installedImport("../button/button", "badge", "core")).toBe(`@/components/${DIR}/button`);
     expect(installedImport("./app-sidebar", "app-sidebar", "blocks")).toBe(
-      "@/components/fma-ds/app-sidebar/app-sidebar",
+      `@/components/${DIR}/app-sidebar/app-sidebar`,
     );
     expect(installedImport("@/lib/input-masks/index", "x", "core")).toBe(
-      "@/lib/fma-ds/input-masks/index",
+      `@/lib/${DIR}/input-masks/index`,
     );
-    expect(installedImport("@/hooks/use-mobile", "x", "core")).toBe("@/hooks/fma-ds/use-mobile");
+    expect(installedImport("@/hooks/use-mobile", "x", "core")).toBe(`@/hooks/${DIR}/use-mobile`);
     expect(installedImport("@/lib/utils", "x", "core")).toBe("@/lib/utils");
     expect(installedImport("lucide-react", "x", "core")).toBe("lucide-react");
   });
@@ -292,7 +295,7 @@ describe("storySnippets", () => {
   });
 
   it("renders the meta component with the args, minus spies and control defaults", () => {
-    expect(snippets.Default).toBe(`import { Widget } from "@/components/fma-ds/widget";
+    expect(snippets.Default).toBe(`import { Widget } from "@/components/${DIR}/widget";
 
 export function WidgetDemo() {
   return <Widget label="Name" defaultValue={1} />;
@@ -301,8 +304,8 @@ export function WidgetDemo() {
 
   it("spells out {...args}, drops test hooks and spies, and brings the file's constants", () => {
     const code = snippets.Group ?? "";
-    expect(code).toContain('import { Button } from "@/components/fma-ds/button";');
-    expect(code).toContain('import { Widget, WidgetGroup } from "@/components/fma-ds/widget";');
+    expect(code).toContain(`import { Button } from "@/components/${DIR}/button";`);
+    expect(code).toContain(`import { Widget, WidgetGroup } from "@/components/${DIR}/widget";`);
     expect(code).toContain('const ITEMS = ["a", "b"];');
     expect(code).toContain("<Widget defaultValue={1}>Hi</Widget>");
     expect(code).toContain("<Button>{ITEMS.length}</Button>");

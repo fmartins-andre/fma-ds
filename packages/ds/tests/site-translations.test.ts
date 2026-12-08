@@ -4,9 +4,12 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { shownDescriptions, storyTexts, translateStory } from "../scripts/story-text";
+import { HAS_WEB, WEB_DIR } from "./web-dir";
 
-const web = join(import.meta.dirname, "../../../apps/web/src");
-const read = (path: string) => readFileSync(join(web, path), "utf8");
+// Without apps/web every suite skips; the reads below then return empty data, since
+// vitest still runs a skipped describe's body to collect it.
+const web = join(WEB_DIR, "src");
+const read = (path: string) => (HAS_WEB ? readFileSync(join(web, path), "utf8") : "{}");
 
 type Item = { name: string; type: string; description: string };
 const { items } = JSON.parse(
@@ -19,7 +22,7 @@ const codeSpans = (text: string) => [...new Set(text.match(/`[^`]+`/g) ?? [])].s
 const fences = (text: string) => text.match(/```[\s\S]*?```/g) ?? [];
 const headings = (text: string) => text.match(/^## /gm)?.length ?? 0;
 
-describe("item descriptions in pt-BR", () => {
+describe.skipIf(!HAS_WEB)("item descriptions in pt-BR", () => {
   it.each(documented.map((item) => [item.name, item] as const))("%s", (name, item) => {
     expect(translated[name], "add it to items-pt-BR.json").toBeTruthy();
     expect(codeSpans(translated[name] ?? "")).toEqual(
@@ -33,8 +36,10 @@ describe("item descriptions in pt-BR", () => {
   });
 });
 
-describe("guides in pt-BR", () => {
-  const guides = readdirSync(join(web, "guides")).filter((file) => file.endsWith(".md"));
+describe.skipIf(!HAS_WEB)("guides in pt-BR", () => {
+  const guides = (HAS_WEB ? readdirSync(join(web, "guides")) : []).filter((file) =>
+    file.endsWith(".md"),
+  );
 
   it.each(guides)("%s", (file) => {
     expect(existsSync(join(web, "guides/pt-BR", file)), "translate the guide").toBe(true);
@@ -49,7 +54,7 @@ describe("guides in pt-BR", () => {
 // A story's text is in one language, and the other side comes from a dictionary. An entry
 // equal to its key means "this one needs no translation here": English on the Portuguese
 // side, or a name or a code. So the English side has every text the Portuguese one left alone.
-describe("story text in both languages", () => {
+describe.skipIf(!HAS_WEB)("story text in both languages", () => {
   const ptBR = JSON.parse(read("site/i18n/story-text-pt-BR.json")) as Record<string, string>;
   const en = JSON.parse(read("site/i18n/story-text-en.json")) as Record<string, string>;
   const src = join(import.meta.dirname, "../src");
