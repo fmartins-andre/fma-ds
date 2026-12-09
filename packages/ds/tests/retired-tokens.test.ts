@@ -4,10 +4,13 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { HAS_WEB, WEB_DIR } from "./web-dir";
+import { hasWebFile, WEB_DIR } from "./web-dir";
 
 const ROOT = join(__dirname, "..", "..", "..");
-const DIRS = [join(ROOT, "packages", "ds", "src"), ...(HAS_WEB ? [join(WEB_DIR, "src")] : [])];
+const DIRS = [
+  join(ROOT, "packages", "ds", "src"),
+  ...(hasWebFile("src") ? [join(WEB_DIR, "src")] : []),
+];
 const EXTENSIONS = /\.(ts|tsx|css)$/;
 const RETIRED =
   /\b(bg|text|border|ring|outline|fill|stroke|from|via|to|divide|shadow)-(secondary|invert)(-foreground)?\b|\((color:)?--(secondary|invert)(-foreground)?\)|var\(--(secondary|invert)(-foreground)?[,)]|--color-(secondary|invert)/;

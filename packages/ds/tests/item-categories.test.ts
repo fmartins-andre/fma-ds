@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { STYLE_ITEM_TYPE } from "../scripts/gen-registry-json";
-import { HAS_WEB, WEB_DIR } from "./web-dir";
+import { hasWebFile, WEB_DIR } from "./web-dir";
 
 const COMPONENT_CATEGORIES = [
   "buttons",
@@ -39,10 +39,13 @@ describe("item categories", () => {
     expect(ALLOWED[item.type]).toContain(item.categories?.[0]);
   });
 
-  it.skipIf(!HAS_WEB)("the site has a title for every component category", () => {
-    const site = readFileSync(join(WEB_DIR, "src", "site", "registry.ts"), "utf8");
-    const titles = /CATEGORY_TITLES[^{]*\{([^}]*)\}/.exec(site)?.[1] ?? "";
-    const keys = [...titles.matchAll(/^\s*"?([a-z-]+)"?:/gm)].map((match) => match[1]);
-    expect(keys.sort()).toEqual([...COMPONENT_CATEGORIES].sort());
-  });
+  it.skipIf(!hasWebFile("src/site/registry.ts"))(
+    "the site has a title for every component category",
+    () => {
+      const site = readFileSync(join(WEB_DIR, "src", "site", "registry.ts"), "utf8");
+      const titles = /CATEGORY_TITLES[^{]*\{([^}]*)\}/.exec(site)?.[1] ?? "";
+      const keys = [...titles.matchAll(/^\s*"?([a-z-]+)"?:/gm)].map((match) => match[1]);
+      expect(keys.sort()).toEqual([...COMPONENT_CATEGORIES].sort());
+    },
+  );
 });

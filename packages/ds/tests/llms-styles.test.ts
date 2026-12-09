@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HAS_WEB, WEB_DIR } from "./web-dir";
+import { hasWebFile, WEB_DIR } from "./web-dir";
 
 const item = {
   name: "demo",
@@ -8,7 +8,7 @@ const item = {
   description: "A CSS-only item.",
 };
 
-describe.skipIf(!HAS_WEB)("llms.txt", () => {
+describe.skipIf(!hasWebFile("llms-txt.ts"))("llms.txt", () => {
   it("lists a style item in both files", async () => {
     const { llmsTxt, llmsFullTxt } = await import(`${WEB_DIR}/llms-txt.ts`);
     expect(llmsTxt("https://x.test", [item])).toContain("https://x.test/r/demo.json");
