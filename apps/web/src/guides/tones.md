@@ -26,6 +26,8 @@ A ghost Badge is a colored dot before plain text, and a ghost IconTile is just t
 
 The colors come from your theme: each tone has its color, a `-foreground` for text on the solid color and a `-text` for text in the tone. See [Themes](/docs/theming) for the tokens and how to adjust them.
 
+Spotlight surfaces (a header or sidebar filled by the theme) follow the tone of the component that marks them; see [Spotlight](/docs/theming#spotlight).
+
 ## Choosing one
 
 - **Main action**: `solid`, in `primary`. One per area.

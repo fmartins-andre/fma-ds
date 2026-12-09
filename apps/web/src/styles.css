@@ -1,4 +1,5 @@
 @import "@fma-ds/ds/styles.css";
+@import "@/styles/spotlight/spotlight.css";
 
 /* Tailwind only scans this app by default; the components live in packages/ds. */
 @source "../../../packages/ds/src";

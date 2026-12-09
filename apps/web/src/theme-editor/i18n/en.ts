@@ -86,6 +86,7 @@ export const themeEditor = {
     fileLabel: "Theme file",
     fetchFailed:
       "Couldn't fetch it ({{reason}}). The server must allow CORS; otherwise download it and paste.",
+    unknownTexture: 'Unknown spotlight texture "{{name}}"; this site has no texture by that name.',
     fetching: "Fetching…",
     fetch: "Fetch and import",
   },
@@ -105,6 +106,20 @@ export const themeEditor = {
     resetTracking: "Reset to normal",
   },
   other: {
+    spotlight: "Spotlight",
+    spotlightNote:
+      "Fills the surfaces a component marks as spotlight (headers, sidebar), in the tone it picks. Textures only show with a fill.",
+    spotlightFill: "Fill",
+    spotlightFills: { none: "None", solid: "Solid", gradient: "Gradient" },
+    spotlightTexture: "Texture",
+    spotlightNoTexture: "No texture",
+    spotlightImported: "Imported SVG",
+    spotlightImport: "Import SVG",
+    spotlightErrors: {
+      "not-svg": "That file is not an SVG.",
+      unsafe: "The SVG has scripts, event handlers or external links.",
+      "no-size": "The SVG needs a width and height, or a viewBox.",
+    },
     radius: "Radius",
     spacing: "Spacing",
     customSpacing: "Custom base spacing",

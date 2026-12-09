@@ -1,0 +1,8 @@
+{
+  "name": "spotlight",
+  "description": "CSS for the data-spotlight attribute: a surface gets a solid fill, a gradient and a texture when the theme asks for it (spotlight.fill and spotlight.texture); with the theme off nothing changes. The tone comes from tone.ts (a tone class on the element, otherwise primary).",
+  "category": "style",
+  "status": "stable",
+  "source": "original",
+  "tags": ["spotlight", "texture", "gradient", "theme"]
+}

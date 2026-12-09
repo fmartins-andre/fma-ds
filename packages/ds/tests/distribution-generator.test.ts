@@ -12,6 +12,7 @@ vi.mock("@fma-ds/registry/distribution", async (importOriginal) => {
     installDir: "acme",
     registryOutDir: "public/r",
     themes: "*" as const,
+    textures: "*" as const,
   };
   return { ...real, DISTRIBUTION, namespacedItem: (name: string) => `@acme/${name}` };
 });

@@ -3,6 +3,6 @@
   "category": "overlay",
   "status": "stable",
   "source": "customized",
-  "description": "A modal window layered over the page, requiring explicit action (or Escape) to dismiss. Pair with react-aria-components' DialogTrigger to wire up the trigger and open state.\n\nChildren can be a function of `{ close }`, to close the dialog when an action finishes.\n\n`DialogFooter sticky` keeps the footer at the bottom while a long dialog scrolls, flush with the dialog's edge and on an opaque surface.",
+  "description": "A modal window layered over the page, requiring explicit action (or Escape) to dismiss. Pair with react-aria-components' DialogTrigger to wire up the trigger and open state.\n\nChildren can be a function of `{ close }`, to close the dialog when an action finishes.\n\n`DialogFooter sticky` keeps the footer at the bottom while a long dialog scrolls, flush with the dialog's edge and on an opaque surface.\n\n`DialogHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the dialog's top and sides; without a fill it changes nothing.",
   "tags": ["react-aria", "modal", "overlay"]
 }

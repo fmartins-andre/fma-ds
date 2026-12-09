@@ -97,6 +97,19 @@ const Percent = z
   .regex(/^\d+(\.\d+)?%$/, 'a percentage like "42%"')
   .refine((value) => Number.parseFloat(value) <= 100, "a percentage from 0% to 100%");
 
+/** Spotlight surfaces: the fill and a mask texture (catalog name, or an inline svg). The tone is never the theme's. */
+export const ThemeSpotlightSchema = z.object({
+  fill: z.enum(["none", "solid", "gradient"]),
+  texture: z
+    .union([
+      z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+      z.object({ svg: z.string().min(1), size: z.string().regex(/^\d+(\.\d+)?px \d+(\.\d+)?px$/) }),
+    ])
+    .optional(),
+});
+
+export type ThemeSpotlight = z.infer<typeof ThemeSpotlightSchema>;
+
 export const ThemeSchema = z.object({
   name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "kebab-case"),
   title: z.string().min(1),
@@ -117,6 +130,7 @@ export const ThemeSchema = z.object({
   softMix: z.object({ light: Percent, dark: Percent }).optional(),
   // Form fields: share of `--input` (the field border) in the field fill, per mode.
   inputMix: z.object({ light: Percent, dark: Percent }).optional(),
+  spotlight: ThemeSpotlightSchema.optional(),
   light: ThemeColorsSchema,
   dark: ThemeColorsSchema,
 });

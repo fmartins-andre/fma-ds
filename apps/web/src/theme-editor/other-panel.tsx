@@ -14,6 +14,7 @@ import {
   TONE_MIX,
 } from "@/lib/theme/index";
 import { ColorField, Section, SliderField } from "./fields";
+import { SpotlightSection } from "./spotlight-section";
 
 /** The theme settings this panel edits; see SETTINGS_COVERED in editor.tsx. */
 export const OTHER_SETTINGS = [
@@ -23,6 +24,7 @@ export const OTHER_SETTINGS = [
   "iconMix",
   "softMix",
   "inputMix",
+  "spotlight",
 ] as const satisfies EditableSetting[];
 type OtherSetting = (typeof OTHER_SETTINGS)[number];
 
@@ -89,6 +91,7 @@ export function OtherPanel({
     });
 
   const sections: Record<OtherSetting, ReactNode> = {
+    spotlight: <SpotlightSection theme={theme} dispatch={dispatch} />,
     radius: (
       <Section title={t(($) => $.other.radius)}>
         <SliderField

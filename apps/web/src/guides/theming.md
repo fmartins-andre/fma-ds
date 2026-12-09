@@ -77,6 +77,35 @@ Keep these contrast minimums, which the curated themes meet:
 - 4.5:1 for body text, including `-text` on the page and on the soft tint.
 - 3:1 for every solid color with its `-foreground`, and for icons and borders against the page.
 
+## Spotlight
+
+A theme can fill the surfaces a component marks as spotlight (dialog and card headers, the sidebar), with a solid color or a gradient and an optional texture. In the theme JSON:
+
+```json
+{ "spotlight": { "fill": "gradient", "texture": "waves" } }
+```
+
+- `fill` is `none` (the default), `solid` or `gradient`. With `none` nothing changes: no color, padding, margin, border or radius. Textures only show with a fill.
+- `texture` is the name of a catalog texture, or `{ "svg": "...", "size": "16px 16px" }` for your own (the editor's **Import SVG** builds it).
+- The theme never picks the tone or the intent. The component, or whoever composes it, does.
+
+Mark a surface with the `spotlight` prop on `DialogHeader`, `CardHeader` and `Sidebar` (plus `tone`), or with `data-spotlight` and a tone class on anything else:
+
+```tsx
+<CardHeader spotlight tone="success" />
+<div data-spotlight className={toneVariants.info}>...</div>
+```
+
+The spotlight CSS comes with `DialogHeader`, `CardHeader` and `Sidebar` when you install them; for a bare `data-spotlight`, install it with `npx shadcn@latest add @fma-ds/spotlight`.
+
+Without a tone it is `primary`; a `Sidebar` without `tone` uses the sidebar colors. The spotlight CSS lives in `@layer components`, so a utility on the same element wins over it: don't give a spotlight element its own `text-*`. `Card` and `StatCard` set their own text color; for other components with a text color of their own, override it yourself.
+
+Override locally with CSS variables on the element or a parent: `--spotlight-angle`, `--spotlight-gradient-from`, `--spotlight-gradient-mid`, `--spotlight-gradient-to`, `--spotlight-texture-opacity` and `--spotlight-fade`.
+
+To add a texture, put a black SVG in `src/textures/<name>.svg` with a `<name>.meta.json` (`title`, `size`, `source`; third-party ones also need `origin` and a line in `THIRD_PARTY_NOTICES.md` with the license). The distribution's `distribution.json#textures` (`"*"` by default, or a list of names) says which are published.
+
+The spotlight CSS itself is a CSS item (`registry:style`): a folder `src/styles/<name>/` with `<name>.css`, `meta.json` and, optionally, `<name>-props.ts`. `shadcn add` merges it into your global CSS.
+
 ## Coming from shadcn
 
 fma-ds themes use the shadcn token names and add `brand`, `neutral`, the statuses and the `-text` tokens. They don't define `--secondary` or `--invert`. A stock shadcn theme lacks the fma-ds tokens, so fma-ds components need an fma-ds theme, or a theme imported into the editor and exported again. An official shadcn component that uses `bg-secondary` needs that token added to your theme, or a switch to the muted family or a tone. Official components also hover neutral controls with `bg-muted`; in fma-ds, `muted` is static, so give them the neutral tone (`toneVariants.neutral` with `hover:bg-(--tone-hover)`).

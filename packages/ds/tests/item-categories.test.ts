@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { STYLE_ITEM_TYPE } from "../scripts/gen-registry-json";
 import { HAS_WEB, WEB_DIR } from "./web-dir";
 
 const COMPONENT_CATEGORIES = [
@@ -26,6 +27,7 @@ const ALLOWED: Record<string, string[]> = {
   "registry:lib": MODULE_CATEGORIES,
   "registry:hook": MODULE_CATEGORIES,
   "registry:theme": ["theme"],
+  [STYLE_ITEM_TYPE]: ["style"],
 };
 
 const registry = JSON.parse(readFileSync(join(__dirname, "..", "registry.json"), "utf8")) as {

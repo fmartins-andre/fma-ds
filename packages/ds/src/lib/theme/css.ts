@@ -7,6 +7,7 @@ import { softBase } from "./contrast";
 import { themeFontPackages } from "./fonts";
 import { COLOR_TOKENS, type Theme, type ThemeMode } from "./schema";
 import { SHADOW_SIZES, shadowScale } from "./shadows";
+import { type TextureCatalog, textureDataUri } from "./texture";
 
 /** Every custom property a theme can set, for clearing inline styles. */
 export const THEME_VARS = [
@@ -29,6 +30,11 @@ export const THEME_VARS = [
   "--shadow-spread",
   "--shadow-offset-x",
   "--shadow-offset-y",
+  "--spotlight-on",
+  "--spotlight-gradient",
+  "--spotlight-texture",
+  "--spotlight-texture-size",
+  "--spotlight-texture-name",
 ];
 
 export interface ThemeVarsOptions {
@@ -40,8 +46,39 @@ export interface ThemeVarsOptions {
   shadowRecipe?: boolean;
 }
 
+/**
+ * The spotlight settings as variables (same in both modes); nothing without `theme.spotlight`.
+ * `textureName` also names a catalog texture, so the editor can import the CSS back as a name.
+ * Named textures resolve in `textures`: Node-safe, so Vite callers pass `textureCatalog(TEXTURES)`.
+ */
+export function spotlightVars(
+  theme: Theme,
+  textures: TextureCatalog,
+  { textureName = false } = {},
+): Record<string, string> {
+  const spotlight = theme.spotlight;
+  if (!spotlight) return {};
+  const named = typeof spotlight.texture === "string" ? spotlight.texture : undefined;
+  const texture =
+    typeof spotlight.texture === "string" ? textures[spotlight.texture] : spotlight.texture;
+  if (named !== undefined && !texture) {
+    throw new Error(`Theme "${theme.name}" uses unknown texture "${named}"`);
+  }
+  return {
+    "--spotlight-on": spotlight.fill === "none" ? "0" : "1",
+    "--spotlight-gradient": spotlight.fill === "gradient" ? "1" : "0",
+    "--spotlight-texture": texture ? textureDataUri(texture.svg) : "none",
+    "--spotlight-texture-size": texture ? texture.size : "auto",
+    ...(textureName && named !== undefined && { "--spotlight-texture-name": named }),
+  };
+}
+
 /** Settings shared by both modes (they live in :root only). */
-export function sharedThemeVars(theme: Theme): Record<string, string> {
+export function sharedThemeVars(
+  theme: Theme,
+  textures: TextureCatalog = {},
+  options: ThemeVarsOptions = {},
+): Record<string, string> {
   return {
     "--radius": theme.radius,
     ...(theme.fonts.sans && { "--font-sans": theme.fonts.sans }),
@@ -51,6 +88,7 @@ export function sharedThemeVars(theme: Theme): Record<string, string> {
     ...(theme.spacing && { "--spacing": theme.spacing }),
     ...(theme.letterSpacing && { "--tracking-normal": theme.letterSpacing }),
     ...(theme.iconMix && { "--tone-icon-mix": theme.iconMix }),
+    ...spotlightVars(theme, textures, { textureName: options.shadowRecipe }),
   };
 }
 
@@ -90,9 +128,10 @@ function block(selector: string, vars: Record<string, string>): string {
 /** `:root { … }` and `.dark { … }` blocks, ready to replace the ones in a shadcn styles.css. */
 export function generateThemeCss(
   theme: Theme,
-  options: ThemeVarsOptions = { shadowRecipe: true },
+  { shadowRecipe = true, textures, ...rest }: ThemeVarsOptions & { textures?: TextureCatalog } = {},
 ): string {
-  return `${block(":root", { ...sharedThemeVars(theme), ...modeThemeVars(theme, "light", options) })}
+  const options = { shadowRecipe, ...rest };
+  return `${block(":root", { ...sharedThemeVars(theme, textures, options), ...modeThemeVars(theme, "light", options) })}
 
 ${block(".dark", modeThemeVars(theme, "dark", options))}
 `;
@@ -118,10 +157,10 @@ function findBlock(css: string, selector: string): [number, number] | null {
  * A complete Tailwind v4 stylesheet for the theme: `baseCss` (this repo's
  * src/styles.css) with its :root and .dark blocks swapped for the theme's.
  */
-export function generateIndexCss(theme: Theme, baseCss: string): string {
+export function generateIndexCss(theme: Theme, baseCss: string, textures?: TextureCatalog): string {
   const root = block(":root", {
     ...defaultsFrom(baseCss, ":root"),
-    ...sharedThemeVars(theme),
+    ...sharedThemeVars(theme, textures, { shadowRecipe: true }),
     ...modeThemeVars(theme, "light", { shadowRecipe: true }),
   });
   const dark = block(".dark", {
@@ -157,9 +196,14 @@ function defaultsFrom(css: string, selector: string): Record<string, string> {
 }
 
 /** Sets the theme's variables for `mode` as inline styles on `element` (replacing any earlier theme). */
-export function applyTheme(element: HTMLElement, theme: Theme, mode: ThemeMode): void {
+export function applyTheme(
+  element: HTMLElement,
+  theme: Theme,
+  mode: ThemeMode,
+  textures?: TextureCatalog,
+): void {
   clearTheme(element);
-  const vars = { ...sharedThemeVars(theme), ...modeThemeVars(theme, mode) };
+  const vars = { ...sharedThemeVars(theme, textures), ...modeThemeVars(theme, mode) };
   for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);
 }
 

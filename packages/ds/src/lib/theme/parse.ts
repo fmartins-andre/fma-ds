@@ -13,6 +13,7 @@ import {
   ThemeSchema,
   type ThemeShadow,
   ThemeShadowSchema,
+  type ThemeSpotlight,
 } from "./schema";
 import { deriveToneText, TEXT_TONES } from "./tone-text";
 
@@ -123,6 +124,27 @@ function shadowFrom(
   };
 }
 
+/** The inverse of spotlightVars; undefined when the source has no spotlight variables. */
+function spotlightFrom(vars: Record<string, string>): ThemeSpotlight | undefined {
+  if (vars["spotlight-on"] === undefined) return undefined;
+  const fill =
+    vars["spotlight-on"] === "0"
+      ? "none"
+      : vars["spotlight-gradient"] === "1"
+        ? "gradient"
+        : "solid";
+  const name = vars["spotlight-texture-name"];
+  if (name !== undefined) return { fill, texture: name };
+  const uri = /^url\("data:image\/svg\+xml,([^"]*)"\)$/.exec(vars["spotlight-texture"] ?? "");
+  const size = vars["spotlight-texture-size"];
+  if (!uri?.[1] || !size || size === "auto") return { fill };
+  try {
+    return { fill, texture: { svg: decodeURIComponent(uri[1]), size } };
+  } catch {
+    return { fill }; // pasted CSS with a malformed escape (a bare %): keep the fill only
+  }
+}
+
 export interface ThemeIdentity {
   name: string;
   title: string;
@@ -184,6 +206,7 @@ export function themeFromCssVars(
             light: light["input-mix"] ?? dark["input-mix"],
             dark: dark["input-mix"] ?? light["input-mix"],
           },
+    spotlight: spotlightFrom(all) ?? base.spotlight,
     shadow:
       lightShadow || darkShadow
         ? {

@@ -1,0 +1,76 @@
+/*
+ * data-spotlight: the theme (spotlight.fill / texture) decides, the tone comes from tone.ts.
+ * Without --spotlight-on every value below equals "off": the fill is transparent over whatever
+ * the element already paints and the texture layer is invisible. Read the spotlight variables
+ * only with raw var() here, never through Tailwind utilities (shadcn also copies them into
+ * @theme inline). Components override --spotlight-tone, --spotlight-tone-foreground,
+ * --spotlight-angle, --spotlight-gradient-from/-mid/-to, --spotlight-texture-opacity and
+ * --spotlight-fade.
+ *
+ * Both rules live in @layer components, so a same-element Tailwind utility (text-*, bg-linear-*,
+ * fixed/absolute/sticky) beats them: with the fill off nothing changes, and with it on that utility
+ * still wins, so components drop their own text color on a spotlight element.
+ */
+@layer components {
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+    --spotlight-tone: var(--tone, var(--primary));
+    --spotlight-tone-foreground: var(--tone-foreground, var(--primary-foreground));
+    --spotlight-solid: color-mix(
+      in oklab,
+      var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),
+      transparent
+    );
+    /* Painted as images, not background-color, so "off" never hides the element's own background. */
+    background-image:
+      linear-gradient(
+        var(--spotlight-angle, 100deg),
+        color-mix(
+          in oklab,
+          var(--spotlight-gradient-from, color-mix(in oklab, var(--spotlight-tone) 80%, black))
+            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),
+          transparent
+        ),
+        color-mix(
+            in oklab,
+            var(--spotlight-gradient-mid, var(--spotlight-tone))
+              calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),
+            transparent
+          )
+          55%,
+        color-mix(
+          in oklab,
+          var(--spotlight-gradient-to, color-mix(in oklab, var(--spotlight-tone) 84%, white))
+            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),
+          transparent
+        )
+      ),
+      linear-gradient(var(--spotlight-solid), var(--spotlight-solid));
+    color: color-mix(
+      in oklab,
+      var(--spotlight-tone-foreground) calc(var(--spotlight-on, 0) * 100%),
+      currentColor
+    );
+  }
+
+  [data-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-color: var(--spotlight-tone-foreground);
+    opacity: calc(var(--spotlight-on, 0) * var(--spotlight-texture-opacity, 0.16));
+    /* A "none" texture is a transparent mask layer, so it paints nothing. */
+    mask-image:
+      var(--spotlight-texture, none),
+      var(--spotlight-fade, linear-gradient(to left, black, transparent 80%));
+    mask-size:
+      var(--spotlight-texture-size, auto),
+      100% 100%;
+    mask-repeat: repeat, no-repeat;
+    mask-composite: intersect;
+  }
+}

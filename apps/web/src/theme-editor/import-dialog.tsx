@@ -14,6 +14,7 @@ import { Input } from "@/core/input/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/core/tabs/tabs";
 import { Textarea } from "@/core/textarea/textarea";
 import { parseThemeInput, type Theme } from "@/lib/theme/index";
+import { TEXTURES } from "@/textures/index";
 import { DEFAULT_THEME } from "@/themes/index";
 
 const IDENTITY = { name: "custom", title: "Custom", description: "Imported in the theme editor." };
@@ -29,7 +30,13 @@ export function ImportDialog({ onImport }: { onImport: (theme: Theme) => void })
 
   const importText = (input: string) => {
     try {
-      onImport(parseThemeInput(input, DEFAULT_THEME, IDENTITY));
+      const theme = parseThemeInput(input, DEFAULT_THEME, IDENTITY);
+      const texture = theme.spotlight?.texture;
+      if (typeof texture === "string" && !TEXTURES.some(({ name }) => name === texture)) {
+        setError(t(($) => $.import.unknownTexture, { name: texture }));
+        return;
+      }
+      onImport(theme);
       setError(null);
       setText("");
       close();
