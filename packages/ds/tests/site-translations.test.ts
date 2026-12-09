@@ -4,12 +4,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { shownDescriptions, storyTexts, translateStory } from "../scripts/story-text";
-import { HAS_WEB, WEB_DIR } from "./web-dir";
+import { hasWebFile, WEB_DIR } from "./web-dir";
 
-// Without apps/web every suite skips; the reads below then return empty data, since
-// vitest still runs a skipped describe's body to collect it.
+// Each suite skips when the site lacks the file it checks; a missing file then reads as
+// empty data, since vitest still runs a skipped describe's body to collect it.
 const web = join(WEB_DIR, "src");
-const read = (path: string) => (HAS_WEB ? readFileSync(join(web, path), "utf8") : "{}");
+const has = (path: string) => hasWebFile(join("src", path));
+const read = (path: string) => (has(path) ? readFileSync(join(web, path), "utf8") : "{}");
 
 type Item = { name: string; type: string; description: string };
 const { items } = JSON.parse(
@@ -22,7 +23,7 @@ const codeSpans = (text: string) => [...new Set(text.match(/`[^`]+`/g) ?? [])].s
 const fences = (text: string) => text.match(/```[\s\S]*?```/g) ?? [];
 const headings = (text: string) => text.match(/^## /gm)?.length ?? 0;
 
-describe.skipIf(!HAS_WEB)("item descriptions in pt-BR", () => {
+describe.skipIf(!has("site/i18n/items-pt-BR.json"))("item descriptions in pt-BR", () => {
   it.each(documented.map((item) => [item.name, item] as const))("%s", (name, item) => {
     expect(translated[name], "add it to items-pt-BR.json").toBeTruthy();
     expect(codeSpans(translated[name] ?? "")).toEqual(
@@ -36,8 +37,8 @@ describe.skipIf(!HAS_WEB)("item descriptions in pt-BR", () => {
   });
 });
 
-describe.skipIf(!HAS_WEB)("guides in pt-BR", () => {
-  const guides = (HAS_WEB ? readdirSync(join(web, "guides")) : []).filter((file) =>
+describe.skipIf(!has("guides/pt-BR"))("guides in pt-BR", () => {
+  const guides = (has("guides/pt-BR") ? readdirSync(join(web, "guides")) : []).filter((file) =>
     file.endsWith(".md"),
   );
 
@@ -54,7 +55,7 @@ describe.skipIf(!HAS_WEB)("guides in pt-BR", () => {
 // A story's text is in one language, and the other side comes from a dictionary. An entry
 // equal to its key means "this one needs no translation here": English on the Portuguese
 // side, or a name or a code. So the English side has every text the Portuguese one left alone.
-describe.skipIf(!HAS_WEB)("story text in both languages", () => {
+describe.skipIf(!has("site/i18n/story-text-pt-BR.json"))("story text in both languages", () => {
   const ptBR = JSON.parse(read("site/i18n/story-text-pt-BR.json")) as Record<string, string>;
   const en = JSON.parse(read("site/i18n/story-text-en.json")) as Record<string, string>;
   const src = join(import.meta.dirname, "../src");
