@@ -455,7 +455,7 @@
           "navigation",
           "react-aria"
         ],
-        "contentHash": "e1e025fa8a1c"
+        "contentHash": "0a768000a4d9"
       }
     },
     {
@@ -612,7 +612,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A container for grouping related content, with header, title, description, action, content, and footer slots. Supports a compact size=\"sm\" variant.\n\n`CardContent bleed` drops the content's side padding, so a table, a list or an image spans the card's edges; `bleed=\"end\"`, for content that closes the card, also drops the card's bottom padding, like a `CardFooter` does. `CardHeader sticky` and `CardFooter sticky` stay at the top and bottom of the screen while a long card scrolls, on an opaque surface; the header stops below `--sticky-edge` (the page's sticky bars, which `AppShellMain` sets). The card clips its corners with `overflow: clip`, which doesn't make it a scroll container, so they stick to the page.",
+      "description": "A container for grouping related content, with header, title, description, action, content, and footer slots. Supports a compact size=\"sm\" variant.\n\n`CardContent bleed` drops the content's side padding, so a table, a list or an image spans the card's edges; `bleed=\"end\"`, for content that closes the card, also drops the card's bottom padding, like a `CardFooter` does. `CardHeader sticky` and `CardFooter sticky` stay at the top and bottom of the screen while a long card scrolls, on an opaque surface; the header stops below `--sticky-edge` (the page's sticky bars, which `AppShellMain` sets). The card clips its corners with `overflow: clip`, which doesn't make it a scroll container, so they stick to the page.\n\n`CardHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the card's top and sides; without a fill it changes nothing.",
       "author": "@fma-ds/ds",
       "categories": [
         "layout"
@@ -623,6 +623,10 @@
           "target": "components/fma-ds/card.tsx",
           "type": "registry:component"
         }
+      ],
+      "registryDependencies": [
+        "@fma-ds/tone",
+        "@fma-ds/spotlight"
       ],
       "dependencies": [
         "cn@^0.5.2"
@@ -637,7 +641,7 @@
           "surface",
           "nova"
         ],
-        "contentHash": "d4ecde20a174"
+        "contentHash": "da513549125f"
       }
     },
     {
@@ -1551,7 +1555,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "A modal window layered over the page, requiring explicit action (or Escape) to dismiss. Pair with react-aria-components' DialogTrigger to wire up the trigger and open state.\n\nChildren can be a function of `{ close }`, to close the dialog when an action finishes.\n\n`DialogFooter sticky` keeps the footer at the bottom while a long dialog scrolls, flush with the dialog's edge and on an opaque surface.",
+      "description": "A modal window layered over the page, requiring explicit action (or Escape) to dismiss. Pair with react-aria-components' DialogTrigger to wire up the trigger and open state.\n\nChildren can be a function of `{ close }`, to close the dialog when an action finishes.\n\n`DialogFooter sticky` keeps the footer at the bottom while a long dialog scrolls, flush with the dialog's edge and on an opaque surface.\n\n`DialogHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the dialog's top and sides; without a fill it changes nothing.",
       "author": "@fma-ds/ds",
       "categories": [
         "overlay"
@@ -1565,7 +1569,9 @@
       ],
       "registryDependencies": [
         "@fma-ds/button",
-        "@fma-ds/i18n"
+        "@fma-ds/i18n",
+        "@fma-ds/tone",
+        "@fma-ds/spotlight"
       ],
       "dependencies": [
         "cn@^0.5.2",
@@ -1581,7 +1587,7 @@
           "modal",
           "overlay"
         ],
-        "contentHash": "dc80e535c4cf"
+        "contentHash": "5ebcd53962da"
       }
     },
     {
@@ -3471,7 +3477,7 @@
           "links",
           "react-aria"
         ],
-        "contentHash": "bec9df5e4fcc"
+        "contentHash": "8645d92b4d68"
       }
     },
     {
@@ -4027,7 +4033,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
-      "description": "A collapsible application sidebar with a mobile drawer fallback, a Cmd/Ctrl+B keyboard shortcut, and composable header/content/footer/menu slots.\n\n`isInactive` on `SidebarMenuButton` and `SidebarMenuSubButton` keeps an item visible and focusable, but it goes nowhere.",
+      "description": "A collapsible application sidebar with a mobile drawer fallback, a Cmd/Ctrl+B keyboard shortcut, and composable header/content/footer/menu slots.\n\n`isInactive` on `SidebarMenuButton` and `SidebarMenuSubButton` keeps an item visible and focusable, but it goes nowhere.\n\n`spotlight` fills the panel when the theme asks for it (`spotlight.fill`), in the sidebar's own colors or in a `tone`.",
       "author": "@fma-ds/ds",
       "categories": [
         "navigation"
@@ -4047,7 +4053,9 @@
         "@fma-ds/skeleton",
         "@fma-ds/tooltip",
         "@fma-ds/use-mobile",
-        "@fma-ds/i18n"
+        "@fma-ds/i18n",
+        "@fma-ds/tone",
+        "@fma-ds/spotlight"
       ],
       "dependencies": [
         "class-variance-authority@^0.7.1",
@@ -4064,7 +4072,7 @@
           "layout",
           "react-aria"
         ],
-        "contentHash": "055a4202ccd8"
+        "contentHash": "ffc0be4103c6"
       }
     },
     {
@@ -4235,6 +4243,73 @@
       }
     },
     {
+      "name": "spotlight",
+      "type": "registry:style",
+      "title": "Spotlight",
+      "description": "CSS for the data-spotlight attribute: a surface gets a solid fill, a gradient and a texture when the theme asks for it (spotlight.fill and spotlight.texture); with the theme off nothing changes. The tone comes from tone.ts (a tone class on the element, otherwise primary).",
+      "author": "@fma-ds/ds",
+      "categories": [
+        "style"
+      ],
+      "css": {
+        "@layer components": {
+          "[data-spotlight]": {
+            "position": "relative",
+            "isolation": "isolate",
+            "--spotlight-tone": "var(--tone, var(--primary))",
+            "--spotlight-tone-foreground": "var(--tone-foreground, var(--primary-foreground))",
+            "--spotlight-shade": "black",
+            "--spotlight-solid": "color-mix(\n      in oklab,\n      var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),\n      transparent\n    )",
+            "background-image": "linear-gradient(\n        calc(\n          var(--spotlight-angle, 100deg) +\n          var(--spotlight-rotate, var(--spotlight-gradient-rotate, 0deg))\n        ),\n        color-mix(\n          in oklab,\n          \n          var(--spotlight-gradient-from, var(--spotlight-tone))\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        ),\n        color-mix(\n            in oklab,\n            var(--spotlight-gradient-mid, var(--spotlight-tone))\n              calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n            transparent\n          )\n          45%,\n        color-mix(\n          in oklab,\n          var(\n              --spotlight-gradient-to,\n              color-mix(\n                in oklab,\n                var(--spotlight-tone)\n                  calc(\n                    100% -\n                    20% *\n                    var(--spotlight-strength, var(--spotlight-gradient-strength, 1))\n                  ),\n                var(--spotlight-shade)\n              )\n            )\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        )\n      ),\n      linear-gradient(var(--spotlight-solid), var(--spotlight-solid))",
+            "color": "color-mix(\n      in oklab,\n      var(--spotlight-tone-foreground) calc(var(--spotlight-on, 0) * 100%),\n      currentColor\n    )"
+          },
+          "[data-spotlight]::after": {
+            "content": "\"\"",
+            "position": "absolute",
+            "inset": "0",
+            "z-index": "-1",
+            "pointer-events": "none",
+            "border-radius": "inherit",
+            "background-color": "var(--spotlight-tone-foreground)",
+            "opacity": "min(\n      1,\n      calc(\n        var(--spotlight-on, 0) *\n        var(--spotlight-texture-opacity, 0.16) *\n        var(\n          --spotlight-texture-scale,\n          calc((var(--spotlight-texture-light, 1) + var(--spotlight-texture-dark, 1)) / 2)\n        )\n      )\n    )",
+            "mask-image": "var(--spotlight-texture, linear-gradient(transparent, transparent)),\n      var(--spotlight-fade, linear-gradient(to left, black, transparent 80%))",
+            "mask-size": "var(--spotlight-texture-size, auto),\n      100% 100%",
+            "mask-repeat": "repeat, no-repeat",
+            "mask-composite": "intersect"
+          },
+          "@supports (color: oklch(from red l c h))": {
+            "[data-spotlight]": {
+              "--spotlight-shade": "oklch(\n        from var(--spotlight-tone-foreground) clamp(0, (l - 0.45) / 0.35, 1) 0 0\n      )"
+            },
+            "[data-spotlight]::after": {
+              "opacity": "var(--spotlight-on, 0)",
+              "background-color": "oklch(\n        from var(--spotlight-tone-foreground) l c h /\n        calc(\n          var(--spotlight-texture-opacity, 0.16) *\n          var(\n            --spotlight-texture-scale,\n            calc(\n              var(--spotlight-texture-light, 1) *\n              (1 - clamp(0, (l - 0.45) / 0.35, 1)) +\n              var(--spotlight-texture-dark, 1) *\n              clamp(0, (l - 0.45) / 0.35, 1)\n            )\n          )\n        )\n      )"
+            }
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "src/styles/spotlight/spotlight-props.ts",
+          "target": "lib/fma-ds/spotlight/spotlight-props.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "dependencies": [],
+      "meta": {
+        "status": "stable",
+        "source": "original",
+        "license": "MIT",
+        "tags": [
+          "spotlight",
+          "texture",
+          "gradient",
+          "theme"
+        ],
+        "contentHash": "d5d89634591d"
+      }
+    },
+    {
       "name": "stat-cards",
       "type": "registry:block",
       "title": "Stat Cards",
@@ -4271,7 +4346,7 @@
           "totals",
           "filters"
         ],
-        "contentHash": "5050e51870fb"
+        "contentHash": "e4bf0aab4272"
       }
     },
     {

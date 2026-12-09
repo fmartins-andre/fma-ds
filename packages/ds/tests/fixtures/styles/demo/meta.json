@@ -1,0 +1,8 @@
+{
+  "name": "demo",
+  "description": "Demo style item.",
+  "category": "style",
+  "status": "stable",
+  "source": "original",
+  "tags": ["demo"]
+}

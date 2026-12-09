@@ -13,6 +13,8 @@ import {
   type Theme,
   type ThemeMode,
 } from "@/lib/theme/index";
+import { textureCatalog } from "@/lib/theme/texture";
+import { ALL_TEXTURES } from "@/textures/index";
 import { THEMES } from "@/themes/index";
 
 // Doc-only gallery of the curated themes in src/themes (published as
@@ -24,7 +26,10 @@ const SWATCHES = ["primary", "brand", "accent", "muted", "destructive", "border"
 
 function ThemeCard({ theme, mode }: { theme: Theme; mode: ThemeMode }) {
   useEffect(() => loadThemeFonts(theme), [theme]);
-  const style = { ...sharedThemeVars(theme), ...modeThemeVars(theme, mode) } as CSSProperties;
+  const style = {
+    ...sharedThemeVars(theme, textureCatalog(ALL_TEXTURES)),
+    ...modeThemeVars(theme, mode),
+  } as CSSProperties;
   return (
     <div
       style={style}

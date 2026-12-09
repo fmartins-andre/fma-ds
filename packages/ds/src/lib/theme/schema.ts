@@ -97,6 +97,39 @@ const Percent = z
   .regex(/^\d+(\.\d+)?%$/, 'a percentage like "42%"')
   .refine((value) => Number.parseFloat(value) <= 100, "a percentage from 0% to 100%");
 
+/** Spotlight surfaces: the fill and a mask texture (catalog name, or an inline svg). The tone is never the theme's. */
+export const ThemeSpotlightSchema = z.object({
+  fill: z.enum(["none", "solid", "gradient"]),
+  texture: z
+    .union([
+      z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+      z.object({ svg: z.string().min(1), size: z.string().regex(/^\d+(\.\d+)?px \d+(\.\d+)?px$/) }),
+    ])
+    .optional(),
+  // Multiplies each surface's own texture opacity (1 = as the component sets it), on light and on
+  // dark surfaces; in between, the CSS blends them by the surface's text lightness.
+  textureOpacity: z
+    .object({ light: z.number().min(0).max(4), dark: z.number().min(0).max(4) })
+    .optional(),
+  // Turns the texture's pattern (degrees) everywhere; where it sits and fades stays the same.
+  textureRotate: z.number().min(-180).max(180).optional(),
+  // Degrees added to each surface's own gradient angle, so vertical and horizontal ones turn together.
+  gradientRotate: z.number().min(-180).max(180).optional(),
+  // How far the gradient ends move from the tone (1 = as the component sets it, 0 = flat).
+  gradientStrength: z.number().min(0).max(4).optional(),
+  // The sidebar's own rotation, strength and texture scale (one surface, so one scale); each unset
+  // value follows the general one.
+  sidebar: z
+    .object({
+      gradientRotate: z.number().min(-180).max(180).optional(),
+      gradientStrength: z.number().min(0).max(4).optional(),
+      textureOpacity: z.number().min(0).max(4).optional(),
+    })
+    .optional(),
+});
+
+export type ThemeSpotlight = z.infer<typeof ThemeSpotlightSchema>;
+
 export const ThemeSchema = z.object({
   name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "kebab-case"),
   title: z.string().min(1),
@@ -117,6 +150,7 @@ export const ThemeSchema = z.object({
   softMix: z.object({ light: Percent, dark: Percent }).optional(),
   // Form fields: share of `--input` (the field border) in the field fill, per mode.
   inputMix: z.object({ light: Percent, dark: Percent }).optional(),
+  spotlight: ThemeSpotlightSchema.optional(),
   light: ThemeColorsSchema,
   dark: ThemeColorsSchema,
 });

@@ -13,6 +13,8 @@ import {
   ThemeSchema,
   themeEditorReducer,
 } from "@/lib/theme/index";
+import { textureCatalog } from "@/lib/theme/texture";
+import { TEXTURES } from "@/textures/index";
 import { DEFAULT_THEME } from "@/themes/index";
 import {
   THEME_SNAPSHOT_KEY,
@@ -25,6 +27,15 @@ import {
 // the theme editor (/themes) both drive it, and every page — preview iframes and
 // other tabs too — wears it.
 
+// A texture name the catalog lacks would throw on apply and brick every reload: drop it, keep the fill.
+function knownTexture(theme: Theme): Theme {
+  const texture = theme.spotlight?.texture;
+  if (!theme.spotlight || typeof texture !== "string") return theme;
+  if (TEXTURES.some(({ name }) => name === texture)) return theme;
+  const { texture: _dropped, ...spotlight } = theme.spotlight;
+  return { ...theme, spotlight };
+}
+
 function readStored(): ThemeEditorState | null {
   try {
     const raw = localStorage.getItem(THEME_STATE_KEY);
@@ -33,7 +44,7 @@ function readStored(): ThemeEditorState | null {
     const theme = ThemeSchema.safeParse(json.theme);
     const loaded = ThemeSchema.safeParse(json.loaded);
     if (!theme.success || !loaded.success) return null;
-    return initEditorState(theme.data, loaded.data);
+    return initEditorState(knownTexture(theme.data), knownTexture(loaded.data));
   } catch {
     return null;
   }
@@ -52,7 +63,7 @@ function block(selector: string, vars: Record<string, string>): string {
  */
 function themeCss(theme: Theme): string {
   return [
-    block(":root:root", sharedThemeVars(theme)),
+    block(":root:root", sharedThemeVars(theme, textureCatalog(TEXTURES))),
     block(":root:root:not(.dark)", modeThemeVars(theme, "light")),
     block(":root:root.dark", modeThemeVars(theme, "dark")),
   ].join("\n\n");

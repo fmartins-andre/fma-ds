@@ -76,6 +76,12 @@ export const showcasePtBR = {
     press: "Pressione <kbd>⌘</kbd> <kbd>Z</kbd> para desfazer uma edição.",
     saving: "Salvando",
   },
+  spotlight: {
+    dialogTitle: "Cabeçalho de diálogo spotlight",
+    cardTitle: "Cabeçalho de card spotlight",
+    description: "O tema preenche estes cabeçalhos; cada um escolhe o próprio tom.",
+    body: "Conteúdo abaixo do cabeçalho.",
+  },
   chart: { title: "Cores de gráfico" },
   surfaces: { title: "Sombras e raio" },
   badges: {

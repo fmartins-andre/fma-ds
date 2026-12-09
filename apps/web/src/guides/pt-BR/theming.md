@@ -77,6 +77,40 @@ Respeite estes mínimos de contraste, que os temas curados cumprem:
 - 4.5:1 para texto corrido, inclusive o `-text` sobre a página e sobre a tinta do soft.
 - 3:1 para toda cor cheia com o seu `-foreground`, e para ícones e bordas contra a página.
 
+## Spotlight
+
+Um tema pode preencher as superfícies que um componente marca como spotlight (cabeçalhos de dialog e card, a sidebar), com cor sólida ou gradiente e uma textura opcional. No JSON do tema:
+
+```json
+{ "spotlight": { "fill": "gradient", "texture": "waves" } }
+```
+
+- `fill` é `none` (o padrão), `solid` ou `gradient`. Com `none` nada muda: nem cor, padding, margem, borda ou raio. A textura só aparece com um preenchimento.
+- `texture` é o nome de uma textura do catálogo, ou `{ "svg": "...", "size": "16px 16px" }` para a sua (o **Importar SVG** do editor monta isso).
+- `textureOpacity` (opcional, `{ "light": 1, "dark": 1 }`, cada um de `0` a `4`) multiplica a opacidade de textura que cada superfície define, em superfícies claras e escuras: uma textura escura numa sidebar clara salta mais que uma clara num cabeçalho escuro, então os dois se ajustam separados. Superfícies intermediárias misturam os dois pela luminosidade do texto (navegadores sem relative colors usam a média).
+- `textureRotate` (opcional, de `-180` a `180` graus) gira o desenho da textura em todas as superfícies spotlight, a barra lateral inclusive, sem mudar onde ela fica nem como esmaece. Girada, a textura vira um padrão SVG que cobre a superfície inteira (`--spotlight-texture-size: 100% 100%`), então qualquer ângulo emenda sem costura.
+- `gradientRotate` (opcional, de `-180` a `180` graus) gira o gradiente de toda superfície, somado ao ângulo dela. Todo gradiente começa no tom e termina sombreado: os cabeçalhos terminam à direita, a sidebar embaixo.
+- `gradientStrength` (opcional, de `0` a `4`) multiplica o quanto o gradiente se afasta do tom, que fica numa das pontas: escurece em superfícies claras e clareia nas escuras (pela mesma luminosidade do texto do `textureOpacity`; navegadores sem relative colors sempre escurecem). `0` é chapado, `2` vai o dobro.
+- `sidebar` (opcional) dá à barra lateral `gradientRotate`, `gradientStrength` e `textureOpacity` próprios (aqui um número só, de `0` a `4`, porque a barra lateral é uma superfície só). Cada um que ficar de fora segue o ajuste geral. No CSS, são `--sidebar-spotlight-gradient-rotate`, `--sidebar-spotlight-gradient-strength` e `--sidebar-spotlight-texture-opacity`.
+- O tema nunca escolhe o tom nem a intenção. Quem escolhe é o componente, ou quem o compõe.
+
+Marque uma superfície com a prop `spotlight` em `DialogHeader`, `CardHeader` e `Sidebar` (mais `tone`), ou com `data-spotlight` e uma classe de tom em qualquer outro elemento:
+
+```tsx
+<CardHeader spotlight tone="success" />
+<div data-spotlight className={toneVariants.info}>...</div>
+```
+
+O CSS do spotlight vem junto com `DialogHeader`, `CardHeader` e `Sidebar` quando você os instala; para um `data-spotlight` solto, instale-o com `npx shadcn@latest add @fma-ds/spotlight`.
+
+Sem tom, é `primary`; uma `Sidebar` sem `tone` usa as cores da sidebar. O CSS do spotlight fica em `@layer components`, então uma utility no mesmo elemento vence: não dê ao elemento spotlight um `text-*` próprio. `Card` e `StatCard` definem a própria cor de texto; em outros componentes com cor de texto própria, sobrescreva você mesmo.
+
+Sobrescreva localmente com variáveis CSS no elemento ou num ancestral: `--spotlight-angle`, `--spotlight-gradient-from`, `--spotlight-gradient-mid`, `--spotlight-gradient-to`, `--spotlight-texture-opacity` e `--spotlight-fade`.
+
+Para adicionar uma textura, ponha um SVG preto em `src/textures/<nome>.svg` com um `<nome>.meta.json` (`title`, `size`, `source`; as de terceiros também precisam de `origin` e de uma linha em `THIRD_PARTY_NOTICES.md` com a licença). O `distribution.json#textures` da distribuição (`"*"` por padrão, ou uma lista de nomes) diz quais são publicadas.
+
+O próprio CSS do spotlight é um item de CSS (`registry:style`): uma pasta `src/styles/<nome>/` com `<nome>.css`, `meta.json` e, opcionalmente, `index.ts`. O `shadcn add` o mescla no seu CSS global.
+
 ## Vindo do shadcn
 
 Os temas do fma-ds usam os nomes de token do shadcn e acrescentam `brand`, `neutral`, os status e os tokens `-text`. Eles não definem `--secondary` nem `--invert`. Um tema padrão do shadcn não tem os tokens do fma-ds, então os componentes do fma-ds precisam de um tema do fma-ds, ou de um tema importado no editor e exportado de novo. Um componente oficial do shadcn que usa `bg-secondary` precisa desse token no seu tema, ou de uma troca para a família muted ou para um tom. Os componentes oficiais também fazem o hover dos controles neutros com `bg-muted`; no fma-ds o `muted` é estático, então use o tom neutro (`toneVariants.neutral` com `hover:bg-(--tone-hover)`).

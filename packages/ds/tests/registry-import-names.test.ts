@@ -22,7 +22,7 @@ const ALLOWED = new Set(["src/lib/date-fns-compat/index", "src/lib/types"]);
 
 function aliasImports(path: string) {
   const source = readFileSync(join(root, path), "utf8");
-  return [...source.matchAll(/from "@\/((?:lib|hooks)\/[^"]+)"/g)].flatMap(([, target]) =>
+  return [...source.matchAll(/from "@\/((?:lib|hooks|styles)\/[^"]+)"/g)].flatMap(([, target]) =>
     target ? [`src/${target}`] : [],
   );
 }

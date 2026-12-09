@@ -199,7 +199,7 @@ const statGridClassName =
   "grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] items-stretch gap-4";
 
 const statCardClassName =
-  "rounded-xl bg-card p-4 text-sm text-card-foreground ring-1 ring-foreground/10";
+  "rounded-xl bg-card p-4 text-sm text-card-foreground data-spotlight:text-[color-mix(in_oklab,var(--spotlight-tone-foreground,var(--card-foreground))_calc(var(--spotlight-on,0)*100%),var(--card-foreground))] ring-1 ring-foreground/10";
 
 /** States shared by the pressable cards: hover, press, keyboard focus, disabled. */
 const interactiveCardClassName = [

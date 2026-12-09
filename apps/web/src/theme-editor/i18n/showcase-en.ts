@@ -74,6 +74,12 @@ export const showcase = {
     press: "Press <kbd>⌘</kbd> <kbd>Z</kbd> to undo an edit.",
     saving: "Saving",
   },
+  spotlight: {
+    dialogTitle: "Spotlight dialog header",
+    cardTitle: "Spotlight card header",
+    description: "The theme fills these headers; each picks its own tone.",
+    body: "Content below the header.",
+  },
   chart: { title: "Chart colors" },
   surfaces: { title: "Shadows & radius" },
   badges: {

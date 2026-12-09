@@ -12,6 +12,7 @@ import {
 import { Input } from "@/core/input/input";
 import { Label } from "@/core/label/label";
 import { Slider } from "@/core/slider/slider";
+import { Switch } from "@/core/switch/switch";
 import { contrastLevel } from "@/lib/color-contrast";
 import { contrastRatio, isColor, toOklch } from "@/lib/theme/index";
 
@@ -156,5 +157,22 @@ export function Section({ title, children }: { title: string; children: ReactNod
       <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</h3>
       {children}
     </section>
+  );
+}
+
+export function Toggle({
+  label,
+  isSelected,
+  onChange,
+}: {
+  label: string;
+  isSelected: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <Switch aria-label={label} isSelected={isSelected} onChange={onChange} />
+      <span className="text-xs">{label}</span>
+    </div>
   );
 }

@@ -5,9 +5,11 @@
 import type { RegistryItem } from "@fma-ds/registry";
 import { DISTRIBUTION } from "@fma-ds/registry/distribution";
 import { softBase } from "./contrast";
+import { spotlightVars } from "./css";
 import { themeFontPackages } from "./fonts";
 import { COLOR_TOKENS, type Theme, type ThemeMode } from "./schema";
 import { SHADOW_SIZES, shadowScale } from "./shadows";
+import type { TextureCatalog } from "./texture";
 
 export const THEME_ITEM_PREFIX = "theme-";
 
@@ -33,7 +35,7 @@ function modeVars(theme: Theme, mode: ThemeMode): Record<string, string> {
   return vars;
 }
 
-export function themeRegistryItem(theme: Theme): RegistryItem {
+export function themeRegistryItem(theme: Theme, textures: TextureCatalog = {}): RegistryItem {
   // Catalog fonts install as @fontsource packages imported into the consumer's
   // CSS; anything else is only named in `docs` for the app to load.
   const fonts = themeFontPackages(theme);
@@ -69,6 +71,13 @@ export function themeRegistryItem(theme: Theme): RegistryItem {
         ...(theme.spacing && { spacing: theme.spacing }),
         ...(theme.letterSpacing && { "tracking-normal": theme.letterSpacing }),
         ...(theme.iconMix && { "tone-icon-mix": theme.iconMix }),
+        // Same in both modes, so only :root; .dark inherits.
+        ...Object.fromEntries(
+          Object.entries(spotlightVars(theme, textures)).map(([name, value]) => [
+            name.slice(2),
+            value,
+          ]),
+        ),
       },
       dark: modeVars(theme, "dark"),
     },

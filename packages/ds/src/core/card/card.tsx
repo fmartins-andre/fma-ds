@@ -1,5 +1,7 @@
 import { cn } from "cn";
 import type * as React from "react";
+import { type Tone, toneVariants } from "@/lib/tone";
+import type { SpotlightProps } from "@/styles/spotlight/spotlight-props";
 
 /**
  * Clips its content to the rounded corners with `overflow: clip`, which, unlike `hidden`,
@@ -16,7 +18,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-clip rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>[data-slot=card-content][data-bleed=end]]:pb-0 has-[>[data-slot=card-header][data-sticky]]:pt-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        "group/card flex flex-col gap-(--card-spacing) overflow-clip rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground data-spotlight:text-[color-mix(in_oklab,var(--spotlight-tone-foreground,var(--card-foreground))_calc(var(--spotlight-on,0)*100%),var(--card-foreground))] ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>[data-slot=card-content][data-bleed=end]]:pb-0 has-[>[data-slot=card-header][data-sticky]]:pt-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
         className,
       )}
       {...props}
@@ -33,15 +35,25 @@ function Card({
 function CardHeader({
   className,
   sticky = false,
+  spotlight = false,
+  tone,
   ...props
-}: React.ComponentProps<"div"> & { sticky?: boolean }) {
+}: React.ComponentProps<"div"> & SpotlightProps & { sticky?: boolean; tone?: Tone }) {
   return (
     <div
       data-slot="card-header"
       data-sticky={sticky || undefined}
+      data-spotlight={spotlight ? "" : undefined}
       className={cn(
         "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
         sticky && "sticky top-(--sticky-edge,0px) z-10 border-b bg-card pt-(--card-spacing)",
+        spotlight && [
+          toneVariants[tone ?? "primary"],
+          // A sticky header already takes the card's top padding (the card has pt-0).
+          !sticky &&
+            "first:-mt-[calc(var(--card-spacing)*var(--spotlight-on,0))] first:pt-[calc(var(--card-spacing)*var(--spotlight-on,0))]",
+          "pb-[calc(var(--card-spacing)*var(--spotlight-on,0))] [&_[data-slot=card-description]]:text-[color-mix(in_oklab,currentColor_calc(var(--spotlight-on,0)*80%),var(--muted-foreground))]",
+        ],
         className,
       )}
       {...props}

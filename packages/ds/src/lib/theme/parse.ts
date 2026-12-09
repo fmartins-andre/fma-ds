@@ -13,7 +13,9 @@ import {
   ThemeSchema,
   type ThemeShadow,
   ThemeShadowSchema,
+  type ThemeSpotlight,
 } from "./schema";
+import { readTextureLayer } from "./texture";
 import { deriveToneText, TEXT_TONES } from "./tone-text";
 
 export interface CssVarBlocks {
@@ -123,6 +125,55 @@ function shadowFrom(
   };
 }
 
+/** The inverse of spotlightVars; undefined when the source has no spotlight variables. */
+function spotlightFrom(vars: Record<string, string>): ThemeSpotlight | undefined {
+  if (vars["spotlight-on"] === undefined) return undefined;
+  const fill =
+    vars["spotlight-on"] === "0"
+      ? "none"
+      : vars["spotlight-gradient"] === "1"
+        ? "gradient"
+        : "solid";
+  // parseFloat reads "45deg" as 45; out-of-range values are clamped, not rejected.
+  const num = (name: string, min: number, max: number) => {
+    const value = Number.parseFloat(vars[name] ?? "");
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined;
+  };
+  const light = num("spotlight-texture-light", 0, 4);
+  const dark = num("spotlight-texture-dark", 0, 4);
+  const textureOpacity = { light: light ?? 1, dark: dark ?? 1 };
+  const gradientRotate = num("spotlight-gradient-rotate", -180, 180);
+  const gradientStrength = num("spotlight-gradient-strength", 0, 4);
+  const sidebar = {
+    gradientRotate: num("sidebar-spotlight-gradient-rotate", -180, 180),
+    gradientStrength: num("sidebar-spotlight-gradient-strength", 0, 4),
+    textureOpacity: num("sidebar-spotlight-texture-opacity", 0, 4),
+  };
+  const sidebarSet = Object.fromEntries(
+    Object.entries(sidebar).filter(([, value]) => value !== undefined),
+  );
+  const base: ThemeSpotlight = {
+    fill,
+    ...((light !== undefined || dark !== undefined) && { textureOpacity }),
+    ...(gradientRotate !== undefined && { gradientRotate }),
+    ...(gradientStrength !== undefined && { gradientStrength }),
+    ...(Object.keys(sidebarSet).length > 0 && { sidebar: sidebarSet }),
+  };
+  const uri = /^url\("data:image\/svg\+xml,([^"]*)"\)$/.exec(vars["spotlight-texture"] ?? "");
+  const size = vars["spotlight-texture-size"];
+  let layer: ReturnType<typeof readTextureLayer> | undefined;
+  try {
+    if (uri?.[1] && size && size !== "auto")
+      layer = readTextureLayer(decodeURIComponent(uri[1]), size);
+  } catch {
+    // pasted CSS with a malformed escape (a bare %): keep the fill only
+  }
+  const turned = layer?.rotate ? { ...base, textureRotate: layer.rotate } : base;
+  const name = vars["spotlight-texture-name"];
+  if (name !== undefined) return { ...turned, texture: name };
+  return layer ? { ...turned, texture: { svg: layer.svg, size: layer.size } } : base;
+}
+
 export interface ThemeIdentity {
   name: string;
   title: string;
@@ -184,6 +235,7 @@ export function themeFromCssVars(
             light: light["input-mix"] ?? dark["input-mix"],
             dark: dark["input-mix"] ?? light["input-mix"],
           },
+    spotlight: spotlightFrom(all) ?? base.spotlight,
     shadow:
       lightShadow || darkShadow
         ? {

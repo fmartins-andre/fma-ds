@@ -398,6 +398,29 @@ function ControlsCard() {
   );
 }
 
+// The theme's spotlight fill: a dialog header (static, outside an open dialog) and a card header.
+function SpotlightCard() {
+  const { t } = useTranslation("showcase");
+  return (
+    <div data-testid="spotlight-preview" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2 overflow-clip rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10">
+        <DialogHeader spotlight>
+          <DialogTitle>{t(($) => $.spotlight.dialogTitle)}</DialogTitle>
+          <DialogDescription>{t(($) => $.spotlight.description)}</DialogDescription>
+        </DialogHeader>
+        <p className="text-muted-foreground">{t(($) => $.spotlight.body)}</p>
+      </div>
+      <Card>
+        <CardHeader spotlight tone="success">
+          <CardTitle>{t(($) => $.spotlight.cardTitle)}</CardTitle>
+          <CardDescription>{t(($) => $.spotlight.description)}</CardDescription>
+        </CardHeader>
+        <CardContent className="text-muted-foreground">{t(($) => $.spotlight.body)}</CardContent>
+      </Card>
+    </div>
+  );
+}
+
 function ChartCard() {
   const { t } = useTranslation("showcase");
   return (
@@ -710,6 +733,7 @@ export function Showcase() {
         <NavigationCard />
         <BrandCard />
         <ChartCard />
+        <SpotlightCard />
       </div>
       <div className="flex flex-col gap-4">
         <Card className="items-center">

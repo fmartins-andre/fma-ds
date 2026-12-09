@@ -14,6 +14,14 @@ import { ComponentMetaSchema } from "@fma-ds/registry";
 import { DISTRIBUTION, namespacedItem } from "@fma-ds/registry/distribution";
 import { readRegistryEnv } from "@fma-ds/registry/env";
 import { ThemeSchema, themeRegistryItem } from "../src/lib/theme/index";
+import {
+  selectTextures,
+  type Texture,
+  type TextureCatalog,
+  TextureMetaSchema,
+  textureCatalog,
+} from "../src/lib/theme/texture";
+import { cssToRegistryObject } from "./css-to-registry";
 
 const CORE_DIR = "src/core";
 
@@ -69,7 +77,11 @@ const MODULE_DIRS = [
   { dir: "src/hooks", target: `hooks/${INSTALL_DIR}`, type: "registry:hook" },
   { dir: "src/blocks", target: `components/${INSTALL_DIR}`, type: "registry:block" },
 ] as const;
+const STYLES_DIR = "src/styles";
+// A CSS-only item: the shadcn CLI appends its `css` to the consumer's global CSS.
+export const STYLE_ITEM_TYPE = "registry:style";
 const THEMES_DIR = "src/themes";
+const TEXTURES_DIR = "src/textures";
 const OUTPUT_FILE = "registry.json";
 
 function toTitle(id: string): string {
@@ -136,6 +148,7 @@ export function detectRegistryDependencies(source: string, componentId: string):
     /from\s+["']@\/core\/([^/"']+)\/\1["']/g,
     /from\s+["']@\/(?:lib|hooks)\/([^/"']+)(?:\/[^"']*)?["']/g,
     /from\s+["']@\/blocks\/([^/"']+)\/[^"']+["']/g,
+    /from\s+["']@\/styles\/([^/"']+)\/[^"']+["']/g,
   ];
   for (const regex of aliasImportRegexes) {
     let match: RegExpExecArray | null;
@@ -303,8 +316,70 @@ export function processModule(module: {
   };
 }
 
+export type StyleFolder = {
+  id: string;
+  dir: string;
+  cssPath: string;
+  metaPath: string;
+  files: string[];
+};
+
+// src/styles/<id>/ with <id>.css and meta.json; the .ts files beside them are published as libs.
+export function discoverStyles(root = ".", dir = STYLES_DIR): StyleFolder[] {
+  if (!existsSync(join(root, dir))) return [];
+  return readdirSync(join(root, dir), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => ({ id: entry.name, dir: join(dir, entry.name) }))
+    .filter(
+      ({ id, dir: folder }) =>
+        existsSync(join(root, folder, "meta.json")) && existsSync(join(root, folder, `${id}.css`)),
+    )
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .map(({ id, dir: folder }) => ({
+      id,
+      dir: folder,
+      cssPath: join(folder, `${id}.css`),
+      metaPath: join(folder, "meta.json"),
+      files: readdirSync(join(root, folder), { recursive: true, encoding: "utf8" })
+        .filter(isSourceFile)
+        .sort()
+        .map((file) => join(folder, file)),
+    }));
+}
+
+export function processStyle(style: StyleFolder, root = "."): RegistryItem {
+  const meta = ComponentMetaSchema.parse(
+    JSON.parse(readFileSync(join(root, style.metaPath), "utf8")),
+  );
+  const source = style.files.map((file) => readFileSync(join(root, file), "utf8")).join("\n");
+  const registryDependencies = detectRegistryDependencies(source, style.id);
+  return {
+    name: style.id,
+    type: STYLE_ITEM_TYPE,
+    title: toTitle(style.id),
+    description: meta.description,
+    author: AUTHOR,
+    categories: [meta.category],
+    css: cssToRegistryObject(readFileSync(join(root, style.cssPath), "utf8")),
+    files: style.files.map((file) => ({
+      path: file,
+      target: `lib/${INSTALL_DIR}/${style.id}/${file.slice(style.dir.length + 1)}`,
+      type: "registry:lib" as const,
+    })),
+    ...(registryDependencies.length > 0 && {
+      registryDependencies: registryDependencies.map(toRegistryDependency),
+    }),
+    ...npmDependencies(source),
+    meta: toItemMeta(meta),
+  };
+}
+
 /** The src/themes/<name>.json picked by distribution.json as registry:theme items; the file name must match its `name`. */
-export function processThemes(root = ".", wanted = DISTRIBUTION.themes): RegistryItem[] {
+export function processThemes(
+  root = ".",
+  wanted = DISTRIBUTION.themes,
+  textures: TextureCatalog = textureCatalog(loadTextures(root)),
+): RegistryItem[] {
   const files = readdirSync(join(root, THEMES_DIR)).filter((file) => file.endsWith(".json"));
   for (const name of wanted === "*" ? [] : wanted) {
     if (!files.includes(`${name}.json`))
@@ -320,8 +395,29 @@ export function processThemes(root = ".", wanted = DISTRIBUTION.themes): Registr
       if (`${theme.name}.json` !== file) {
         throw new Error(`${THEMES_DIR}/${file} is named "${theme.name}"`);
       }
-      return themeRegistryItem(theme);
+      return themeRegistryItem(theme, textures);
     });
+}
+
+/** The src/textures/<name>.svg picked by distribution.json, with their meta, for the Node side. */
+export function loadTextures(root = ".", wanted = DISTRIBUTION.textures): Texture[] {
+  const dir = join(root, TEXTURES_DIR);
+  const all = readdirSync(dir)
+    .filter((file) => file.endsWith(".svg"))
+    .sort()
+    .map((file) => {
+      const name = file.slice(0, -".svg".length);
+      const meta = TextureMetaSchema.parse(
+        JSON.parse(readFileSync(join(dir, `${name}.meta.json`), "utf8")),
+      );
+      return {
+        name,
+        svg: readFileSync(join(dir, file), "utf8").trim(),
+        size: meta.size,
+        title: meta.title,
+      };
+    });
+  return selectTextures(all, wanted);
 }
 
 // Fail before scanning anything if the environment is incomplete.
@@ -370,6 +466,10 @@ export function main() {
     items.push(item);
     console.log(`Processed ${item.name} (${item.type})`);
   }
+
+  const styles = discoverStyles();
+  console.log(`Found ${styles.length} styles`);
+  for (const style of styles) items.push(processStyle(style));
 
   const themes = processThemes();
   console.log(`Found ${themes.length} themes`);

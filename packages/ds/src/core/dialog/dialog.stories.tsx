@@ -49,6 +49,8 @@ import {
   TimelineTitle,
 } from "@/core/timeline/timeline";
 import { type DialogController, useDialogPromise } from "@/hooks/use-dialog-promise";
+import { isTransparentImage, resolveColor } from "../../../.storybook/color-helpers";
+import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import { Button, LinkButton } from "../button/button";
 import {
   Dialog,
@@ -745,5 +747,170 @@ export const RecordDetails: Story = {
     await userEvent.click(within(dialog).getByRole("tab", { name: "Histórico" }));
     const cancelled = within(dialog).getByText("Cancelada por você.");
     await waitFor(() => expect(cancelled).toBeVisible());
+  },
+};
+
+/**
+ * `spotlight` fills the header in a tone when the theme asks for it (`spotlight.fill`), flush with
+ * the dialog's edges; `tone` picks the color (`primary` by default). The close button follows.
+ */
+export const Spotlight: Story = {
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <div className="flex gap-2">
+      <DialogTrigger>
+        <Button variant="outline">Default tone</Button>
+        <Dialog {...args}>
+          <DialogHeader spotlight>
+            <DialogTitle>Publish the changes?</DialogTitle>
+            <DialogDescription>Everyone with access will see the new version.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose>Cancel</DialogClose>
+            <Button>Publish</Button>
+          </DialogFooter>
+        </Dialog>
+      </DialogTrigger>
+      <DialogTrigger>
+        <Button variant="outline">Success tone</Button>
+        <Dialog {...args}>
+          <DialogHeader spotlight tone="success">
+            <DialogTitle>Payment received</DialogTitle>
+            <DialogDescription>The invoice was marked as paid.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose>Dismiss</DialogClose>
+          </DialogFooter>
+        </Dialog>
+      </DialogTrigger>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Default tone" }));
+    const dialog = await within(document.body).findByRole("dialog");
+    const header = dialog.querySelector<HTMLElement>("[data-slot=dialog-header]");
+    if (!header) throw new Error();
+    await expect(header).toHaveAttribute("data-spotlight");
+    const style = getComputedStyle(header);
+    await expect(Number.parseFloat(style.marginTop)).toBeLessThan(0);
+    await expect(style.backgroundImage).not.toBe("none");
+    // One close button, inside the header.
+    const closes = within(dialog).getAllByRole("button", { name: "Close" });
+    await expect(closes).toHaveLength(1);
+    await expect(header.contains(closes[0] ?? null)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
+    // The close button takes the tone's foreground.
+    await userEvent.click(canvas.getByRole("button", { name: "Success tone" }));
+    const success = await within(document.body).findByRole("dialog");
+    const successHeader = success.querySelector<HTMLElement>("[data-slot=dialog-header]");
+    if (!successHeader) throw new Error();
+    await expect(
+      resolveColor(getComputedStyle(within(success).getByRole("button", { name: "Close" })).color),
+    ).toBe(resolveColor(getComputedStyle(successHeader).color));
+  },
+};
+
+/** Without a spotlight fill in the theme, `spotlight` changes nothing about the header. */
+export const ShouldNotChangeWithoutFill: Story = {
+  tags: ["!autodocs"],
+  render: (args) => (
+    <div className="flex gap-2">
+      {[false, true].map((spotlight) => (
+        <DialogTrigger key={String(spotlight)}>
+          <Button variant="outline">{spotlight ? "With" : "Without"}</Button>
+          <Dialog {...args}>
+            <DialogHeader spotlight={spotlight}>
+              <DialogTitle>Title</DialogTitle>
+              <DialogDescription>Description</DialogDescription>
+            </DialogHeader>
+          </Dialog>
+        </DialogTrigger>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const read = async (name: string) => {
+      await userEvent.click(canvas.getByRole("button", { name }));
+      const dialog = await within(document.body).findByRole("dialog");
+      const header = dialog.querySelector<HTMLElement>("[data-slot=dialog-header]");
+      if (!header) throw new Error();
+      const s = getComputedStyle(header);
+      const close = within(dialog).getByRole("button", { name: "Close" });
+      const result = [
+        s.margin,
+        s.padding,
+        s.borderRadius,
+        s.borderWidth,
+        resolveColor(s.borderColor),
+        s.backgroundColor,
+        resolveColor(s.color),
+        resolveColor(getComputedStyle(close).color),
+      ];
+      await expect(isTransparentImage(s.backgroundImage)).toBe(true);
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
+      return result;
+    };
+    const without = await read("Without");
+    const withSpotlight = await read("With");
+    await expect(withSpotlight).toEqual(without);
+  },
+};
+
+/** The header only goes flush with the edges when it is the dialog's first child. */
+export const ShouldNotBleedWhenNotFirstChild: Story = {
+  tags: ["!autodocs"],
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <DialogTrigger>
+      <Button variant="outline">Open</Button>
+      <Dialog {...args}>
+        <p>Above the header</p>
+        <DialogHeader spotlight>
+          <DialogTitle>Title</DialogTitle>
+        </DialogHeader>
+      </Dialog>
+    </DialogTrigger>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+    const dialog = await within(document.body).findByRole("dialog");
+    const header = dialog.querySelector<HTMLElement>("[data-slot=dialog-header]");
+    if (!header) throw new Error();
+    const s = getComputedStyle(header);
+    await expect([s.marginTop, s.marginLeft, s.marginRight, s.paddingTop]).toEqual([
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+    ]);
+    // The dialog's own close button stays; the header doesn't show a copy.
+    const closes = within(dialog).getAllByRole("button", { name: "Close" });
+    await expect(closes).toHaveLength(1);
+    await expect(header.contains(closes[0] ?? null)).toBe(false);
+  },
+};
+
+/** A spotlight header first inside a wrapper (a form) still leaves only its own close button. */
+export const ShouldKeepOneCloseInsideAWrapper: Story = {
+  tags: ["!autodocs"],
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <DialogTrigger>
+      <Button variant="outline">Open</Button>
+      <Dialog {...args}>
+        <form>
+          <DialogHeader spotlight>
+            <DialogTitle>Title</DialogTitle>
+          </DialogHeader>
+        </form>
+      </Dialog>
+    </DialogTrigger>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+    const dialog = await within(document.body).findByRole("dialog");
+    await expect(within(dialog).getAllByRole("button", { name: "Close" })).toHaveLength(1);
   },
 };
