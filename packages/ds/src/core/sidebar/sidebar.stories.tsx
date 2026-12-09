@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { HomeIcon, SettingsIcon } from "lucide-react";
 import { RouterProvider } from "react-aria-components";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { isTransparentImage, resolveColor } from "../../../.storybook/color-helpers";
+import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import meta from "./meta.json";
 import {
   Sidebar,
@@ -19,6 +21,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarProvider,
+  SidebarRail,
   SidebarTrigger,
 } from "./sidebar";
 
@@ -196,5 +199,123 @@ export const ShouldKeepWideContentInsideTheInset: Story = {
     const scroller = canvas.getByTestId("scroller");
     await expect(provider.scrollWidth).toBe(provider.clientWidth);
     await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  },
+};
+
+/**
+ * `spotlight` fills the panel when the theme asks for it (`spotlight.fill`): in the sidebar's own
+ * colors by default, or in a `tone`, fading the texture toward the top.
+ */
+export const Spotlight: Story = {
+  decorators: [withSpotlightTheme],
+  render: () => (
+    <div className="flex h-96 gap-4">
+      {([undefined, "brand"] as const).map((tone) => (
+        <SidebarProvider
+          key={tone ?? "default"}
+          className="relative h-96 min-h-0 w-64 overflow-hidden"
+        >
+          <Sidebar spotlight tone={tone} className="absolute">
+            <SidebarHeader>fma-ds</SidebarHeader>
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton isActive>
+                        <HomeIcon />
+                        <span>Home</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      ))}
+    </div>
+  ),
+  play: async () => {
+    const inner = document.querySelectorAll<HTMLElement>("[data-slot=sidebar-inner]");
+    await expect(inner).toHaveLength(2);
+    for (const el of inner) {
+      await expect(el).toHaveAttribute("data-spotlight");
+      await expect(isTransparentImage(getComputedStyle(el).backgroundImage)).toBe(false);
+    }
+    // Without a tone the fill is the sidebar's own color; with one, it is the tone's.
+    await expect(resolveColor(getComputedStyle(inner[0]).color)).toBe(
+      resolveColor(
+        getComputedStyle(document.documentElement).getPropertyValue("--sidebar-foreground"),
+      ),
+    );
+    await expect(resolveColor(getComputedStyle(inner[1]).color)).not.toBe(
+      resolveColor(getComputedStyle(inner[0]).color),
+    );
+  },
+};
+
+/** Without a spotlight fill in the theme, `spotlight` changes nothing about the panel. */
+export const ShouldNotChangeWithoutFill: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div className="flex gap-4">
+      {[false, true].map((spotlight) => (
+        <SidebarProvider key={String(spotlight)} className="relative h-64 min-h-0 w-64">
+          <Sidebar spotlight={spotlight} variant="floating" className="absolute">
+            <SidebarContent />
+          </Sidebar>
+        </SidebarProvider>
+      ))}
+    </div>
+  ),
+  play: async () => {
+    const [without, withSpotlight] = [
+      ...document.querySelectorAll<HTMLElement>("[data-slot=sidebar-inner]"),
+    ].map((el) => {
+      const s = getComputedStyle(el);
+      return {
+        values: [s.borderRadius, s.borderWidth, s.backgroundColor, resolveColor(s.color)],
+        image: s.backgroundImage,
+      };
+    });
+    await expect(withSpotlight.values).toEqual(without.values);
+    await expect(isTransparentImage(withSpotlight.image)).toBe(true);
+  },
+};
+
+/** The Rail sits where it always did, with or without `spotlight` (floating/inset have padding). */
+export const ShouldKeepRailPositionWithSpotlight: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div className="flex gap-4">
+      {(["floating", "inset"] as const).flatMap((variant) =>
+        [false, true].map((spotlight) => (
+          <SidebarProvider
+            key={`${variant}-${spotlight}`}
+            className="relative h-64 min-h-0 w-64"
+            data-testid={`${variant}-${spotlight}`}
+          >
+            <Sidebar spotlight={spotlight} variant={variant} className="absolute">
+              <SidebarContent />
+              <SidebarRail />
+            </Sidebar>
+          </SidebarProvider>
+        )),
+      )}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rail = (id: string) => {
+      const el = canvas.getByTestId(id).querySelector("[data-slot=sidebar-rail]");
+      if (!el) throw new Error();
+      const r = el.getBoundingClientRect();
+      const host = canvas.getByTestId(id).getBoundingClientRect();
+      return [r.left - host.left, r.top - host.top, r.width, r.height];
+    };
+    for (const variant of ["floating", "inset"]) {
+      await expect(rail(`${variant}-true`)).toEqual(rail(`${variant}-false`));
+    }
   },
 };

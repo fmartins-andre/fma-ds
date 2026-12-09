@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import { XIcon } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
 import {
   Dialog as DialogPrimitive,
   type DialogProps as DialogPrimitiveProps,
@@ -15,6 +15,8 @@ import {
 } from "react-aria-components";
 import { Button } from "@/core/button/button";
 import { type DictionaryNamespace, useFmaMessages } from "@/lib/i18n/i18n";
+import { type Tone, toneVariants } from "@/lib/tone";
+import type { SpotlightProps } from "@/styles/spotlight/spotlight-props";
 
 type DialogConfig = {
   labels: {
@@ -33,6 +35,9 @@ export const dialogEn: DictionaryNamespace<DialogConfig> = {
     close: "Close",
   },
 };
+
+/** Lets a spotlight `DialogHeader` show the close button, so it can take the header's tone. */
+const DialogCloseContext = React.createContext(false);
 
 function DialogTrigger({ ...props }: DialogTriggerPrimitiveProps) {
   return <DialogTriggerPrimitive data-slot="dialog-trigger" {...props} />;
@@ -103,10 +108,10 @@ function Dialog({
       >
         <DialogPrimitive
           data-slot="dialog"
-          className="[display:inherit] [gap:inherit] outline-none"
+          className="[display:inherit] [gap:inherit] outline-none has-[[data-slot=dialog-header][data-spotlight]:first-child]:[&>[data-slot=dialog-close]]:hidden"
         >
           {(renderProps) => (
-            <>
+            <DialogCloseContext value={showCloseButton}>
               {typeof children === "function" ? children(renderProps) : children}
               {showCloseButton && (
                 <DialogClose variant="ghost" className="absolute top-2 right-2" size="icon-sm">
@@ -114,7 +119,7 @@ function Dialog({
                   <span className="sr-only">{labels.close}</span>
                 </DialogClose>
               )}
-            </>
+            </DialogCloseContext>
           )}
         </DialogPrimitive>
       </ModalPrimitive>
@@ -122,9 +127,47 @@ function Dialog({
   );
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * `spotlight` fills the header in `tone` (`primary` by default) when the theme asks for it, flush
+ * with the dialog's top and sides when it is the first child. Without a fill, nothing changes.
+ */
+function DialogHeader({
+  className,
+  spotlight = false,
+  tone,
+  ...props
+}: React.ComponentProps<"div"> & SpotlightProps & { tone?: Tone }) {
+  const { labels } = useFmaMessages("dialog", dialogEn);
+  const showCloseButton = React.use(DialogCloseContext);
   return (
-    <div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />
+    <div
+      data-slot="dialog-header"
+      data-spotlight={spotlight ? "" : undefined}
+      className={cn(
+        "group/dialog-header flex flex-col gap-2",
+        spotlight && [
+          "relative",
+          toneVariants[tone ?? "primary"],
+          "first:rounded-t-[calc(var(--radius-xl)*var(--spotlight-on,0))] first:-mx-[calc(var(--spacing)*4*var(--spotlight-on,0))] first:-mt-[calc(var(--spacing)*4*var(--spotlight-on,0))] first:p-[calc(var(--spacing)*4*var(--spotlight-on,0))] first:pr-[calc(var(--spacing)*12*var(--spotlight-on,0))] [&_[data-slot=dialog-description]]:text-[color-mix(in_oklab,currentColor_calc(var(--spotlight-on,0)*80%),var(--muted-foreground))]",
+        ],
+        className,
+      )}
+      {...props}
+    >
+      {props.children}
+      {spotlight && showCloseButton && (
+        // Inside the header, the close button reads its tone; the dialog hides its own copy
+        // when a spotlight header comes first, and this one is hidden when it doesn't.
+        <DialogClose
+          variant="ghost"
+          size="icon-sm"
+          className="absolute right-[calc(var(--spacing)*(2-4*(1-var(--spotlight-on,0))))] top-[calc(var(--spacing)*(2-4*(1-var(--spotlight-on,0))))] hidden text-[color:color-mix(in_oklab,var(--spotlight-tone-foreground)_calc(var(--spotlight-on,0)*100%),var(--tone-text))] group-first/dialog-header:inline-flex"
+        >
+          <XIcon />
+          <span className="sr-only">{labels.close}</span>
+        </DialogClose>
+      )}
+    </div>
   );
 }
 

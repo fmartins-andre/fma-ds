@@ -90,7 +90,7 @@ export function SidebarPreview() {
       <div className="relative h-[620px] transform-gpu overflow-hidden rounded-xl border">
         <RouterProvider navigate={navigate}>
           <SidebarProvider className="h-full min-h-0">
-            <AppSidebar variant={variant} className="absolute h-full">
+            <AppSidebar spotlight variant={variant} className="absolute h-full">
               <SidebarHeader>
                 <AppSidebarTeamSwitcher activeTeam={team}>
                   {TEAMS.map((item) => (

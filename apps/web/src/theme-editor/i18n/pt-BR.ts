@@ -88,6 +88,8 @@ export const themeEditorPtBR = {
     fileLabel: "Arquivo do tema",
     fetchFailed:
       "Não foi possível baixar ({{reason}}). O servidor precisa permitir CORS; se não permitir, baixe o arquivo e cole aqui.",
+    unknownTexture:
+      'Textura de spotlight desconhecida "{{name}}"; este site não tem uma textura com esse nome.',
     fetching: "Baixando…",
     fetch: "Baixar e importar",
   },
@@ -107,6 +109,33 @@ export const themeEditorPtBR = {
     resetTracking: "Voltar ao normal",
   },
   other: {
+    spotlight: "Spotlight",
+    spotlightNote:
+      "Preenche as superfícies que um componente marca como spotlight (cabeçalhos, sidebar), no tom que ele escolhe. A textura só aparece com um preenchimento.",
+    spotlightFill: "Preenchimento",
+    spotlightFills: { none: "Nenhum", solid: "Sólido", gradient: "Gradiente" },
+    spotlightTexture: "Textura",
+    spotlightNoTexture: "Nenhuma",
+    spotlightTextureRotate: "Rotação da textura",
+    spotlightTextureOpacity: {
+      light: "Textura em superfícies claras",
+      dark: "Textura em superfícies escuras",
+    },
+    spotlightGradientRotate: "Rotação do gradiente",
+    spotlightGradientStrength: "Força do gradiente",
+    spotlightSidebar: {
+      customize: "Personalizar a barra lateral",
+      gradientRotate: "Rotação do gradiente da barra lateral",
+      gradientStrength: "Força do gradiente da barra lateral",
+      textureOpacity: "Textura da barra lateral",
+    },
+    spotlightImported: "SVG importado",
+    spotlightImport: "Importar SVG",
+    spotlightErrors: {
+      "not-svg": "Esse arquivo não é um SVG.",
+      unsafe: "O SVG tem scripts, manipuladores de evento ou links externos.",
+      "no-size": "O SVG precisa de largura e altura, ou de um viewBox.",
+    },
     radius: "Raio",
     spacing: "Espaçamento",
     customSpacing: "Espaçamento base personalizado",

@@ -1,0 +1,5 @@
+/* fixture */
+[data-demo]::after {
+  content: "";
+  inset: 0;
+}

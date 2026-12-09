@@ -132,7 +132,8 @@ do subtree:
 - `namespace`: o namespace do registro (`@fma-ds`);
 - `installDir`: a pasta de instalação nos consumidores (`fma-ds`);
 - `registryOutDir`: onde o build escreve os `<item>.json` (`apps/web/public/r`);
-- `themes`: `"*"` ou a lista de `src/themes/*.json` publicados (sempre com `default`).
+- `themes`: `"*"` ou a lista de `src/themes/*.json` publicados (sempre com `default`);
+- `textures`: `"*"` (padrão) ou a lista de `src/textures/*.svg` publicados.
 
 O pacote funciona sem `apps/web`: os testes que leem o site são pulados quando a pasta não
 existe (`packages/ds/tests/web-dir.ts`). O que fica fora do subtree e quem usa a base precisa

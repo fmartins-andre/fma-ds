@@ -26,6 +26,8 @@ O Badge ghost é um ponto colorido antes do texto, e o IconTile ghost é só o �
 
 As cores vêm do seu tema: cada tom tem a sua cor, um `-foreground` para texto sobre a cor cheia e um `-text` para texto no tom. Veja [Temas](/docs/theming) para os tokens e como ajustá-los.
 
+As superfícies spotlight (um cabeçalho ou sidebar preenchido pelo tema) seguem o tom do componente que as marca; veja [Spotlight](/docs/theming#spotlight).
+
 ## Qual escolher
 
 - **Ação principal**: `solid`, em `primary`. Uma por área.

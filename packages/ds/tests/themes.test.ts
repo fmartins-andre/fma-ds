@@ -11,6 +11,7 @@ import { checkContrast } from "@/lib/theme/contrast";
 import { themeFontPackages } from "@/lib/theme/fonts";
 import { parseCssVars } from "@/lib/theme/parse";
 import { COLOR_TOKENS, ThemeSchema } from "@/lib/theme/schema";
+import { ALL_TEXTURES } from "@/textures/index";
 import { ALL_THEMES, DEFAULT_THEME } from "@/themes/index";
 import { processThemes } from "../scripts/gen-registry-json";
 import { REQUIRED_TOKENS } from "./required-tokens";
@@ -63,6 +64,11 @@ describe.each(files)("src/themes/%s", (file) => {
 
   it("is named after its file", () => {
     expect(`${theme.name}.json`).toBe(file);
+  });
+
+  it("its texture exists in ALL_TEXTURES", () => {
+    if (typeof theme.spotlight?.texture !== "string") return;
+    expect(ALL_TEXTURES.map((texture) => texture.name)).toContain(theme.spotlight.texture);
   });
 
   it("only uses fonts the registry can install (@fontsource catalog)", () => {

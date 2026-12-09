@@ -5,8 +5,13 @@ import { configure } from "storybook/test";
 import { FmaI18nProvider } from "../src/lib/i18n/i18n";
 import ptBR from "../src/lib/i18n-pt-br/i18n-pt-br";
 import { applyTheme, clearTheme, loadThemeFonts } from "../src/lib/theme/index";
+import { textureCatalog } from "../src/lib/theme/texture";
+import { ALL_TEXTURES } from "../src/textures/index";
 import { getTheme, THEMES } from "../src/themes/index";
 import "../src/styles.css";
+
+// CSS-only registry items (src/styles/<id>/<id>.css) apply to every story.
+import.meta.glob("../src/styles/*/*.css", { eager: true });
 
 // waitFor and findBy give up after 1 s by default, shorter than a dialog's exit animation
 // takes when the whole suite runs in parallel on a busy machine.
@@ -27,7 +32,7 @@ function withTheme(
   if (!preset || preset.name === "default") {
     clearTheme(root);
   } else {
-    applyTheme(root, preset, mode);
+    applyTheme(root, preset, mode, textureCatalog(ALL_TEXTURES));
     loadThemeFonts(preset);
   }
   return Story();

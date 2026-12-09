@@ -6,10 +6,24 @@ import { checkContrast } from "@/lib/theme/contrast";
 import { generateIndexCss, generateThemeCss } from "@/lib/theme/css";
 import { parseCssVars, parseThemeInput, themeFromCssVars } from "@/lib/theme/parse";
 import { themeRegistryItem } from "@/lib/theme/registry";
+import type { Theme } from "@/lib/theme/schema";
 import { deriveToneText } from "@/lib/theme/tone-text";
-import { DEFAULT_THEME, getTheme, THEMES } from "@/themes/index";
+import { ALL_THEMES, DEFAULT_THEME, getTheme, THEMES } from "@/themes/index";
 
 const identity = { name: "imported", title: "Imported" };
+
+/** What parseThemeInput gives back for `theme`: every color normalized to oklch. */
+function inOklch(theme: Theme): Theme {
+  const colors = (mode: "light" | "dark") =>
+    Object.fromEntries(
+      Object.entries(theme[mode]).map(([token, value]) => [token, toOklch(value)]),
+    ) as Theme["light"];
+  const shadow = theme.shadow && {
+    light: { ...theme.shadow.light, color: toOklch(theme.shadow.light.color) },
+    dark: { ...theme.shadow.dark, color: toOklch(theme.shadow.dark.color) },
+  };
+  return { ...theme, light: colors("light"), dark: colors("dark"), shadow };
+}
 const STYLES = join(__dirname, "..", "..", "..", "src", "styles.css");
 
 describe("parseCssVars", () => {
@@ -259,8 +273,11 @@ describe("themeFromCssVars defaults", () => {
 });
 
 describe("parseThemeInput", () => {
-  // biome-ignore lint/style/noNonNullAssertion: curated theme exists
-  const violet = { ...getTheme("violet-bloom")!, letterSpacing: "0.01em" };
+  const violet = {
+    // biome-ignore lint/style/noNonNullAssertion: curated theme exists
+    ...ALL_THEMES.find((theme) => theme.name === "violet-bloom")!,
+    letterSpacing: "0.01em",
+  };
 
   it("round-trips our own CSS export", () => {
     const theme = parseThemeInput(generateThemeCss(violet), DEFAULT_THEME, {
@@ -296,9 +313,15 @@ describe("parseThemeInput", () => {
     "round-trips the published registry item of %s exactly",
     (_name, theme) => {
       const item = JSON.stringify(themeRegistryItem(theme));
-      expect(parseThemeInput(item, DEFAULT_THEME, identity)).toEqual(theme);
+      expect(parseThemeInput(item, DEFAULT_THEME, identity)).toEqual(inOklch(theme));
     },
   );
+
+  it("round-trips a theme authored in hex, with its colors in oklch", () => {
+    const hex = { ...violet, light: { ...violet.light, primary: "#8fb0ff" } };
+    const item = JSON.stringify(themeRegistryItem(hex));
+    expect(parseThemeInput(item, DEFAULT_THEME, identity)).toEqual(inOklch(hex));
+  });
 
   it("ignores a foreign registry item's unrelated meta", () => {
     const item = { ...themeRegistryItem(violet), meta: { shadow: "nope", source: 42 } };

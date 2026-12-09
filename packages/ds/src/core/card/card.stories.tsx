@@ -1,5 +1,7 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
+import { isTransparentImage, resolveColor } from "../../../.storybook/color-helpers";
+import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import { Button } from "../button/button";
 import {
   Card,
@@ -275,5 +277,103 @@ export const ShouldTouchTheFooterAfterBleedEndContent: Story = {
         Math.round(content.getBoundingClientRect().bottom),
       );
     }
+  },
+};
+
+/**
+ * `spotlight` fills the header in a tone when the theme asks for it (`spotlight.fill`), flush
+ * with the card's top and sides; `tone` picks the color (`primary` by default).
+ */
+export const Spotlight: Story = {
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <div className="flex gap-4">
+      <Card {...args} className="w-72">
+        <CardHeader spotlight>
+          <CardTitle>Project alpha</CardTitle>
+          <CardDescription>Last updated 2 hours ago</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">Card content goes here.</p>
+        </CardContent>
+      </Card>
+      <Card {...args} className="w-72">
+        <CardHeader spotlight tone="success">
+          <CardTitle>Deploy finished</CardTitle>
+          <CardDescription>All checks passed</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">Card content goes here.</p>
+        </CardContent>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector<HTMLElement>("[data-slot=card]");
+    const header = canvasElement.querySelector<HTMLElement>("[data-slot=card-header]");
+    if (!card || !header) throw new Error();
+    await expect(header).toHaveAttribute("data-spotlight");
+    await expect(Number.parseFloat(getComputedStyle(header).marginTop)).toBeLessThan(0);
+    await expect(getComputedStyle(header).backgroundImage).not.toBe("none");
+    await expect(Math.round(header.getBoundingClientRect().top)).toBe(
+      Math.round(card.getBoundingClientRect().top),
+    );
+  },
+};
+
+/** Without a spotlight fill in the theme, `spotlight` changes nothing about the header. */
+export const ShouldNotChangeWithoutFill: Story = {
+  tags: ["!autodocs"],
+  render: (args) => (
+    <div className="flex gap-4">
+      {[false, true].map((spotlight) => (
+        <Card key={String(spotlight)} {...args} className="w-60">
+          <CardHeader spotlight={spotlight}>
+            <CardTitle>Title</CardTitle>
+          </CardHeader>
+          <CardContent>Content</CardContent>
+        </Card>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [a, b] = [...canvasElement.querySelectorAll<HTMLElement>("[data-slot=card-header]")].map(
+      (header) => {
+        const s = getComputedStyle(header);
+        expect(isTransparentImage(s.backgroundImage)).toBe(true);
+        return [
+          s.margin,
+          s.padding,
+          s.borderRadius,
+          s.borderWidth,
+          resolveColor(s.borderColor),
+          s.backgroundColor,
+          resolveColor(s.color),
+        ];
+      },
+    );
+    await expect(b).toEqual(a);
+  },
+};
+
+/** A plain Card inside a spotlight surface keeps its own text color. */
+export const ShouldNotInheritSpotlightColor: Story = {
+  tags: ["!autodocs"],
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <div data-spotlight className="p-4">
+      <Card {...args} data-testid="plain">
+        <CardContent>Plain card</CardContent>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const probe = document.createElement("div");
+    probe.style.color = "var(--card-foreground)";
+    document.body.append(probe);
+    await expect(resolveColor(getComputedStyle(canvas.getByTestId("plain")).color)).toBe(
+      resolveColor(getComputedStyle(probe).color),
+    );
+    probe.remove();
   },
 };

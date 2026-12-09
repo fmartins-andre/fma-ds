@@ -24,6 +24,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/core/dialog/dialog";
+import { toneVariants } from "@/lib/tone";
+import { resolveColor } from "../../../.storybook/color-helpers";
+import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import meta from "./meta.json";
 import {
   Stat,
@@ -87,6 +90,38 @@ export const Default: Story = {
       </StatCard>
     </StatGrid>
   ),
+};
+
+/**
+ * `data-spotlight` on any surface fills it in the tone of its class (`primary` by default) when the
+ * theme asks for it (`spotlight.fill`); the card's text follows the tone's foreground. The label
+ * and value inherit that color (`text-current`) instead of their muted/tone colors.
+ */
+export const Spotlight: Story = {
+  decorators: [withSpotlightTheme],
+  render: () => (
+    <StatGrid i18n={ptBR} className="max-w-4xl">
+      <StatCard>
+        <StatLabel>Total de pedidos</StatLabel>
+        <StatValue>1.284</StatValue>
+      </StatCard>
+      <StatCard data-spotlight className={toneVariants.success}>
+        <StatLabel className="text-current">Pedidos validados</StatLabel>
+        <StatValue className="text-current">1.197</StatValue>
+      </StatCard>
+    </StatGrid>
+  ),
+  play: async ({ canvas }) => {
+    const card = canvas.getByText("Pedidos validados").closest("[data-spotlight]");
+    await expect(card).not.toBeNull();
+    const style = getComputedStyle(card as HTMLElement);
+    await expect(style.backgroundImage).not.toBe("none");
+    const probe = document.createElement("div");
+    probe.style.color = "var(--success-foreground)";
+    document.body.append(probe);
+    await expect(resolveColor(style.color)).toBe(resolveColor(getComputedStyle(probe).color));
+    probe.remove();
+  },
 };
 
 /**

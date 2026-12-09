@@ -33,6 +33,10 @@ export const DistributionSchema = z.object({
         .refine((names) => names.includes("default"), "must include default"),
     ])
     .describe('"*" or the names of the src/themes/*.json to publish (always with default)'),
+  textures: z
+    .union([z.literal("*"), z.array(z.string().regex(FOLDER)).nonempty()])
+    .default("*")
+    .describe('"*" or the names of the src/textures/*.svg to publish'),
 });
 
 export type Distribution = z.infer<typeof DistributionSchema>;

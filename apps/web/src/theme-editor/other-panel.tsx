@@ -1,7 +1,6 @@
 import { type Dispatch, Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/core/button/button";
-import { Switch } from "@/core/switch/switch";
 import {
   type EditableSetting,
   type HslAdjustment,
@@ -13,7 +12,8 @@ import {
   type ThemeShadow,
   TONE_MIX,
 } from "@/lib/theme/index";
-import { ColorField, Section, SliderField } from "./fields";
+import { ColorField, Section, SliderField, Toggle } from "./fields";
+import { SpotlightSection } from "./spotlight-section";
 
 /** The theme settings this panel edits; see SETTINGS_COVERED in editor.tsx. */
 export const OTHER_SETTINGS = [
@@ -23,6 +23,7 @@ export const OTHER_SETTINGS = [
   "iconMix",
   "softMix",
   "inputMix",
+  "spotlight",
 ] as const satisfies EditableSetting[];
 type OtherSetting = (typeof OTHER_SETTINGS)[number];
 
@@ -89,6 +90,7 @@ export function OtherPanel({
     });
 
   const sections: Record<OtherSetting, ReactNode> = {
+    spotlight: <SpotlightSection theme={theme} dispatch={dispatch} />,
     radius: (
       <Section title={t(($) => $.other.radius)}>
         <SliderField
@@ -330,22 +332,5 @@ function ResetButton({ isDisabled, onPress }: { isDisabled: boolean; onPress: ()
     <Button size="xs" variant="outline" isDisabled={isDisabled} onPress={onPress}>
       {t(($) => $.other.resetDefault)}
     </Button>
-  );
-}
-
-function Toggle({
-  label,
-  isSelected,
-  onChange,
-}: {
-  label: string;
-  isSelected: boolean;
-  onChange: (on: boolean) => void;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <Switch aria-label={label} isSelected={isSelected} onChange={onChange} />
-      <span className="text-xs">{label}</span>
-    </div>
   );
 }

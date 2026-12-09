@@ -18,6 +18,8 @@ import { Skeleton } from "@/core/skeleton/skeleton";
 import { Tooltip, TooltipTrigger } from "@/core/tooltip/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { type DictionaryNamespace, useFmaMessages } from "@/lib/i18n/i18n";
+import { type Tone, toneVariants } from "@/lib/tone";
+import type { SpotlightProps } from "@/styles/spotlight/spotlight-props";
 
 type SidebarConfig = {
   labels: {
@@ -161,6 +163,23 @@ function SidebarProvider({
   );
 }
 
+/**
+ * Vertical spotlight: the sidebar's own colors unless a `tone` is given (set on the panel as the
+ * spotlight locals, so no fake `--tone` leaks into the menu buttons).
+ */
+function spotlightClassName(tone?: Tone) {
+  return cn(
+    tone
+      ? toneVariants[tone]
+      : "[--spotlight-tone:var(--sidebar)] [--spotlight-tone-foreground:var(--sidebar-foreground)]",
+    // Vertical: the shaded end at the bottom, where a header's is on the right. The texture fades
+    // upward, away from the menu.
+    "[--spotlight-angle:180deg] [--spotlight-fade:linear-gradient(to_top,black,transparent_75%)]",
+    // The theme's sidebar settings; an unset one leaves these invalid, so the general ones apply.
+    "[--spotlight-rotate:var(--sidebar-spotlight-gradient-rotate)] [--spotlight-strength:var(--sidebar-spotlight-gradient-strength)] [--spotlight-texture-scale:var(--sidebar-spotlight-texture-opacity)]",
+  );
+}
+
 function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -168,12 +187,18 @@ function Sidebar({
   className,
   children,
   dir,
+  spotlight = false,
+  tone,
   ...props
-}: React.ComponentProps<"div"> & {
-  side?: "left" | "right";
-  variant?: "sidebar" | "floating" | "inset";
-  collapsible?: "offcanvas" | "icon" | "none";
-}) {
+}: React.ComponentProps<"div"> &
+  SpotlightProps & {
+    /** Color of the `spotlight` fill; the sidebar's own colors when omitted. */
+    tone?: Tone;
+  } & {
+    side?: "left" | "right";
+    variant?: "sidebar" | "floating" | "inset";
+    collapsible?: "offcanvas" | "icon" | "none";
+  }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
   if (collapsible === "none") {
@@ -213,7 +238,12 @@ function Sidebar({
           <SheetTitle>Sidebar</SheetTitle>
           <SheetDescription>Displays the mobile sidebar.</SheetDescription>
         </SheetHeader>
-        <div className="flex h-full w-full flex-col">{children}</div>
+        <div
+          data-spotlight={spotlight ? "" : undefined}
+          className={cn("flex h-full w-full flex-col", spotlight && spotlightClassName(tone))}
+        >
+          {children}
+        </div>
       </Sheet>
     );
   }
@@ -255,7 +285,11 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
+          data-spotlight={spotlight ? "" : undefined}
+          className={cn(
+            "flex size-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border",
+            spotlight && spotlightClassName(tone),
+          )}
         >
           {children}
         </div>
@@ -306,6 +340,9 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
         "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar",
         "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
         "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
+        // A spotlight panel is `position: relative`, so the Rail would anchor to it instead of the
+        // container: put the container's padding (floating/inset) back.
+        "[[data-slot=sidebar-inner][data-spotlight]_&]:group-data-[variant=floating]:-my-2 [[data-slot=sidebar-inner][data-spotlight]_&]:group-data-[variant=inset]:-my-2 [[data-slot=sidebar-inner][data-spotlight]_&]:group-data-[variant=floating]:group-data-[side=left]:-mr-2 [[data-slot=sidebar-inner][data-spotlight]_&]:group-data-[variant=inset]:group-data-[side=left]:-mr-2 [[data-slot=sidebar-inner][data-spotlight]_&]:group-data-[variant=floating]:group-data-[side=right]:-ml-2 [[data-slot=sidebar-inner][data-spotlight]_&]:group-data-[variant=inset]:group-data-[side=right]:-ml-2",
         className,
       )}
       {...props}

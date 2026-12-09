@@ -19,7 +19,9 @@ import {
   themeFontPackages,
   themeRegistryItem,
 } from "@/lib/theme/index";
+import { textureCatalog } from "@/lib/theme/texture";
 import baseCss from "@/styles.css?raw";
+import { TEXTURES } from "@/textures/index";
 import { SHADCN_ADD } from "../site/shadcn";
 import { themeInstall } from "./install";
 
@@ -71,6 +73,7 @@ export function ExportDialog({
   const { published, itemName, command } = themeInstall(theme);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const fontPackages = themeFontPackages(theme);
+  const textures = textureCatalog(TEXTURES);
 
   const files = [
     {
@@ -79,7 +82,7 @@ export function ExportDialog({
       hint: t(($) => $.export.indexHint),
       filename: "index.css",
       type: "text/css",
-      text: generateIndexCss(theme, baseCss),
+      text: generateIndexCss(theme, baseCss, textures),
     },
     {
       id: "vars",
@@ -87,7 +90,7 @@ export function ExportDialog({
       hint: t(($) => $.export.varsHint),
       filename: `${theme.name}.css`,
       type: "text/css",
-      text: generateThemeCss(theme),
+      text: generateThemeCss(theme, { textures }),
     },
     {
       id: "registry",
@@ -95,7 +98,7 @@ export function ExportDialog({
       hint: t(($) => $.export.registryHint),
       filename: `${itemName}.json`,
       type: "application/json",
-      text: `${JSON.stringify(themeRegistryItem(theme), null, 2)}\n`,
+      text: `${JSON.stringify(themeRegistryItem(theme, textures), null, 2)}\n`,
     },
     {
       id: "json",
@@ -167,7 +170,7 @@ export function ExportDialog({
                   onPress={() =>
                     download(
                       `${itemName}.json`,
-                      `${JSON.stringify(themeRegistryItem(theme), null, 2)}\n`,
+                      `${JSON.stringify(themeRegistryItem(theme, textures), null, 2)}\n`,
                       "application/json",
                     )
                   }

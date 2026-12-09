@@ -103,7 +103,7 @@ export function llmsTxt(siteUrl: string, items = readItems()) {
     link(
       "Registry index",
       `${siteUrl}/r/registry.json`,
-      "Every component, block, lib, hook and theme in one file.",
+      "Every component, block, lib, hook, style and theme in one file.",
     ),
     link("Theme editor", `${siteUrl}/themes`, "Tweak a theme and export it as CSS or JSON."),
     link("Full text", `${siteUrl}/llms-full.txt`, "This file plus every item's usage example."),
@@ -114,7 +114,11 @@ export function llmsTxt(siteUrl: string, items = readItems()) {
     "\n## Themes\n",
     ...ofType(items, "registry:theme").map(raw),
     "\n## Optional\n",
-    ...[...ofType(items, "registry:lib"), ...ofType(items, "registry:hook")].map(raw),
+    ...[
+      ...ofType(items, "registry:lib"),
+      ...ofType(items, "registry:hook"),
+      ...ofType(items, "registry:style"),
+    ].map(raw),
     "",
   ].join("\n");
 }
@@ -152,6 +156,7 @@ export function llmsFullTxt(siteUrl: string, items = readItems()) {
     ...group("Blocks", "registry:block"),
     ...group("Libs", "registry:lib"),
     ...group("Hooks", "registry:hook"),
+    ...group("Styles", "registry:style"),
     ...group("Themes", "registry:theme"),
   ].join("\n");
 }

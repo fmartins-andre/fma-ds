@@ -3,6 +3,6 @@
   "category": "navigation",
   "status": "stable",
   "source": "customized",
-  "description": "A collapsible application sidebar with a mobile drawer fallback, a Cmd/Ctrl+B keyboard shortcut, and composable header/content/footer/menu slots.\n\n`isInactive` on `SidebarMenuButton` and `SidebarMenuSubButton` keeps an item visible and focusable, but it goes nowhere.",
+  "description": "A collapsible application sidebar with a mobile drawer fallback, a Cmd/Ctrl+B keyboard shortcut, and composable header/content/footer/menu slots.\n\n`isInactive` on `SidebarMenuButton` and `SidebarMenuSubButton` keeps an item visible and focusable, but it goes nowhere.\n\n`spotlight` fills the panel when the theme asks for it (`spotlight.fill`), in the sidebar's own colors or in a `tone`.",
   "tags": ["navigation", "layout", "react-aria"]
 }
