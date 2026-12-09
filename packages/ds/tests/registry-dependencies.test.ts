@@ -25,8 +25,12 @@ const installedDeps = new Set(Object.keys(packageJson.dependencies ?? {}));
 const registryItemNames = new Set(registry.items.map((item) => item.name));
 
 // Themes (registry:theme) are pure cssVars: no files, no dependencies. They're
-// checked by tests/themes.test.ts instead.
-const codeItems = registry.items.filter((item) => item.type !== "registry:theme");
+// checked by tests/themes.test.ts instead. A style item with only CSS (no .ts files) is pure css
+// the same way, checked by tests/style-items.test.ts and tests/css-to-registry.test.ts.
+const codeItems = registry.items.filter(
+  (item) =>
+    item.type !== "registry:theme" && !(item.type === "registry:style" && item.files.length === 0),
+);
 
 describe.each(codeItems.map((item) => [item.name, item] as const))(
   "registry item: %s",
