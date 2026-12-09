@@ -291,11 +291,35 @@ test("spotlight: picking gradient and a texture shows it in the preview and in t
   await expect.poll(() => rootVar(page, "--spotlight-texture-size")).toBe("16px 16px");
   const header = page.locator("[data-testid=spotlight-preview] [data-slot=card-header]");
   await expect(header).toHaveCSS("background-image", /gradient/);
+  await page.getByRole("spinbutton", { name: "Texture rotation" }).fill("45");
+  await expect.poll(() => rootVar(page, "--spotlight-texture-size")).toBe("100% 100%");
 
   await page.getByRole("button", { name: "Export" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("tab", { name: /JSON/ }).last().click();
   await expect(dialog.getByText(/"texture": "grid"/)).toBeVisible();
+  await expect(dialog.getByText(/"textureRotate": 45/)).toBeVisible();
+});
+
+test("spotlight: the sidebar's own settings only exist while customized", async ({ page }) => {
+  await openEditor(page);
+  await page.getByRole("tab", { name: "Other" }).click();
+  await page.getByRole("button", { name: "Fill" }).click();
+  await page.getByRole("option", { name: "Gradient" }).click();
+  const field = page.getByRole("spinbutton", { name: "Sidebar gradient rotation" });
+  await expect(field).toHaveCount(0);
+
+  const customize = page.getByRole("switch", { name: "Customize the sidebar" });
+  await customize.press("Space");
+  await field.fill("-40");
+  await page.getByRole("spinbutton", { name: "Sidebar texture" }).fill("250");
+  await expect.poll(() => rootVar(page, "--sidebar-spotlight-gradient-rotate")).toBe("-40deg");
+  await expect.poll(() => rootVar(page, "--sidebar-spotlight-texture-opacity")).toBe("2.5");
+  await expect.poll(() => rootVar(page, "--sidebar-spotlight-gradient-strength")).toBe("");
+
+  await customize.press("Space");
+  await expect(field).toHaveCount(0);
+  await expect.poll(() => rootVar(page, "--sidebar-spotlight-gradient-rotate")).toBe("");
 });
 
 test("importing an invalid svg shows an error and keeps the theme", async ({ page }) => {
@@ -309,6 +333,8 @@ test("importing an invalid svg shows an error and keeps the theme", async ({ pag
     buffer: Buffer.from('<svg width="8" height="8"><script>alert(1)</script></svg>'),
   });
   await expect(page.getByRole("alert").filter({ hasText: "scripts" })).toBeVisible();
-  await expect.poll(() => rootVar(page, "--spotlight-texture")).toBe("none");
+  await expect
+    .poll(() => rootVar(page, "--spotlight-texture"))
+    .toBe("linear-gradient(transparent, transparent)");
   await expect.poll(() => rootVar(page, "--spotlight-on")).toBe("1");
 });

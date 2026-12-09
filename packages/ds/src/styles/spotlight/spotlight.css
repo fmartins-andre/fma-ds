@@ -5,7 +5,11 @@
  * only with raw var() here, never through Tailwind utilities (shadcn also copies them into
  * @theme inline). Components override --spotlight-tone, --spotlight-tone-foreground,
  * --spotlight-angle, --spotlight-gradient-from/-mid/-to, --spotlight-texture-opacity and
- * --spotlight-fade.
+ * --spotlight-fade; an overridden -from/-to should still scale by --spotlight-gradient-strength.
+ * The theme sets --spotlight-texture-light/-dark, --spotlight-gradient-rotate and
+ * --spotlight-gradient-strength, which apply on top of the component's values. A component with
+ * settings of its own in the theme replaces those three with --spotlight-rotate,
+ * --spotlight-strength and --spotlight-texture-scale (left unset or invalid, the theme's apply).
  *
  * Both rules live in @layer components, so a same-element Tailwind utility (text-*, bg-linear-*,
  * fixed/absolute/sticky) beats them: with the fill off nothing changes, and with it on that utility
@@ -17,6 +21,8 @@
     isolation: isolate;
     --spotlight-tone: var(--tone, var(--primary));
     --spotlight-tone-foreground: var(--tone-foreground, var(--primary-foreground));
+    /* What the gradient's far end mixes toward: black here, by surface lightness under @supports. */
+    --spotlight-shade: black;
     --spotlight-solid: color-mix(
       in oklab,
       var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),
@@ -25,10 +31,14 @@
     /* Painted as images, not background-color, so "off" never hides the element's own background. */
     background-image:
       linear-gradient(
-        var(--spotlight-angle, 100deg),
+        calc(
+          var(--spotlight-angle, 100deg) +
+          var(--spotlight-rotate, var(--spotlight-gradient-rotate, 0deg))
+        ),
         color-mix(
           in oklab,
-          var(--spotlight-gradient-from, color-mix(in oklab, var(--spotlight-tone) 80%, black))
+          /* The tone at the start, the shaded end at the end (right, or bottom when vertical). */
+          var(--spotlight-gradient-from, var(--spotlight-tone))
             calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),
           transparent
         ),
@@ -38,10 +48,22 @@
               calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),
             transparent
           )
-          55%,
+          45%,
         color-mix(
           in oklab,
-          var(--spotlight-gradient-to, color-mix(in oklab, var(--spotlight-tone) 84%, white))
+          var(
+              --spotlight-gradient-to,
+              color-mix(
+                in oklab,
+                var(--spotlight-tone)
+                  calc(
+                    100% -
+                    20% *
+                    var(--spotlight-strength, var(--spotlight-gradient-strength, 1))
+                  ),
+                var(--spotlight-shade)
+              )
+            )
             calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),
           transparent
         )
@@ -62,15 +84,61 @@
     pointer-events: none;
     border-radius: inherit;
     background-color: var(--spotlight-tone-foreground);
-    opacity: calc(var(--spotlight-on, 0) * var(--spotlight-texture-opacity, 0.16));
-    /* A "none" texture is a transparent mask layer, so it paints nothing. */
+    /*
+     * --spotlight-texture-opacity is the component's; the theme scales it by --spotlight-texture-light
+     * and -dark. Without relative colors, by the average of the two.
+     */
+    opacity: min(
+      1,
+      calc(
+        var(--spotlight-on, 0) *
+        var(--spotlight-texture-opacity, 0.16) *
+        var(
+          --spotlight-texture-scale,
+          calc((var(--spotlight-texture-light, 1) + var(--spotlight-texture-dark, 1)) / 2)
+        )
+      )
+    );
+    /* No texture is a transparent image, not none: Chrome drops a none layer and the fade alone would paint. */
     mask-image:
-      var(--spotlight-texture, none),
+      var(--spotlight-texture, linear-gradient(transparent, transparent)),
       var(--spotlight-fade, linear-gradient(to left, black, transparent 80%));
     mask-size:
       var(--spotlight-texture-size, auto),
       100% 100%;
     mask-repeat: repeat, no-repeat;
     mask-composite: intersect;
+  }
+
+  /*
+   * The texture is the surface's text color, so its lightness tells the surface apart: text up to
+   * l 0.45 sits on a light surface, from 0.8 on a dark one (contrast keeps text away from the middle).
+   * The alpha blends the light- and dark-surface scales across that range.
+   */
+  @supports (color: oklch(from red l c h)) {
+    /* Black on light surfaces (dark text), white on dark ones (light text), gray in between. */
+    [data-spotlight] {
+      --spotlight-shade: oklch(
+        from var(--spotlight-tone-foreground) clamp(0, (l - 0.45) / 0.35, 1) 0 0
+      );
+    }
+    [data-spotlight]::after {
+      opacity: var(--spotlight-on, 0);
+      background-color: oklch(
+        from var(--spotlight-tone-foreground) l c h /
+        calc(
+          var(--spotlight-texture-opacity, 0.16) *
+          var(
+            --spotlight-texture-scale,
+            calc(
+              var(--spotlight-texture-light, 1) *
+              (1 - clamp(0, (l - 0.45) / 0.35, 1)) +
+              var(--spotlight-texture-dark, 1) *
+              clamp(0, (l - 0.45) / 0.35, 1)
+            )
+          )
+        )
+      );
+    }
   }
 }

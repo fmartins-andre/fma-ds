@@ -40,7 +40,7 @@ describe("spotlight css", () => {
 
   it("without --spotlight-on every value falls back to off", () => {
     expect(css).not.toMatch(/var\(--spotlight-on\)/);
-    expect(css).toMatch(/var\(--spotlight-texture, none\)/);
+    expect(css).toMatch(/var\(--spotlight-texture, linear-gradient\(transparent, transparent\)\)/);
   });
 
   it("the registry item carries the css and category style", () => {
@@ -56,9 +56,14 @@ describe("spotlight css", () => {
     });
     // Layered, so Tailwind utilities on the same element still win over the (off) spotlight.
     expect(Object.keys(item.css ?? {})).toEqual(["@layer components"]);
+    const supports = (item.css as Record<string, Record<string, object>>)["@layer components"]?.[
+      "@supports (color: oklch(from red l c h))"
+    ];
+    expect(Object.keys(supports ?? {})).toEqual(["[data-spotlight]", "[data-spotlight]::after"]);
     expect(Object.keys((item.css as Record<string, object>)["@layer components"])).toEqual([
       "[data-spotlight]",
       "[data-spotlight]::after",
+      "@supports (color: oklch(from red l c h))",
     ]);
   });
 });

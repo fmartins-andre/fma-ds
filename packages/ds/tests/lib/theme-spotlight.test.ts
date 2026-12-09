@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { generateThemeCss, spotlightVars } from "@/lib/theme/css";
+import { generateThemeCss, spotlightVars, THEME_VARS } from "@/lib/theme/css";
 import { parseThemeInput } from "@/lib/theme/parse";
 import { themeRegistryItem } from "@/lib/theme/registry";
 import type { Theme, ThemeSpotlight } from "@/lib/theme/schema";
@@ -49,11 +49,73 @@ describe("spotlight theme field", () => {
     );
   });
 
+  it("no texture is a transparent mask image, never none (Chrome drops a none layer)", () => {
+    const vars = spotlightVars(withSpotlight({ fill: "solid" }), cat);
+    expect(vars["--spotlight-texture"]).toBe("linear-gradient(transparent, transparent)");
+  });
+
+  it("textureOpacity scales the texture on light and dark surfaces; absent leaves it alone", () => {
+    const set = spotlightVars(
+      withSpotlight({ fill: "solid", textureOpacity: { light: 0.5, dark: 2 } }),
+      cat,
+    );
+    expect(set["--spotlight-texture-light"]).toBe("0.5");
+    expect(set["--spotlight-texture-dark"]).toBe("2");
+    const unset = spotlightVars(withSpotlight({ fill: "solid" }), cat);
+    expect(unset["--spotlight-texture-light"]).toBeUndefined();
+    expect(unset["--spotlight-texture-dark"]).toBeUndefined();
+  });
+
+  it("gradientRotate and gradientStrength become theme-wide variables", () => {
+    const vars = spotlightVars(
+      withSpotlight({ fill: "gradient", gradientRotate: 90, gradientStrength: 0.5 }),
+      cat,
+    );
+    expect(vars["--spotlight-gradient-rotate"]).toBe("90deg");
+    expect(vars["--spotlight-gradient-strength"]).toBe("0.5");
+    const unset = spotlightVars(withSpotlight({ fill: "gradient" }), cat);
+    expect(unset["--spotlight-gradient-rotate"]).toBeUndefined();
+    expect(unset["--spotlight-gradient-strength"]).toBeUndefined();
+  });
+
+  it("textureRotate turns the pattern over the whole surface, keeping the tile size", () => {
+    const vars = spotlightVars(
+      withSpotlight({ fill: "solid", texture: { svg, size: "8px 8px" }, textureRotate: 30 }),
+      cat,
+    );
+    expect(vars["--spotlight-texture-size"]).toBe("100% 100%");
+    const decoded = decodeURIComponent(vars["--spotlight-texture"] ?? "");
+    expect(decoded).toContain("patternTransform='rotate(30)'");
+    expect(decoded).toContain("width='8' height='8'");
+    const flat = spotlightVars(
+      withSpotlight({ fill: "solid", texture: "grid", textureRotate: 0 }),
+      cat,
+    );
+    expect(flat["--spotlight-texture-size"]).toBe("16px 16px");
+  });
+
+  it("sidebar settings become their own variables, only when set", () => {
+    const vars = spotlightVars(
+      withSpotlight({ fill: "gradient", sidebar: { gradientRotate: -30, textureOpacity: 2 } }),
+      cat,
+    );
+    expect(vars["--sidebar-spotlight-gradient-rotate"]).toBe("-30deg");
+    expect(vars["--sidebar-spotlight-texture-opacity"]).toBe("2");
+    expect(vars["--sidebar-spotlight-gradient-strength"]).toBeUndefined();
+    for (const name of Object.keys(vars)) expect(THEME_VARS).toContain(name);
+  });
+
   it("css round-trip keeps fill and texture", () => {
     const base = DEFAULT_THEME;
     const cases: (ThemeSpotlight | undefined)[] = [
       { fill: "gradient", texture: "waves" },
       { fill: "solid", texture: { svg, size: "8px 8px" } },
+      { fill: "gradient", texture: "grid", textureOpacity: { light: 0.5, dark: 2.5 } },
+      { fill: "gradient", gradientRotate: -45, gradientStrength: 1.5 },
+      {
+        fill: "gradient",
+        sidebar: { gradientRotate: 30, gradientStrength: 0.5, textureOpacity: 3 },
+      },
       undefined,
     ];
     for (const spotlight of cases) {

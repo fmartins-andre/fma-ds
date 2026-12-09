@@ -116,6 +116,19 @@ export const themeEditorPtBR = {
     spotlightFills: { none: "Nenhum", solid: "Sólido", gradient: "Gradiente" },
     spotlightTexture: "Textura",
     spotlightNoTexture: "Nenhuma",
+    spotlightTextureRotate: "Rotação da textura",
+    spotlightTextureOpacity: {
+      light: "Textura em superfícies claras",
+      dark: "Textura em superfícies escuras",
+    },
+    spotlightGradientRotate: "Rotação do gradiente",
+    spotlightGradientStrength: "Força do gradiente",
+    spotlightSidebar: {
+      customize: "Personalizar a barra lateral",
+      gradientRotate: "Rotação do gradiente da barra lateral",
+      gradientStrength: "Força do gradiente da barra lateral",
+      textureOpacity: "Textura da barra lateral",
+    },
     spotlightImported: "SVG importado",
     spotlightImport: "Importar SVG",
     spotlightErrors: {

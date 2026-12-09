@@ -7,7 +7,7 @@ import { softBase } from "./contrast";
 import { themeFontPackages } from "./fonts";
 import { COLOR_TOKENS, type Theme, type ThemeMode } from "./schema";
 import { SHADOW_SIZES, shadowScale } from "./shadows";
-import { type TextureCatalog, textureDataUri } from "./texture";
+import { type TextureCatalog, textureLayer } from "./texture";
 
 /** Every custom property a theme can set, for clearing inline styles. */
 export const THEME_VARS = [
@@ -35,6 +35,13 @@ export const THEME_VARS = [
   "--spotlight-texture",
   "--spotlight-texture-size",
   "--spotlight-texture-name",
+  "--spotlight-texture-light",
+  "--spotlight-texture-dark",
+  "--spotlight-gradient-rotate",
+  "--spotlight-gradient-strength",
+  "--sidebar-spotlight-gradient-rotate",
+  "--sidebar-spotlight-gradient-strength",
+  "--sidebar-spotlight-texture-opacity",
 ];
 
 export interface ThemeVarsOptions {
@@ -64,11 +71,31 @@ export function spotlightVars(
   if (named !== undefined && !texture) {
     throw new Error(`Theme "${theme.name}" uses unknown texture "${named}"`);
   }
+  const layer = texture && textureLayer(texture, spotlight.textureRotate);
   return {
     "--spotlight-on": spotlight.fill === "none" ? "0" : "1",
     "--spotlight-gradient": spotlight.fill === "gradient" ? "1" : "0",
-    "--spotlight-texture": texture ? textureDataUri(texture.svg) : "none",
-    "--spotlight-texture-size": texture ? texture.size : "auto",
+    "--spotlight-texture": layer ? layer.image : "linear-gradient(transparent, transparent)",
+    "--spotlight-texture-size": layer ? layer.size : "auto",
+    ...(spotlight.textureOpacity && {
+      "--spotlight-texture-light": String(spotlight.textureOpacity.light),
+      "--spotlight-texture-dark": String(spotlight.textureOpacity.dark),
+    }),
+    ...(spotlight.gradientRotate !== undefined && {
+      "--spotlight-gradient-rotate": `${spotlight.gradientRotate}deg`,
+    }),
+    ...(spotlight.gradientStrength !== undefined && {
+      "--spotlight-gradient-strength": String(spotlight.gradientStrength),
+    }),
+    ...(spotlight.sidebar?.gradientRotate !== undefined && {
+      "--sidebar-spotlight-gradient-rotate": `${spotlight.sidebar.gradientRotate}deg`,
+    }),
+    ...(spotlight.sidebar?.gradientStrength !== undefined && {
+      "--sidebar-spotlight-gradient-strength": String(spotlight.sidebar.gradientStrength),
+    }),
+    ...(spotlight.sidebar?.textureOpacity !== undefined && {
+      "--sidebar-spotlight-texture-opacity": String(spotlight.sidebar.textureOpacity),
+    }),
     ...(textureName && named !== undefined && { "--spotlight-texture-name": named }),
   };
 }

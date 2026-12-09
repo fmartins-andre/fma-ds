@@ -87,6 +87,11 @@ Um tema pode preencher as superfícies que um componente marca como spotlight (c
 
 - `fill` é `none` (o padrão), `solid` ou `gradient`. Com `none` nada muda: nem cor, padding, margem, borda ou raio. A textura só aparece com um preenchimento.
 - `texture` é o nome de uma textura do catálogo, ou `{ "svg": "...", "size": "16px 16px" }` para a sua (o **Importar SVG** do editor monta isso).
+- `textureOpacity` (opcional, `{ "light": 1, "dark": 1 }`, cada um de `0` a `4`) multiplica a opacidade de textura que cada superfície define, em superfícies claras e escuras: uma textura escura numa sidebar clara salta mais que uma clara num cabeçalho escuro, então os dois se ajustam separados. Superfícies intermediárias misturam os dois pela luminosidade do texto (navegadores sem relative colors usam a média).
+- `textureRotate` (opcional, de `-180` a `180` graus) gira o desenho da textura em todas as superfícies spotlight, a barra lateral inclusive, sem mudar onde ela fica nem como esmaece. Girada, a textura vira um padrão SVG que cobre a superfície inteira (`--spotlight-texture-size: 100% 100%`), então qualquer ângulo emenda sem costura.
+- `gradientRotate` (opcional, de `-180` a `180` graus) gira o gradiente de toda superfície, somado ao ângulo dela. Todo gradiente começa no tom e termina sombreado: os cabeçalhos terminam à direita, a sidebar embaixo.
+- `gradientStrength` (opcional, de `0` a `4`) multiplica o quanto o gradiente se afasta do tom, que fica numa das pontas: escurece em superfícies claras e clareia nas escuras (pela mesma luminosidade do texto do `textureOpacity`; navegadores sem relative colors sempre escurecem). `0` é chapado, `2` vai o dobro.
+- `sidebar` (opcional) dá à barra lateral `gradientRotate`, `gradientStrength` e `textureOpacity` próprios (aqui um número só, de `0` a `4`, porque a barra lateral é uma superfície só). Cada um que ficar de fora segue o ajuste geral. No CSS, são `--sidebar-spotlight-gradient-rotate`, `--sidebar-spotlight-gradient-strength` e `--sidebar-spotlight-texture-opacity`.
 - O tema nunca escolhe o tom nem a intenção. Quem escolhe é o componente, ou quem o compõe.
 
 Marque uma superfície com a prop `spotlight` em `DialogHeader`, `CardHeader` e `Sidebar` (mais `tone`), ou com `data-spotlight` e uma classe de tom em qualquer outro elemento:

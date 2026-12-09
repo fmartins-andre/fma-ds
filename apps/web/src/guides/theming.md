@@ -87,6 +87,11 @@ A theme can fill the surfaces a component marks as spotlight (dialog and card he
 
 - `fill` is `none` (the default), `solid` or `gradient`. With `none` nothing changes: no color, padding, margin, border or radius. Textures only show with a fill.
 - `texture` is the name of a catalog texture, or `{ "svg": "...", "size": "16px 16px" }` for your own (the editor's **Import SVG** builds it).
+- `textureOpacity` (optional, `{ "light": 1, "dark": 1 }`, each `0` to `4`) multiplies the texture opacity each surface sets, on light and on dark surfaces: a dark texture on a light sidebar stands out more than a light one on a dark header, so the two are tuned apart. Surfaces in between blend the two by their text lightness (browsers without relative colors use the average).
+- `textureRotate` (optional, `-180` to `180` degrees) turns the texture's pattern on every spotlight surface, sidebar included, without moving where it sits or fades. Turned, the texture becomes an SVG pattern covering the whole surface (`--spotlight-texture-size: 100% 100%`), so any angle tiles without seams.
+- `gradientRotate` (optional, `-180` to `180` degrees) turns every surface's gradient by that much, on top of its own angle. Every gradient starts at the tone and ends shaded: headers end on the right, the sidebar at the bottom.
+- `gradientStrength` (optional, `0` to `4`) multiplies how far the gradient moves from the tone, which stays at one end: darker on light surfaces, lighter on dark ones (by the same text lightness as `textureOpacity`; browsers without relative colors always darken). `0` is flat, `2` twice as far.
+- `sidebar` (optional) gives the sidebar its own `gradientRotate`, `gradientStrength` and `textureOpacity` (here one number, `0` to `4`, since the sidebar is one surface). Each one left out follows the general setting. In the CSS they are `--sidebar-spotlight-gradient-rotate`, `--sidebar-spotlight-gradient-strength` and `--sidebar-spotlight-texture-opacity`.
 - The theme never picks the tone or the intent. The component, or whoever composes it, does.
 
 Mark a surface with the `spotlight` prop on `DialogHeader`, `CardHeader` and `Sidebar` (plus `tone`), or with `data-spotlight` and a tone class on anything else:

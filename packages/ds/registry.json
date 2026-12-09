@@ -455,7 +455,7 @@
           "navigation",
           "react-aria"
         ],
-        "contentHash": "e1e025fa8a1c"
+        "contentHash": "0a768000a4d9"
       }
     },
     {
@@ -3477,7 +3477,7 @@
           "links",
           "react-aria"
         ],
-        "contentHash": "bec9df5e4fcc"
+        "contentHash": "8645d92b4d68"
       }
     },
     {
@@ -4072,7 +4072,7 @@
           "layout",
           "react-aria"
         ],
-        "contentHash": "9bb63a24ca77"
+        "contentHash": "ffc0be4103c6"
       }
     },
     {
@@ -4258,8 +4258,9 @@
             "isolation": "isolate",
             "--spotlight-tone": "var(--tone, var(--primary))",
             "--spotlight-tone-foreground": "var(--tone-foreground, var(--primary-foreground))",
+            "--spotlight-shade": "black",
             "--spotlight-solid": "color-mix(\n      in oklab,\n      var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),\n      transparent\n    )",
-            "background-image": "linear-gradient(\n        var(--spotlight-angle, 100deg),\n        color-mix(\n          in oklab,\n          var(--spotlight-gradient-from, color-mix(in oklab, var(--spotlight-tone) 80%, black))\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        ),\n        color-mix(\n            in oklab,\n            var(--spotlight-gradient-mid, var(--spotlight-tone))\n              calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n            transparent\n          )\n          55%,\n        color-mix(\n          in oklab,\n          var(--spotlight-gradient-to, color-mix(in oklab, var(--spotlight-tone) 84%, white))\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        )\n      ),\n      linear-gradient(var(--spotlight-solid), var(--spotlight-solid))",
+            "background-image": "linear-gradient(\n        calc(\n          var(--spotlight-angle, 100deg) +\n          var(--spotlight-rotate, var(--spotlight-gradient-rotate, 0deg))\n        ),\n        color-mix(\n          in oklab,\n          \n          var(--spotlight-gradient-from, var(--spotlight-tone))\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        ),\n        color-mix(\n            in oklab,\n            var(--spotlight-gradient-mid, var(--spotlight-tone))\n              calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n            transparent\n          )\n          45%,\n        color-mix(\n          in oklab,\n          var(\n              --spotlight-gradient-to,\n              color-mix(\n                in oklab,\n                var(--spotlight-tone)\n                  calc(\n                    100% -\n                    20% *\n                    var(--spotlight-strength, var(--spotlight-gradient-strength, 1))\n                  ),\n                var(--spotlight-shade)\n              )\n            )\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        )\n      ),\n      linear-gradient(var(--spotlight-solid), var(--spotlight-solid))",
             "color": "color-mix(\n      in oklab,\n      var(--spotlight-tone-foreground) calc(var(--spotlight-on, 0) * 100%),\n      currentColor\n    )"
           },
           "[data-spotlight]::after": {
@@ -4270,11 +4271,20 @@
             "pointer-events": "none",
             "border-radius": "inherit",
             "background-color": "var(--spotlight-tone-foreground)",
-            "opacity": "calc(var(--spotlight-on, 0) * var(--spotlight-texture-opacity, 0.16))",
-            "mask-image": "var(--spotlight-texture, none),\n      var(--spotlight-fade, linear-gradient(to left, black, transparent 80%))",
+            "opacity": "min(\n      1,\n      calc(\n        var(--spotlight-on, 0) *\n        var(--spotlight-texture-opacity, 0.16) *\n        var(\n          --spotlight-texture-scale,\n          calc((var(--spotlight-texture-light, 1) + var(--spotlight-texture-dark, 1)) / 2)\n        )\n      )\n    )",
+            "mask-image": "var(--spotlight-texture, linear-gradient(transparent, transparent)),\n      var(--spotlight-fade, linear-gradient(to left, black, transparent 80%))",
             "mask-size": "var(--spotlight-texture-size, auto),\n      100% 100%",
             "mask-repeat": "repeat, no-repeat",
             "mask-composite": "intersect"
+          },
+          "@supports (color: oklch(from red l c h))": {
+            "[data-spotlight]": {
+              "--spotlight-shade": "oklch(\n        from var(--spotlight-tone-foreground) clamp(0, (l - 0.45) / 0.35, 1) 0 0\n      )"
+            },
+            "[data-spotlight]::after": {
+              "opacity": "var(--spotlight-on, 0)",
+              "background-color": "oklch(\n        from var(--spotlight-tone-foreground) l c h /\n        calc(\n          var(--spotlight-texture-opacity, 0.16) *\n          var(\n            --spotlight-texture-scale,\n            calc(\n              var(--spotlight-texture-light, 1) *\n              (1 - clamp(0, (l - 0.45) / 0.35, 1)) +\n              var(--spotlight-texture-dark, 1) *\n              clamp(0, (l - 0.45) / 0.35, 1)\n            )\n          )\n        )\n      )"
+            }
           }
         }
       },

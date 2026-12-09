@@ -106,6 +106,26 @@ export const ThemeSpotlightSchema = z.object({
       z.object({ svg: z.string().min(1), size: z.string().regex(/^\d+(\.\d+)?px \d+(\.\d+)?px$/) }),
     ])
     .optional(),
+  // Multiplies each surface's own texture opacity (1 = as the component sets it), on light and on
+  // dark surfaces; in between, the CSS blends them by the surface's text lightness.
+  textureOpacity: z
+    .object({ light: z.number().min(0).max(4), dark: z.number().min(0).max(4) })
+    .optional(),
+  // Turns the texture's pattern (degrees) everywhere; where it sits and fades stays the same.
+  textureRotate: z.number().min(-180).max(180).optional(),
+  // Degrees added to each surface's own gradient angle, so vertical and horizontal ones turn together.
+  gradientRotate: z.number().min(-180).max(180).optional(),
+  // How far the gradient ends move from the tone (1 = as the component sets it, 0 = flat).
+  gradientStrength: z.number().min(0).max(4).optional(),
+  // The sidebar's own rotation, strength and texture scale (one surface, so one scale); each unset
+  // value follows the general one.
+  sidebar: z
+    .object({
+      gradientRotate: z.number().min(-180).max(180).optional(),
+      gradientStrength: z.number().min(0).max(4).optional(),
+      textureOpacity: z.number().min(0).max(4).optional(),
+    })
+    .optional(),
 });
 
 export type ThemeSpotlight = z.infer<typeof ThemeSpotlightSchema>;

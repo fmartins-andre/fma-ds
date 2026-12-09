@@ -172,7 +172,11 @@ function spotlightClassName(tone?: Tone) {
     tone
       ? toneVariants[tone]
       : "[--spotlight-tone:var(--sidebar)] [--spotlight-tone-foreground:var(--sidebar-foreground)]",
-    "[--spotlight-angle:180deg] [--spotlight-gradient-from:color-mix(in_oklab,var(--spotlight-tone)_88%,white)] [--spotlight-gradient-to:color-mix(in_oklab,var(--spotlight-tone)_82%,black)] [--spotlight-texture-opacity:0.08] [--spotlight-fade:linear-gradient(to_top,black,transparent_45%)]",
+    // Vertical: the shaded end at the bottom, where a header's is on the right. The texture fades
+    // upward, away from the menu.
+    "[--spotlight-angle:180deg] [--spotlight-fade:linear-gradient(to_top,black,transparent_75%)]",
+    // The theme's sidebar settings; an unset one leaves these invalid, so the general ones apply.
+    "[--spotlight-rotate:var(--sidebar-spotlight-gradient-rotate)] [--spotlight-strength:var(--sidebar-spotlight-gradient-strength)] [--spotlight-texture-scale:var(--sidebar-spotlight-texture-opacity)]",
   );
 }
 

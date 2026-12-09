@@ -9,9 +9,9 @@ import {
   SelectValue,
 } from "@/core/select/select";
 import type { Theme, ThemeEditorAction, ThemeSpotlight } from "@/lib/theme/index";
-import { parseTextureSvg, textureDataUri } from "@/lib/theme/texture";
+import { parseTextureSvg, textureLayer } from "@/lib/theme/texture";
 import { TEXTURES } from "@/textures/index";
-import { Section } from "./fields";
+import { Section, SliderField, Toggle } from "./fields";
 
 const FILLS = ["none", "solid", "gradient"] as const;
 const NO_TEXTURE = "none";
@@ -37,8 +37,12 @@ export function SpotlightSection({
       }),
       at: Date.now(),
     });
+  // The sidebar's own values; unset ones follow the general settings.
+  const setSidebar = (patch: NonNullable<ThemeSpotlight["sidebar"]>) =>
+    set({ sidebar: { ...spotlight?.sidebar, ...patch } });
   const tile =
     typeof texture === "string" ? TEXTURES.find((item) => item.name === texture) : texture;
+  const layer = tile && textureLayer(tile, spotlight?.textureRotate);
   const textureKey =
     texture === undefined ? NO_TEXTURE : typeof texture === "string" ? texture : IMPORTED;
 
@@ -70,6 +74,28 @@ export function SpotlightSection({
           ))}
         </SelectContent>
       </Select>
+      {spotlight?.fill === "gradient" && (
+        <>
+          <SliderField
+            label={t(($) => $.other.spotlightGradientRotate)}
+            value={spotlight.gradientRotate ?? 0}
+            min={-180}
+            max={180}
+            step={5}
+            unit="°"
+            onChange={(value) => set({ gradientRotate: Math.min(180, Math.max(-180, value)) })}
+          />
+          <SliderField
+            label={t(($) => $.other.spotlightGradientStrength)}
+            value={Math.round((spotlight.gradientStrength ?? 1) * 100)}
+            min={0}
+            max={400}
+            step={5}
+            unit="%"
+            onChange={(value) => set({ gradientStrength: Math.min(4, Math.max(0, value / 100)) })}
+          />
+        </>
+      )}
       <Select
         aria-label={t(($) => $.other.spotlightTexture)}
         selectedKey={textureKey}
@@ -95,17 +121,97 @@ export function SpotlightSection({
         </SelectContent>
       </Select>
       {tile && (
+        <SliderField
+          label={t(($) => $.other.spotlightTextureRotate)}
+          value={spotlight?.textureRotate ?? 0}
+          min={-180}
+          max={180}
+          step={5}
+          unit="°"
+          onChange={(value) => set({ textureRotate: Math.min(180, Math.max(-180, value)) })}
+        />
+      )}
+      {layer && (
         <div
           data-testid="spotlight-tile"
           className="h-16 rounded-md border bg-foreground"
           style={{
-            maskImage: textureDataUri(tile.svg),
-            WebkitMaskImage: textureDataUri(tile.svg),
-            maskSize: tile.size,
-            WebkitMaskSize: tile.size,
+            maskImage: layer.image,
+            WebkitMaskImage: layer.image,
+            maskSize: layer.size,
+            WebkitMaskSize: layer.size,
           }}
         />
       )}
+      {(["light", "dark"] as const).map((surface) => (
+        <SliderField
+          key={surface}
+          label={t(($) => $.other.spotlightTextureOpacity[surface])}
+          value={Math.round((spotlight?.textureOpacity?.[surface] ?? 1) * 100)}
+          min={0}
+          max={400}
+          step={5}
+          unit="%"
+          onChange={(value) =>
+            set({
+              textureOpacity: {
+                light: spotlight?.textureOpacity?.light ?? 1,
+                dark: spotlight?.textureOpacity?.dark ?? 1,
+                [surface]: Math.min(4, Math.max(0, value / 100)),
+              },
+            })
+          }
+        />
+      ))}
+      <Toggle
+        label={t(($) => $.other.spotlightSidebar.customize)}
+        isSelected={spotlight?.sidebar !== undefined}
+        onChange={(on) => set({ sidebar: on ? {} : undefined })}
+      />
+      {spotlight?.sidebar && (
+        <>
+          {spotlight.fill === "gradient" && (
+            <>
+              <SliderField
+                label={t(($) => $.other.spotlightSidebar.gradientRotate)}
+                value={spotlight.sidebar.gradientRotate ?? spotlight.gradientRotate ?? 0}
+                min={-180}
+                max={180}
+                step={5}
+                unit="°"
+                onChange={(value) =>
+                  setSidebar({ gradientRotate: Math.min(180, Math.max(-180, value)) })
+                }
+              />
+              <SliderField
+                label={t(($) => $.other.spotlightSidebar.gradientStrength)}
+                value={Math.round(
+                  (spotlight.sidebar.gradientStrength ?? spotlight.gradientStrength ?? 1) * 100,
+                )}
+                min={0}
+                max={400}
+                step={5}
+                unit="%"
+                onChange={(value) =>
+                  setSidebar({ gradientStrength: Math.min(4, Math.max(0, value / 100)) })
+                }
+              />
+            </>
+          )}
+          <SliderField
+            label={t(($) => $.other.spotlightSidebar.textureOpacity)}
+            value={Math.round((spotlight.sidebar.textureOpacity ?? 1) * 100)}
+            min={0}
+            max={400}
+            step={5}
+            unit="%"
+            onChange={(value) =>
+              setSidebar({ textureOpacity: Math.min(4, Math.max(0, value / 100)) })
+            }
+          />
+        </>
+      )}
+
       <FileUpload accept=".svg,image/svg+xml" onFilesAdded={importSvg} className="gap-1">
         <FileUploadTrigger size="xs">{t(($) => $.other.spotlightImport)}</FileUploadTrigger>
         <FileUploadError className="text-xs" />
