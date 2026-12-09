@@ -43,7 +43,9 @@ de layout sobre os componentes) sem editar arquivos que vêm do upstream.
 - Sombras predefinidas.
 - Tom do spotlight no tema (decidido pelo usuário: o tom é do componente).
 - Tratamento diferente por superfície no tema (ex.: degradê na sidebar mas não nos cards):
-  um tratamento único; cada componente ajusta só detalhes locais.
+  um tratamento único; cada componente ajusta só detalhes locais. Exceção aprovada em
+  2026-12-09: a sidebar, que já tem tokens próprios, pode ter rotação, força do degradê e força
+  da textura próprias (ver "Ajustes aprovados depois do plano"); fill e textura continuam únicos.
 - Prop `spotlight` em AlertDialog, Sheet ou outros componentes além dos três da meta 3.
 - Classe CSS própria (`.spotlight`): o gancho é só `data-spotlight` (decidido pelo usuário).
 
@@ -81,7 +83,9 @@ de layout sobre os componentes) sem editar arquivos que vêm do upstream.
   - duas variáveis numéricas que entram em `calc()` e `color-mix()` (um único valor
     `none`/`solid`/`gradient` não serve sem style queries): `--spotlight-on` (`1` em solid e
     gradient) e `--spotlight-gradient` (`1` só em gradient).
-  - `--spotlight-texture`: `url("data:image/svg+xml,...")` ou `none`; `--spotlight-texture-size`.
+  - `--spotlight-texture`: `url("data:image/svg+xml,...")`, ou `linear-gradient(transparent,
+    transparent)` sem textura (o Chrome descarta uma camada `none` da máscara e o esmaecimento
+    sozinho pintaria); `--spotlight-texture-size`.
   - Nomes finais com quem implementa; a regra é: tudo resolvido por variáveis com fallback,
     sem style queries e sem JS.
 - O item `registry:theme` (`src/lib/theme/registry.ts`) leva essas variáveis em
@@ -116,9 +120,9 @@ Um item de CSS (seção seguinte) chamado `spotlight`, com regras sobre `[data-s
 - **Tom**: lê `--tone-solid`, `--tone-foreground` etc. do `tone.ts`. Sem classe de tom no
   elemento, cai em `primary` (mesmo padrão do `solid`).
 - **Fundo**: com `--spotlight-on: 1`, fundo no tom e texto no `-foreground` do tom; com
-  `--spotlight-gradient: 1`, degradê sobre o tom (`color-mix` com preto num lado e branco no
-  outro; preto e branco literais são permitidos, o `fixed-palette.test.ts` só barra cinzas do
-  Tailwind). Com `--spotlight-on: 0`, nenhuma propriedade muda.
+  `--spotlight-gradient: 1`, degradê que começa no tom e termina sombreado (revisto em
+  2026-12-09: sem o lado esbranquiçado, para manter a fidelidade ao tom; a sombra escurece em
+  superfície clara e clareia em escura, ver "Ajustes aprovados depois do plano"). Com `--spotlight-on: 0`, nenhuma propriedade muda.
 - **Textura**: camada `::after` (absoluta, `pointer-events: none`, `border-radius: inherit`,
   `z-index: -1` com `isolation: isolate` no elemento) pintada no `-foreground` do tom e
   recortada por `mask-image: var(--spotlight-texture), var(--spotlight-fade)` com
@@ -175,6 +179,42 @@ regra 4) e só ajusta o próprio encaixe:
   textura, itens de CSS.
 - `tones.md` (en + pt-BR): uma linha sobre o spotlight seguir o tom.
 - `meta.json` de Dialog, Card e Sidebar: a prop `spotlight` na descrição.
+
+## Ajustes aprovados depois do plano (2026-12-09)
+
+Pedidos do usuário durante a revisão do PR #98, já implementados nele:
+
+- **Sombra conforme a superfície**: o fim do degradê mistura o tom com `--spotlight-shade`,
+  calculado pela luminosidade do texto da superfície (`--spotlight-tone-foreground`) com
+  relative colors (`d = clamp(0, (l - 0.45) / 0.35, 1)`: preto em superfície clara, branco em
+  escura). Sem suporte a relative colors, sempre escurece. Decidido manter o cálculo, não um
+  seletor manual "escurece/clareia" (o modo claro/escuro e os tons por componente o quebrariam).
+- **Sentido**: todo degradê começa no tom e termina sombreado; cada componente mantém o próprio
+  ângulo (header 100°, sombra à direita; sidebar 180°, sombra embaixo).
+- **Campos novos em `ThemeSpotlightSchema`** (todos opcionais, editáveis no `/themes`, com
+  round-trip pelo CSS):
+  - `textureOpacity: { light, dark }` (0–4): multiplica a opacidade da textura em superfícies
+    claras e escuras; o CSS mistura os dois pela mesma luminosidade (`--spotlight-texture-light`
+    / `-dark`).
+  - `gradientRotate` (−180–180°): soma ao ângulo de cada componente (`--spotlight-gradient-rotate`).
+  - `gradientStrength` (0–4): quanto a ponta se afasta do tom (`--spotlight-gradient-strength`).
+  - `textureRotate` (−180–180°): gira o desenho da textura em todas as superfícies, sidebar
+    inclusive. Girada, a textura vira um `<pattern>` SVG com `patternTransform` que cobre a
+    superfície (`--spotlight-texture-size: 100% 100%`), sem costura em qualquer ângulo; sem
+    rotação, o CSS é o de antes. `parse.ts` desfaz o envelope (`readTextureLayer`).
+  - `sidebar: { gradientRotate, gradientStrength, textureOpacity }`: valores próprios da sidebar
+    (`--sidebar-spotlight-*`); cada um ausente segue o geral. O CSS do spotlight não conhece a
+    sidebar: ele lê variáveis neutras de superfície (`--spotlight-rotate`, `--spotlight-strength`,
+    `--spotlight-texture-scale`) antes das do tema, e a sidebar as aponta para as suas; uma
+    referência indefinida deixa a variável inválida e o valor geral vale (regra 14).
+- **Editor**: sliders para os campos acima; a sidebar aparece atrás de um interruptor
+  "Personalizar a barra lateral" (desligado = sem o objeto `sidebar`).
+- **Correções no caminho**: o decorator de spotlight do Storybook só define as variáveis do
+  spotlight (não sobrescreve o tema do site); o `sr-only` das reticências de Pagination e
+  Breadcrumb ganhou `relative` (escapava do contêiner com rolagem); `THEME_VARS` lista todas as
+  variáveis do spotlight.
+- **Limite conhecido**: a textura girada é rasterizada no tamanho do ladrilho antes de girar e
+  fica levemente serrilhada em telas 1x.
 
 ## Restrições
 
