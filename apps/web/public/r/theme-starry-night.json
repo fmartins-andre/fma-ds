@@ -61,6 +61,13 @@
       "sidebar-border": "oklch(0.779 0.016 251.193)",
       "sidebar-ring": "oklch(0.857 0.116 81.009)",
       "tone-base": "oklch(0.934 0 0)",
+      "primary-shade": "oklch(0 0 0)",
+      "brand-shade": "oklch(0 0 0)",
+      "success-shade": "oklch(0 0 0)",
+      "warning-shade": "oklch(0 0 0)",
+      "info-shade": "oklch(0 0 0)",
+      "destructive-shade": "oklch(0.975 0.005 258.325)",
+      "neutral-shade": "oklch(0 0 0)",
       "radius": "0.5rem",
       "tone-icon-mix": "49%"
     },
@@ -112,7 +119,14 @@
       "sidebar-accent-foreground": "oklch(0.27 0.041 281.304)",
       "sidebar-border": "oklch(0.307 0.029 281.768)",
       "sidebar-ring": "oklch(0.91 0.144 95.112)",
-      "tone-base": "oklch(0.27 0 0)"
+      "tone-base": "oklch(0.27 0 0)",
+      "primary-shade": "oklch(0 0 0)",
+      "brand-shade": "oklch(0 0 0)",
+      "success-shade": "oklch(0.22 0.02 275.844)",
+      "warning-shade": "oklch(0.22 0.02 275.844)",
+      "info-shade": "oklch(1 0 0)",
+      "destructive-shade": "oklch(1 0 0)",
+      "neutral-shade": "oklch(1 0 0)"
     }
   },
   "css": {
@@ -128,7 +142,7 @@
       "gold",
       "serif"
     ],
-    "contentHash": "f9bc9c8c6090"
+    "contentHash": "d3e24e9b9ccd"
   },
   "categories": [
     "theme"

@@ -1,110 +1,80 @@
-# Controles sobre superfícies coloridas (`surfaceAction`)
+# Controles sobre a superfície do próprio tom (`surface`)
 
-Status: proposta, para discussão. Plano preliminar em
-`docs/superpowers/plans/2026-12-10-surface-action.md`.
+Status: aprovado em 2026-12-10. Substitui a proposta anterior (`toneSurface` + `surfaceAction` com
+`--surface` / `--surface-foreground`), descartada: botões de tom qualquer sobre superfície de tom
+qualquer não são um padrão a suportar.
 
-## Problema
+## Por quê
 
-Um botão (ou outro controle com `variant` × `tone`) posto sobre uma superfície colorida fica com
-texto, borda e hover errados. Exemplo no próprio repositório: o card "Marca" do showcase do editor
-de temas (`apps/web/src/theme-editor/showcase.tsx`) tem um `<Button variant="outline" size="sm">`
-sobre `brandSurface`. Sobre a cor da marca:
+Um controle do tom X sobre uma superfície do mesmo tom X (ação dentro de um `Alert` solid ou soft,
+CTA no card da marca) hoje quebra: o solid sobre o solid tem o fundo igual à superfície e some; o
+soft sobre o soft some; o hover do outline/ghost sobre o soft some; o texto do outline/ghost sobre o
+solid é o `-text` do tom, ilegível na cor cheia. Medido nos 23 temas × 2 modos × 7 tons
+(bancada em https://claude.ai/artifact/Gfbbfhuo9oNbJzhLPDmnWU).
 
-- o texto sai em `--neutral-text` (escuro no claro), não no `--brand-foreground` da superfície;
-- a borda é o `--border`, um cinza claro calibrado para o card;
-- o hover é o soft do neutral, um cinza **opaco** misturado com `--tone-base` (o card): o botão
-  vira um bloco cinza sobre a marca.
+## Objetivo
 
-### Por que acontece
+Uma prop `surface?: "page" | "solid" | "soft"` (padrão `"page"`, comportamento de hoje) no `Button`
+(e `LinkButton`, `buttonVariants`) e no `Toggle`. Ela diz sobre o que o controle está; o tom do
+controle é o tom da superfície.
 
-Os tons (`src/lib/tone.ts`) são calculados contra a página: `--tone-text` foi feito para ler sobre
-ela, e `--tone-soft`, `--tone-soft-hover` e `--tone-line` misturam o tom com `--tone-base`, o cinza
-do card. O `toneVariants[tone]` declara essas variáveis **no próprio elemento** do controle, então o
-controle não herda nada da superfície em que está (por isso o `--ring` do `brandSurface` funciona e
-o resto não: o anel não é redeclarado pelo tom).
+Não-objetivos: tons diferentes do da superfície (sem garantia, sem validação em runtime); outros
+componentes com tom (Badge, IconTile, Alert etc.); superfícies muted/card.
 
-O `tone` diz qual é a cor do controle, não sobre o que ele está. Trocar o tom não resolve:
+## Receitas
 
-| variante | sobre uma superfície colorida, com qualquer tom |
-|---|---|
-| `solid` | funciona só se a cor do tom contrastar com a da superfície **naquele tema**; o gate de contraste não mede cor cheia sobre cor cheia (no tema `default`, `--brand` e `--primary` são o mesmo quase preto). Do mesmo tom da superfície, some. |
-| `outline` | texto `--tone-text` e borda misturada com o card: feitos para a página. |
-| `soft`, `ghost` | fundo e hover opacos, misturados com o card. |
+Sobre `solid` (fundo `--X`, texto `--X-foreground`):
 
-O que falta é o tom "contrário da superfície": texto e borda no `-foreground` dela e hover como um
-véu translúcido desse foreground. Hoje quem compõe precisa montar isso à mão, redefinindo
-`--tone-*` no `className` do controle.
-
-Afeta toda superfície colorida, não só a de marca: o `AuthLayout` já tem `brandSurface="primary"`
-(`SURFACE_CLASSES` em `src/blocks/auth/auth.tsx`), e qualquer painel em `success`, `warning` etc.
-cai no mesmo caso.
-
-## Proposta
-
-Duas peças, ligadas por variáveis CSS neutras (regra 14: nenhuma conhece a outra).
-
-### 1. A superfície publica as próprias cores
-
-```
---surface             o fundo da superfície
---surface-foreground  o texto sobre ela
-```
-
-- `toneSurface: Record<Tone, string>`: uma superfície cheia por tom, com classes literais (como o
-  `toneVariants`). Ex.: `success` →
-  `bg-success text-success-foreground [--ring:var(--success-foreground)] [--surface:var(--success)] [--surface-foreground:var(--success-foreground)]`.
-- `brandSurface` passa a declarar as duas variáveis (e pode virar `toneSurface.brand`).
-- `SURFACE_CLASSES` do `AuthLayout` usa `toneSurface.primary` / `brandSurface`.
-
-### 2. Um único `surfaceAction` para o controle
-
-String de classes que redefine o tom do controle a partir da superfície:
-
-| variável | valor | efeito |
+| variante | repouso | hover |
 |---|---|---|
-| `--tone` | `var(--surface-foreground)` | solid: fundo no texto da superfície |
-| `--tone-foreground` | `var(--surface)` | solid: rótulo na cor da superfície |
-| `--tone-base` | `var(--surface)` | as misturas (hover do solid) vão para a superfície, não para o card |
-| `--tone-text`, `--tone-icon` | `var(--surface-foreground)` | outline, ghost, soft |
-| `--tone-line` | foreground ~60% translúcido | borda do outline |
-| `--tone-hover` | foreground ~15% translúcido | hover do outline e do ghost |
-| `--tone-soft` / `--tone-soft-hover` | foreground ~15% / ~25% translúcido | soft |
+| solid | fundo `--tone-foreground`, texto `--tone` | `--tone-foreground` 85 % com `--tone` |
+| soft | fundo `--tone` 85 % com `--tone-shade`, texto `--tone-foreground` | 75 % com `--tone-shade` |
+| outline | linha `--tone` 55 % com `--tone-foreground`; texto `--tone-foreground` | `--tone` 88 % com `--tone-shade` |
+| ghost | texto `--tone-foreground` | `--tone` 88 % com `--tone-shade` |
 
-```tsx
-<div className={toneSurface.success}>
-  <Button variant="outline" className={surfaceAction}>Ver detalhes</Button>
-</div>
-```
+Sobre `soft` (fundo = soft do tom, texto `--X-text`):
 
-Qualquer variante funciona sobre qualquer superfície, e o contraste já está coberto: todo par
-`X` / `X-foreground` dos sete tons está em `CONTRAST_PAIRS`. Vale para todo componente que lê
-`--tone-*` (Button, Badge, IconTile, Alert, Bubble, Glance), sem que eles saibam da superfície.
+| variante | repouso | hover |
+|---|---|---|
+| solid | como hoje | como hoje |
+| soft | fundo `--tone-base` | `--tone` a 0,4 × `--tone-soft-mix` sobre `--tone-base` |
+| outline / ghost | como hoje | `--tone-base` |
 
-Por que nomes novos e não o `--tone` do pai: o controle redeclara `--tone` em si mesmo, e uma
-variável que se referencia é inválida no CSS. A superfície precisa publicar com outro nome.
+Ícone segue o texto (`--tone-icon` = `--tone-foreground` sobre o solid).
 
-### Pontos de atenção
+## `--<tom>-shade` (derivado, não editável)
 
-- **`dark:` dos tons**: o `toneVariants` declara `dark:[--tone-soft…]`, `dark:[--tone-soft-hover…]`
-  e, nos tons coloridos, `dark:[--tone-line…]`. O `cn` não substitui uma classe `dark:` por uma sem
-  variante, e no escuro ela vence. O `surfaceAction` precisa declarar também as versões `dark:`
-  dessas variáveis (um teste fixa o conjunto contra o `toneVariants`).
-- **Fallback**: fora de uma superfície, `--surface` / `--surface-foreground` caem em
-  `--background` / `--foreground`; um `surfaceAction` esquecido fora de lugar vira um controle
-  invertido sobre a página, sem quebrar.
-- **Continua manual**: quem esquece o `surfaceAction` volta ao problema. A alternativa que tira
-  isso do consumidor é o próprio `tone.ts` ler `--surface*` com fallback (os tons passariam a se
-  calcular contra a superfície herdada); é mais geral e mais invasiva, fica registrada como
-  evolução possível, fora deste escopo.
-- **Identidade da marca**: o `brand.ts` diz que a marca é só identidade (nunca estado). O
-  `surfaceAction` sobre `brandSurface` não usa a marca para o estado do controle: o hover é um véu
-  do foreground.
+Como o `--tone-base`, é calculado pelo tema em `lib/theme/css.ts` (`modeThemeVars`), por modo, para
+os 7 tons; não entra em `COLOR_TOKENS` nem no editor. É a cor para onde o hover anda sobre a cor
+cheia: preto se o `-foreground` for mais claro que o tom, branco se for mais escuro; se 12 % nessa
+direção mudar menos de 1,1:1 (tom já no extremo), o próprio `-foreground`. O `toneVariants[tom]`
+declara `--tone-shade: var(--<tom>-shade)`; as receitas leem `var(--tone-shade, var(--tone-foreground))`
+(tema antigo sem o derivado cai no véu do `-foreground`). `styles.css` traz os valores do tema
+default em `:root` e `.dark`.
 
-## Decisões em aberto
+Medido nos 23 temas: hover de outline/ghost sobre o solid fica no limite do próprio par
+`X`/`X-foreground` (2 casos abaixo de 3, os mesmos do par); soft sobre o solid, 0 abaixo de 3;
+sobre o soft, 0 abaixo de 4,5 e 9 casos (tons quase brancos) em que o soft/base mal se distingue.
+O solid invertido herda o par do tema; o hover dele (85 %) tem 29 casos abaixo de 3, o mesmo custo
+do hover do solid de hoje.
 
-1. Nomes: `surfaceAction` / `toneSurface` / `--surface*`, ou `onSurface`, `surfaces`...
-2. Onde mora: nova lib `src/lib/surface.ts` (registry:lib, meta e testes próprios) ou dentro do
-   `tone.ts`.
-3. `brandSurface` continua em `brand.ts` (só ganha as variáveis) ou vira alias de
-   `toneSurface.brand`.
-4. Percentuais do véu (60 / 15 / 25%): fixos ou configuráveis no tema, como o `softMix`.
+## Toggle
+
+O `Toggle` ganha `tone?: Tone` (padrão `neutral`, hoje fixo) e `surface`. Texto passa a ser
+`--tone-text` só quando `surface` não é `page` (na página continua herdando, como hoje). Sobre
+`solid`/`soft`, o pressionado usa o hover mais forte da receita (soft-hover da superfície) no lugar
+do `accent`, que é token de página.
+
+## Implementação (decidido)
+
+- `lib/tone.ts` exporta `SURFACES` / `Surface` e `toneSurface: Record<Surface, string>` genérico
+  (lê `--tone-*`, nada por tom), com versão `dark:` das variáveis que o `toneVariants` tem em `dark:`.
+- Componentes aplicam `toneSurface[surface]` depois de `toneVariants[tone]` no `cn` (o merge
+  substitui a variável).
+- O solid invertido não troca `--tone`/`--tone-foreground` (ciclo): é `compoundVariants` da receita.
+- `data-surface` no elemento, como `data-tone`.
+
+## Documentação
+
+`tones.md` (en + pt-BR): seção "Sobre a superfície do tom". `meta.json` do Button e do Toggle.
+Stories: `OnSurface` (Button) com Alert solid e soft; Toggle com `surface`.

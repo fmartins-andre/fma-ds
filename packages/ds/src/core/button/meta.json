@@ -4,6 +4,6 @@
   "status": "stable",
   "source": "customized",
   "origin": "shadcn/ui, style: aria-nova (base: react-aria-components). No asChild — use LinkButton for a link styled as a button, and isDisabled instead of disabled.",
-  "description": "Displays a button, or a component that looks like one, in four variants (solid, soft, outline, ghost) × seven tones and a set of sizes. Also exports LinkButton (react-aria-components' Link, same variants and tones) for link-as-button use cases.",
+  "description": "Displays a button, or a component that looks like one, in four variants (solid, soft, outline, ghost) × seven tones and a set of sizes. surface (page, solid, soft) is for a button on its own tone's surface, e.g. an action inside an Alert of the same tone: on solid it inverts and takes its text from the tone's foreground; on soft its fill and hover go back to the base. Also exports LinkButton (react-aria-components' Link, same variants and tones) for link-as-button use cases.",
   "tags": ["form", "interactive", "react-aria", "nova"]
 }

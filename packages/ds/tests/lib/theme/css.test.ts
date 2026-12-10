@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-
+import { GATED_TONES } from "@/lib/theme/contrast";
 import {
   generateIndexCss,
   generateThemeCss,
@@ -99,6 +99,7 @@ describe("default soft tint", () => {
     expect(names.filter((name) => !(COLOR_TOKENS as readonly string[]).includes(name))).toEqual([
       "tone-soft-mix",
       "tone-base",
+      ...GATED_TONES.map((tone) => `${tone}-shade`),
       "input-mix",
     ]);
   });

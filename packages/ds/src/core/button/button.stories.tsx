@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { TONES, VARIANTS } from "@/lib/tone";
+import { Alert, AlertDescription, AlertTitle } from "@/core/alert/alert";
+import { SURFACES, TONES, VARIANTS } from "@/lib/tone";
 import { Button, LinkButton } from "./button";
 import meta from "./meta.json";
 
@@ -21,6 +22,7 @@ const componentMeta = {
       control: "select",
       options: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
     },
+    surface: { control: "select", options: SURFACES },
     isDisabled: { control: "boolean" },
   },
   args: {
@@ -128,6 +130,60 @@ export const Tones: Story = {
       </div>
     </div>
   ),
+};
+
+export const OnSurface: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "surface tells the button it sits on its own tone: solid over the tone's full color (it inverts), soft over the tone's soft. Only for the same tone as the surface.",
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-col gap-3">
+      <Alert variant="solid" tone="brand">
+        <AlertTitle>Your first order</AlertTitle>
+        <AlertDescription>
+          <p>Set up the store in two minutes.</p>
+          <div className="mt-2 flex gap-2">
+            <Button tone="brand" surface="solid" size="sm">
+              Get started
+            </Button>
+            <Button variant="ghost" tone="brand" surface="solid" size="sm">
+              Later
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
+      <Alert variant="soft" tone="warning">
+        <AlertTitle>Certificate expires in 5 days</AlertTitle>
+        <AlertDescription>
+          <p>Renew it to keep issuing invoices.</p>
+          <div className="mt-2 flex gap-2">
+            <Button variant="soft" tone="warning" surface="soft" size="sm">
+              Remind me
+            </Button>
+            <Button variant="outline" tone="warning" surface="soft" size="sm">
+              Renew
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Get started" })).toHaveAttribute(
+      "data-surface",
+      "solid",
+    );
+    await expect(canvas.getByRole("button", { name: "Renew" })).toHaveAttribute(
+      "data-surface",
+      "soft",
+    );
+  },
 };
 
 export const Sizes: Story = {

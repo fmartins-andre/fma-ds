@@ -173,3 +173,17 @@ describe("shadowScale", () => {
     );
   });
 });
+
+describe("tone shades in theme items", () => {
+  it("each mode carries every tone's --<tone>-shade, as the theme CSS does", async () => {
+    const { GATED_TONES, toneShade } = await import("@/lib/theme/contrast");
+    for (const theme of ALL_THEMES) {
+      const item = themeRegistryItem(theme);
+      for (const mode of ["light", "dark"] as const)
+        for (const tone of GATED_TONES)
+          expect(item.cssVars?.[mode]?.[`${tone}-shade`], `${theme.name} ${mode} ${tone}`).toBe(
+            toneShade(theme[mode], tone),
+          );
+    }
+  });
+});
