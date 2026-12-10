@@ -63,6 +63,13 @@
       "sidebar-border": "oklch(0.922 0 0)",
       "sidebar-ring": "oklch(0.709 0 0)",
       "tone-base": "oklch(1 0 0)",
+      "primary-shade": "oklch(0 0 0)",
+      "brand-shade": "oklch(0 0 0)",
+      "success-shade": "oklch(0 0 0)",
+      "warning-shade": "oklch(0 0 0)",
+      "info-shade": "oklch(0 0 0)",
+      "destructive-shade": "oklch(0 0 0)",
+      "neutral-shade": "oklch(0 0 0)",
       "shadow-2xs": "0px 1px 0px 0px oklch(0 0 0 / 0%)",
       "shadow-xs": "0px 1px 0px 0px oklch(0 0 0 / 0%)",
       "shadow-sm": "0px 1px 0px 0px oklch(0 0 0 / 0%), 0px 1px 0px 0px oklch(0 0 0 / 0%)",
@@ -121,6 +128,13 @@
       "sidebar-border": "oklch(1 0 0)",
       "sidebar-ring": "oklch(0.439 0 0)",
       "tone-base": "oklch(0.213 0 0)",
+      "primary-shade": "oklch(0 0 0)",
+      "brand-shade": "oklch(0 0 0)",
+      "success-shade": "oklch(0.145 0 0)",
+      "warning-shade": "oklch(0.145 0 0)",
+      "info-shade": "oklch(1 0 0)",
+      "destructive-shade": "oklch(1 0 0)",
+      "neutral-shade": "oklch(1 0 0)",
       "shadow-2xs": "0px 1px 0px 0px oklch(0 0 0 / 0%)",
       "shadow-xs": "0px 1px 0px 0px oklch(0 0 0 / 0%)",
       "shadow-sm": "0px 1px 0px 0px oklch(0 0 0 / 0%), 0px 1px 0px 0px oklch(0 0 0 / 0%)",
@@ -163,7 +177,7 @@
         "offsetY": "1px"
       }
     },
-    "contentHash": "7f43f25748b8"
+    "contentHash": "74b2315e2dcc"
   },
   "categories": [
     "theme"

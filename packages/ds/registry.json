@@ -496,7 +496,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Displays a button, or a component that looks like one, in four variants (solid, soft, outline, ghost) × seven tones and a set of sizes. Also exports LinkButton (react-aria-components' Link, same variants and tones) for link-as-button use cases.",
+      "description": "Displays a button, or a component that looks like one, in four variants (solid, soft, outline, ghost) × seven tones and a set of sizes. surface (page, solid, soft) is for a button on its own tone's surface, e.g. an action inside an Alert of the same tone: on solid it inverts and takes its text from the tone's foreground; on soft its fill and hover go back to the base. Also exports LinkButton (react-aria-components' Link, same variants and tones) for link-as-button use cases.",
       "author": "@fma-ds/ds",
       "categories": [
         "buttons"
@@ -527,7 +527,7 @@
           "react-aria",
           "nova"
         ],
-        "contentHash": "bb19a854ee6c"
+        "contentHash": "3d94e67eb91d"
       }
     },
     {
@@ -4628,6 +4628,13 @@
           "sidebar-border": "oklch(0.928 0.006 264.531)",
           "sidebar-ring": "oklch(0.669 0.165 70.08)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 4px 2.67px -1px oklch(0 0 0 / 5%)",
           "shadow-xs": "0px 4px 5.33px -1px oklch(0 0 0 / 5%)",
           "shadow-sm": "0px 4px 8px -1px oklch(0 0 0 / 10%), 0px 4px 5.33px -2px oklch(0 0 0 / 10%)",
@@ -4687,6 +4694,13 @@
           "sidebar-border": "oklch(0.371 0 0)",
           "sidebar-ring": "oklch(0.669 0.165 70.08)",
           "tone-base": "oklch(0.269 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0.205 0 0)",
+          "warning-shade": "oklch(0.205 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 4px 2.67px -1px oklch(0 0 0 / 5%)",
           "shadow-xs": "0px 4px 5.33px -1px oklch(0 0 0 / 5%)",
           "shadow-sm": "0px 4px 8px -1px oklch(0 0 0 / 10%), 0px 4px 5.33px -2px oklch(0 0 0 / 10%)",
@@ -4737,7 +4751,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "e6dac01f5542"
+        "contentHash": "ade5bdd31f1c"
       }
     },
     {
@@ -4801,6 +4815,13 @@
           "sidebar-border": "oklch(0.94 0 0)",
           "sidebar-ring": "oklch(0.773 0 0)",
           "tone-base": "oklch(0.991 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.5rem"
         },
         "dark": {
@@ -4851,7 +4872,14 @@
           "sidebar-accent-foreground": "oklch(0.967 0.001 286.375)",
           "sidebar-border": "oklch(0.274 0.005 286.033)",
           "sidebar-ring": "oklch(0.871 0.005 286.286)",
-          "tone-base": "oklch(0.213 0 0)"
+          "tone-base": "oklch(0.213 0 0)",
+          "primary-shade": "oklch(0.203 0.024 200.196)",
+          "brand-shade": "oklch(0.203 0.024 200.196)",
+          "success-shade": "oklch(0.178 0 0)",
+          "warning-shade": "oklch(0.178 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)"
         }
       },
       "meta": {
@@ -4862,7 +4890,7 @@
           "brown",
           "warm"
         ],
-        "contentHash": "629d032f6834"
+        "contentHash": "ddec901c4757"
       }
     },
     {
@@ -4934,6 +4962,13 @@
           "sidebar-border": "oklch(0.808 0.017 271.198)",
           "sidebar-ring": "oklch(0.555 0.25 297.016)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 4px 2px 0px oklch(0.316 0.067 281.836 / 6%)",
           "shadow-xs": "0px 4px 4px 0px oklch(0.316 0.067 281.836 / 6%)",
           "shadow-sm": "0px 4px 6px 0px oklch(0.316 0.067 281.836 / 12%), 0px 4px 4px -1px oklch(0.316 0.067 281.836 / 12%)",
@@ -4992,6 +5027,13 @@
           "sidebar-border": "oklch(0.404 0.032 280.152)",
           "sidebar-ring": "oklch(0.787 0.119 304.769)",
           "tone-base": "oklch(0.243 0 0)",
+          "primary-shade": "oklch(0.243 0.03 283.911)",
+          "brand-shade": "oklch(0.243 0.03 283.911)",
+          "success-shade": "oklch(0.216 0.025 284.065)",
+          "warning-shade": "oklch(0.216 0.025 284.065)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 4px 2px 0px oklch(0.316 0.067 281.836 / 6%)",
           "shadow-xs": "0px 4px 4px 0px oklch(0.316 0.067 281.836 / 6%)",
           "shadow-sm": "0px 4px 6px 0px oklch(0.316 0.067 281.836 / 12%), 0px 4px 4px -1px oklch(0.316 0.067 281.836 / 12%)",
@@ -5038,7 +5080,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "155e9bf72f63"
+        "contentHash": "f6a38d373e6b"
       }
     },
     {
@@ -5102,6 +5144,13 @@
           "sidebar-border": "oklch(0.94 0 0)",
           "sidebar-ring": "oklch(0.773 0 0)",
           "tone-base": "oklch(0.982 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0.982 0.005 95.099)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.5rem"
         },
         "dark": {
@@ -5152,7 +5201,14 @@
           "sidebar-accent-foreground": "oklch(0.807 0.014 93.014)",
           "sidebar-border": "oklch(0.94 0 0)",
           "sidebar-ring": "oklch(0.773 0 0)",
-          "tone-base": "oklch(0.268 0 0)"
+          "tone-base": "oklch(0.268 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0.268 0.004 106.643)",
+          "warning-shade": "oklch(0.268 0.004 106.643)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(0.268 0.004 106.643)"
         }
       },
       "meta": {
@@ -5164,7 +5220,7 @@
           "warm",
           "sans"
         ],
-        "contentHash": "713dbabcad7d"
+        "contentHash": "51673c325ee0"
       }
     },
     {
@@ -5237,6 +5293,13 @@
           "sidebar-border": "oklch(0.872 0.009 258.338)",
           "sidebar-ring": "oklch(0.585 0.204 277.117)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 4px 2.67px -1px oklch(0 0 0 / 5%)",
           "shadow-xs": "0px 4px 5.33px -1px oklch(0 0 0 / 5%)",
           "shadow-sm": "0px 4px 8px -1px oklch(0 0 0 / 10%), 0px 4px 5.33px -2px oklch(0 0 0 / 10%)",
@@ -5295,6 +5358,13 @@
           "sidebar-border": "oklch(0.446 0.026 256.802)",
           "sidebar-ring": "oklch(0.68 0.158 276.935)",
           "tone-base": "oklch(0.279 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0.208 0.04 265.755)",
+          "warning-shade": "oklch(0.208 0.04 265.755)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 4px 2.67px -1px oklch(0 0 0 / 5%)",
           "shadow-xs": "0px 4px 5.33px -1px oklch(0 0 0 / 5%)",
           "shadow-sm": "0px 4px 8px -1px oklch(0 0 0 / 10%), 0px 4px 5.33px -2px oklch(0 0 0 / 10%)",
@@ -5345,7 +5415,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "2015b8793c62"
+        "contentHash": "a8531d7579c5"
       }
     },
     {
@@ -5414,6 +5484,13 @@
           "sidebar-border": "oklch(0.49 0.07 245.492)",
           "sidebar-ring": "oklch(0.72 0.1 245.492)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0.318 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "input-mix": "10%",
           "radius": "0.5rem",
           "tone-icon-mix": "51%"
@@ -5467,6 +5544,13 @@
           "sidebar-border": "oklch(0.46 0.065 245.492)",
           "sidebar-ring": "oklch(0.68 0.12 245.492)",
           "tone-base": "oklch(0.345 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(1 0 0)",
+          "warning-shade": "oklch(1 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(0.29 0.022 244.5)",
           "input-mix": "30%"
         }
       },
@@ -5484,7 +5568,7 @@
           "green",
           "sans"
         ],
-        "contentHash": "307a41bae114"
+        "contentHash": "2a9cb606f5af"
       }
     },
     {
@@ -5556,6 +5640,13 @@
           "sidebar-border": "oklch(0.911 0.022 285.962)",
           "sidebar-ring": "oklch(0.542 0.179 288.033)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 4px 3.33px 0px oklch(0.316 0.067 281.836 / 6%)",
           "shadow-xs": "0px 4px 6.67px 0px oklch(0.316 0.067 281.836 / 6%)",
           "shadow-sm": "0px 4px 10px 0px oklch(0.316 0.067 281.836 / 12%), 0px 4px 6.67px -1px oklch(0.316 0.067 281.836 / 12%)",
@@ -5614,6 +5705,13 @@
           "sidebar-border": "oklch(0.326 0.06 282.583)",
           "sidebar-ring": "oklch(0.716 0.16 290.396)",
           "tone-base": "oklch(0.228 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0.174 0.023 283.8)",
+          "warning-shade": "oklch(0.174 0.023 283.8)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 4px 3.33px 0px oklch(0.316 0.067 281.836 / 6%)",
           "shadow-xs": "0px 4px 6.67px 0px oklch(0.316 0.067 281.836 / 6%)",
           "shadow-sm": "0px 4px 10px 0px oklch(0.316 0.067 281.836 / 12%), 0px 4px 6.67px -1px oklch(0.316 0.067 281.836 / 12%)",
@@ -5660,7 +5758,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "8f2b4754d67a"
+        "contentHash": "a166f0f7bb9d"
       }
     },
     {
@@ -5724,6 +5822,13 @@
           "sidebar-border": "oklch(0.922 0 0)",
           "sidebar-ring": "oklch(0.708 0 0)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0.985 0 0)",
+          "brand-shade": "oklch(0.985 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.625rem"
         },
         "dark": {
@@ -5774,7 +5879,14 @@
           "sidebar-accent-foreground": "oklch(0.985 0 0)",
           "sidebar-border": "oklch(1 0 0 / 10%)",
           "sidebar-ring": "oklch(0.556 0 0)",
-          "tone-base": "oklch(0.205 0 0)"
+          "tone-base": "oklch(0.205 0 0)",
+          "primary-shade": "oklch(0.205 0 0)",
+          "brand-shade": "oklch(0.205 0 0)",
+          "success-shade": "oklch(0.145 0 0)",
+          "warning-shade": "oklch(0.145 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)"
         }
       },
       "meta": {
@@ -5784,7 +5896,7 @@
           "neutral",
           "sans"
         ],
-        "contentHash": "c0614a03ce49"
+        "contentHash": "a4cdfccdc95b"
       }
     },
     {
@@ -5857,6 +5969,13 @@
           "sidebar-border": "oklch(0.936 0.032 80.994)",
           "sidebar-ring": "oklch(0.465 0.147 24.938)",
           "tone-base": "oklch(0.978 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "1px 1px 5.33px -2px oklch(0.279 0.087 24.82 / 6%)",
           "shadow-xs": "1px 1px 10.67px -2px oklch(0.279 0.087 24.82 / 6%)",
           "shadow-sm": "1px 1px 16px -2px oklch(0.279 0.087 24.82 / 12%), 1px 1px 10.67px -3px oklch(0.279 0.087 24.82 / 12%)",
@@ -5916,6 +6035,13 @@
           "sidebar-border": "oklch(0.374 0.009 67.558)",
           "sidebar-ring": "oklch(0.505 0.19 27.518)",
           "tone-base": "oklch(0.268 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0.216 0.006 56.043)",
+          "warning-shade": "oklch(0.216 0.006 56.043)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(0.216 0.006 56.043)",
           "shadow-2xs": "1px 1px 5.33px -2px oklch(0.279 0.087 24.82 / 6%)",
           "shadow-xs": "1px 1px 10.67px -2px oklch(0.279 0.087 24.82 / 6%)",
           "shadow-sm": "1px 1px 16px -2px oklch(0.279 0.087 24.82 / 12%), 1px 1px 10.67px -3px oklch(0.279 0.087 24.82 / 12%)",
@@ -5965,7 +6091,7 @@
             "offsetY": "1px"
           }
         },
-        "contentHash": "956c0af0e74a"
+        "contentHash": "9a130b68f940"
       }
     },
     {
@@ -6037,6 +6163,13 @@
           "sidebar-border": "oklch(0.858 0 0)",
           "sidebar-ring": "oklch(0.489 0 0)",
           "tone-base": "oklch(0.97 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 2px 0px 0px oklch(0.321 0 0 / 1%)",
           "shadow-xs": "0px 2px 0px 0px oklch(0.321 0 0 / 1%)",
           "shadow-sm": "0px 2px 0px 0px oklch(0.321 0 0 / 1%), 0px 2px 0px 0px oklch(0.321 0 0 / 1%)",
@@ -6095,6 +6228,13 @@
           "sidebar-border": "oklch(0.329 0 0)",
           "sidebar-ring": "oklch(0.706 0 0)",
           "tone-base": "oklch(0.244 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0.218 0 0)",
+          "warning-shade": "oklch(0.218 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 2px 0px 0px oklch(0.321 0 0 / 1%)",
           "shadow-xs": "0px 2px 0px 0px oklch(0.321 0 0 / 1%)",
           "shadow-sm": "0px 2px 0px 0px oklch(0.321 0 0 / 1%), 0px 2px 0px 0px oklch(0.321 0 0 / 1%)",
@@ -6141,7 +6281,7 @@
             "offsetY": "2px"
           }
         },
-        "contentHash": "b67f0ce7e1cc"
+        "contentHash": "0fd123bb1344"
       }
     },
     {
@@ -6210,6 +6350,13 @@
           "sidebar-border": "oklch(0.49 0.07 284.681)",
           "sidebar-ring": "oklch(0.72 0.1 284.681)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.625rem"
         },
         "dark": {
@@ -6260,7 +6407,14 @@
           "sidebar-accent-foreground": "oklch(0.95 0.008 281.489)",
           "sidebar-border": "oklch(0.46 0.065 284.681)",
           "sidebar-ring": "oklch(0.68 0.12 284.681)",
-          "tone-base": "oklch(0.345 0 0)"
+          "tone-base": "oklch(0.345 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(1 0 0)",
+          "warning-shade": "oklch(1 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)"
         }
       },
       "css": {
@@ -6277,7 +6431,7 @@
           "violet",
           "sans"
         ],
-        "contentHash": "cfe3eaf0737c"
+        "contentHash": "bf93ee731735"
       }
     },
     {
@@ -6350,6 +6504,13 @@
           "sidebar-border": "oklch(0.907 0.017 88.004)",
           "sidebar-ring": "oklch(0.655 0.056 130.849)",
           "tone-base": "oklch(0.894 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "3px 3px 0px 0px oklch(0.509 0.063 128.776 / 1%)",
           "shadow-xs": "3px 3px 1px 0px oklch(0.509 0.063 128.776 / 1%)",
           "shadow-sm": "3px 3px 2px 0px oklch(0.509 0.063 128.776 / 2%), 3px 3px 1px -0.67px oklch(0.509 0.063 128.776 / 2%)",
@@ -6409,6 +6570,13 @@
           "sidebar-border": "oklch(0.445 0.024 84.55)",
           "sidebar-ring": "oklch(0.676 0.057 132.448)",
           "tone-base": "oklch(0.358 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0.33 0.021 88.074)",
+          "warning-shade": "oklch(0.33 0.021 88.074)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "3px 3px 0px 0px oklch(0.509 0.063 128.776 / 1%)",
           "shadow-xs": "3px 3px 1px 0px oklch(0.509 0.063 128.776 / 1%)",
           "shadow-sm": "3px 3px 2px 0px oklch(0.509 0.063 128.776 / 2%), 3px 3px 1px -0.67px oklch(0.509 0.063 128.776 / 2%)",
@@ -6459,7 +6627,7 @@
             "offsetY": "3px"
           }
         },
-        "contentHash": "5817465c4a1d"
+        "contentHash": "418a12ff37fa"
       }
     },
     {
@@ -6532,6 +6700,13 @@
           "sidebar-border": "oklch(0.928 0.006 264.531)",
           "sidebar-ring": "oklch(0.623 0.188 259.815)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.375rem"
         },
         "dark": {
@@ -6582,7 +6757,14 @@
           "sidebar-accent-foreground": "oklch(0.882 0.057 254.128)",
           "sidebar-border": "oklch(0.371 0 0)",
           "sidebar-ring": "oklch(0.623 0.188 259.815)",
-          "tone-base": "oklch(0.269 0 0)"
+          "tone-base": "oklch(0.269 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0.205 0 0)",
+          "warning-shade": "oklch(0.205 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)"
         }
       },
       "css": {
@@ -6608,7 +6790,7 @@
           "minimal",
           "sans"
         ],
-        "contentHash": "a1dac811f963"
+        "contentHash": "a511c24c3b9a"
       }
     },
     {
@@ -6679,6 +6861,13 @@
           "sidebar-border": "oklch(0.922 0 0)",
           "sidebar-ring": "oklch(0.709 0 0)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 1px 0px 0px oklch(0 0 0 / 0%)",
           "shadow-xs": "0px 1px 0px 0px oklch(0 0 0 / 0%)",
           "shadow-sm": "0px 1px 0px 0px oklch(0 0 0 / 0%), 0px 1px 0px 0px oklch(0 0 0 / 0%)",
@@ -6737,6 +6926,13 @@
           "sidebar-border": "oklch(1 0 0)",
           "sidebar-ring": "oklch(0.439 0 0)",
           "tone-base": "oklch(0.213 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0.145 0 0)",
+          "warning-shade": "oklch(0.145 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 1px 0px 0px oklch(0 0 0 / 0%)",
           "shadow-xs": "0px 1px 0px 0px oklch(0 0 0 / 0%)",
           "shadow-sm": "0px 1px 0px 0px oklch(0 0 0 / 0%), 0px 1px 0px 0px oklch(0 0 0 / 0%)",
@@ -6779,7 +6975,7 @@
             "offsetY": "1px"
           }
         },
-        "contentHash": "7f43f25748b8"
+        "contentHash": "74b2315e2dcc"
       }
     },
     {
@@ -6852,6 +7048,13 @@
           "sidebar-border": "oklch(0.881 0.021 74.643)",
           "sidebar-ring": "oklch(0.523 0.135 144.167)",
           "tone-base": "oklch(0.971 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.5rem",
           "tone-icon-mix": "50%"
         },
@@ -6903,7 +7106,14 @@
           "sidebar-accent-foreground": "oklch(0.942 0.01 72.659)",
           "sidebar-border": "oklch(0.394 0.027 142.993)",
           "sidebar-ring": "oklch(0.673 0.162 144.208)",
-          "tone-base": "oklch(0.333 0 0)"
+          "tone-base": "oklch(0.333 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0.268 0.028 150.768)",
+          "warning-shade": "oklch(0.268 0.028 150.768)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(0.268 0.028 150.768)"
         }
       },
       "css": {
@@ -6929,7 +7139,7 @@
           "warm",
           "sans"
         ],
-        "contentHash": "1763debe04df"
+        "contentHash": "ec4777bafe8d"
       }
     },
     {
@@ -7002,6 +7212,13 @@
           "sidebar-border": "oklch(0.87 0 0)",
           "sidebar-ring": "oklch(0.649 0.154 150.307)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.5rem"
         },
         "dark": {
@@ -7052,7 +7269,14 @@
           "sidebar-accent-foreground": "oklch(1 0 0)",
           "sidebar-border": "oklch(0.387 0 0)",
           "sidebar-ring": "oklch(0.649 0.154 150.307)",
-          "tone-base": "oklch(0.321 0 0)"
+          "tone-base": "oklch(0.321 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0.23 0.012 264.293)",
+          "warning-shade": "oklch(0.23 0.012 264.293)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)"
         }
       },
       "css": {
@@ -7078,7 +7302,7 @@
           "blue",
           "sans"
         ],
-        "contentHash": "62d159fe8d07"
+        "contentHash": "7870d9f7b9fd"
       }
     },
     {
@@ -7151,6 +7375,13 @@
           "sidebar-border": "oklch(0.928 0.006 264.531)",
           "sidebar-ring": "oklch(0.643 0.192 149.579)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 4px 2.67px -1px oklch(0 0 0 / 5%)",
           "shadow-xs": "0px 4px 5.33px -1px oklch(0 0 0 / 5%)",
           "shadow-sm": "0px 4px 8px -1px oklch(0 0 0 / 10%), 0px 4px 5.33px -2px oklch(0 0 0 / 10%)",
@@ -7209,6 +7440,13 @@
           "sidebar-border": "oklch(0.446 0.026 256.802)",
           "sidebar-ring": "oklch(0.773 0.153 163.223)",
           "tone-base": "oklch(0.279 0 0)",
+          "primary-shade": "oklch(0.208 0.04 265.755)",
+          "brand-shade": "oklch(0.208 0.04 265.755)",
+          "success-shade": "oklch(0.208 0.04 265.755)",
+          "warning-shade": "oklch(0.208 0.04 265.755)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 4px 2.67px -1px oklch(0 0 0 / 5%)",
           "shadow-xs": "0px 4px 5.33px -1px oklch(0 0 0 / 5%)",
           "shadow-sm": "0px 4px 8px -1px oklch(0 0 0 / 10%), 0px 4px 5.33px -2px oklch(0 0 0 / 10%)",
@@ -7259,7 +7497,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "ce6f89689f8c"
+        "contentHash": "3d34ce4df1cc"
       }
     },
     {
@@ -7328,6 +7566,13 @@
           "sidebar-border": "oklch(0.49 0.07 330.31)",
           "sidebar-ring": "oklch(0.72 0.1 330.31)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.5rem",
           "tone-icon-mix": "49%"
         },
@@ -7379,7 +7624,14 @@
           "sidebar-accent-foreground": "oklch(0.95 0.008 327.118)",
           "sidebar-border": "oklch(0.46 0.065 330.31)",
           "sidebar-ring": "oklch(0.68 0.12 330.31)",
-          "tone-base": "oklch(0.345 0 0)"
+          "tone-base": "oklch(0.345 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(1 0 0)",
+          "warning-shade": "oklch(1 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)"
         }
       },
       "css": {
@@ -7396,7 +7648,7 @@
           "pink",
           "sans"
         ],
-        "contentHash": "26c376ddc96f"
+        "contentHash": "5972b41257ee"
       }
     },
     {
@@ -7468,6 +7720,13 @@
           "sidebar-border": "oklch(0 0 0)",
           "sidebar-ring": "oklch(0.785 0.104 274.713)",
           "tone-base": "oklch(1 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 0px 0px 0px oklch(0.218 0 0 / 3%)",
           "shadow-xs": "0px 0px 0px 0px oklch(0.218 0 0 / 3%)",
           "shadow-sm": "0px 0px 0px 0px oklch(0.218 0 0 / 5%), 0px 0px 0px 0px oklch(0.218 0 0 / 5%)",
@@ -7526,6 +7785,13 @@
           "sidebar-border": "oklch(1 0 0)",
           "sidebar-ring": "oklch(0.68 0.158 276.935)",
           "tone-base": "oklch(0.246 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 0px 0px 0px oklch(0.218 0 0 / 3%)",
           "shadow-xs": "0px 0px 0px 0px oklch(0.218 0 0 / 3%)",
           "shadow-sm": "0px 0px 0px 0px oklch(0.218 0 0 / 5%), 0px 0px 0px 0px oklch(0.218 0 0 / 5%)",
@@ -7571,7 +7837,7 @@
             "offsetY": "0px"
           }
         },
-        "contentHash": "eb296dd4e1f6"
+        "contentHash": "05e210c905b3"
       }
     },
     {
@@ -7640,6 +7906,13 @@
           "sidebar-border": "oklch(0.779 0.016 251.193)",
           "sidebar-ring": "oklch(0.857 0.116 81.009)",
           "tone-base": "oklch(0.934 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0.975 0.005 258.325)",
+          "neutral-shade": "oklch(0 0 0)",
           "radius": "0.5rem",
           "tone-icon-mix": "49%"
         },
@@ -7691,7 +7964,14 @@
           "sidebar-accent-foreground": "oklch(0.27 0.041 281.304)",
           "sidebar-border": "oklch(0.307 0.029 281.768)",
           "sidebar-ring": "oklch(0.91 0.144 95.112)",
-          "tone-base": "oklch(0.27 0 0)"
+          "tone-base": "oklch(0.27 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0.22 0.02 275.844)",
+          "warning-shade": "oklch(0.22 0.02 275.844)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)"
         }
       },
       "css": {
@@ -7707,7 +7987,7 @@
           "gold",
           "serif"
         ],
-        "contentHash": "f9bc9c8c6090"
+        "contentHash": "d3e24e9b9ccd"
       }
     },
     {
@@ -7781,6 +8061,13 @@
           "sidebar-border": "oklch(0.904 0 0)",
           "sidebar-ring": "oklch(0.835 0.13 160.908)",
           "tone-base": "oklch(0.991 0 0)",
+          "primary-shade": "oklch(0.263 0.015 166.459)",
+          "brand-shade": "oklch(0.263 0.015 166.459)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0.991 0 0)",
           "shadow-2xs": "0px 1px 1px 0px oklch(0 0 0 / 9%)",
           "shadow-xs": "0px 1px 2px 0px oklch(0 0 0 / 9%)",
           "shadow-sm": "0px 1px 3px 0px oklch(0 0 0 / 17%), 0px 1px 2px -1px oklch(0 0 0 / 17%)",
@@ -7841,6 +8128,13 @@
           "sidebar-border": "oklch(0.281 0 0)",
           "sidebar-ring": "oklch(0.8 0.182 151.711)",
           "tone-base": "oklch(0.205 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0.182 0 0)",
+          "warning-shade": "oklch(0.182 0 0)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 1px 1px 0px oklch(0 0 0 / 9%)",
           "shadow-xs": "0px 1px 2px 0px oklch(0 0 0 / 9%)",
           "shadow-sm": "0px 1px 3px 0px oklch(0 0 0 / 17%), 0px 1px 2px -1px oklch(0 0 0 / 17%)",
@@ -7888,7 +8182,7 @@
             "offsetY": "1px"
           }
         },
-        "contentHash": "983ea828f105"
+        "contentHash": "6f605d802eb6"
       }
     },
     {
@@ -7961,6 +8255,13 @@
           "sidebar-border": "oklch(0.861 0.032 84.588)",
           "sidebar-ring": "oklch(0.618 0.078 65.544)",
           "tone-base": "oklch(0.991 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "2px 3px 1.67px 0px oklch(0.325 0.015 63.479 / 6%)",
           "shadow-xs": "2px 3px 3.33px 0px oklch(0.325 0.015 63.479 / 6%)",
           "shadow-sm": "2px 3px 5px 0px oklch(0.325 0.015 63.479 / 12%), 2px 3px 3.33px -1px oklch(0.325 0.015 63.479 / 12%)",
@@ -8020,6 +8321,13 @@
           "sidebar-border": "oklch(0.38 0.018 57.128)",
           "sidebar-ring": "oklch(0.726 0.058 66.697)",
           "tone-base": "oklch(0.324 0 0)",
+          "primary-shade": "oklch(1 0 0)",
+          "brand-shade": "oklch(1 0 0)",
+          "success-shade": "oklch(0.275 0.014 57.652)",
+          "warning-shade": "oklch(0.275 0.014 57.652)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(0.275 0.014 57.652)",
           "shadow-2xs": "2px 3px 1.67px 0px oklch(0.325 0.015 63.479 / 6%)",
           "shadow-xs": "2px 3px 3.33px 0px oklch(0.325 0.015 63.479 / 6%)",
           "shadow-sm": "2px 3px 5px 0px oklch(0.325 0.015 63.479 / 12%), 2px 3px 3.33px -1px oklch(0.325 0.015 63.479 / 12%)",
@@ -8068,7 +8376,7 @@
             "offsetY": "3px"
           }
         },
-        "contentHash": "e896c6edacac"
+        "contentHash": "fd0ed42af88c"
       }
     },
     {
@@ -8141,6 +8449,13 @@
           "sidebar-border": "oklch(0.94 0 0)",
           "sidebar-ring": "oklch(0 0 0)",
           "tone-base": "oklch(0.994 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0 0 0)",
+          "warning-shade": "oklch(0 0 0)",
+          "info-shade": "oklch(0 0 0)",
+          "destructive-shade": "oklch(0 0 0)",
+          "neutral-shade": "oklch(0 0 0)",
           "shadow-2xs": "0px 2px 1px 0px oklch(0 0 0 / 8%)",
           "shadow-xs": "0px 2px 2px 0px oklch(0 0 0 / 8%)",
           "shadow-sm": "0px 2px 3px 0px oklch(0 0 0 / 16%), 0px 2px 2px -1px oklch(0 0 0 / 16%)",
@@ -8200,6 +8515,13 @@
           "sidebar-border": "oklch(0.329 0.009 268.384)",
           "sidebar-ring": "oklch(0.613 0.229 291.744)",
           "tone-base": "oklch(0.257 0 0)",
+          "primary-shade": "oklch(0 0 0)",
+          "brand-shade": "oklch(0 0 0)",
+          "success-shade": "oklch(0.222 0.006 271.139)",
+          "warning-shade": "oklch(0.222 0.006 271.139)",
+          "info-shade": "oklch(1 0 0)",
+          "destructive-shade": "oklch(1 0 0)",
+          "neutral-shade": "oklch(1 0 0)",
           "shadow-2xs": "0px 2px 1px 0px oklch(0 0 0 / 8%)",
           "shadow-xs": "0px 2px 2px 0px oklch(0 0 0 / 8%)",
           "shadow-sm": "0px 2px 3px 0px oklch(0 0 0 / 16%), 0px 2px 2px -1px oklch(0 0 0 / 16%)",
@@ -8250,7 +8572,7 @@
             "offsetY": "2px"
           }
         },
-        "contentHash": "e115da1e6834"
+        "contentHash": "d9a56ff9601c"
       }
     },
     {
@@ -8333,7 +8655,7 @@
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
-      "description": "A single two-state pressable button (on/off) — the single-button counterpart to `ToggleGroup`.\n\n- **Styles**: `default` and `outline` variants, in three sizes.\n- **States**: pressed uses `accent` (the theme's selected surface); hover stays `muted`, as in shadcn, so hovering and pressed look different.",
+      "description": "A single two-state pressable button (on/off) — the single-button counterpart to `ToggleGroup`.\n\n- **Styles**: `default` and `outline` variants, in three sizes.\n- **States**: pressed uses `accent` (the theme's selected surface); hover stays `muted`, as in shadcn, so hovering and pressed look different.\n- **On a surface**: `tone` (default `neutral`) + `surface` (`solid` or `soft`) for a toggle on its own tone's surface; text, hover and pressed then come from that tone instead of the page's `foreground` and `accent`.",
       "author": "@fma-ds/ds",
       "categories": [
         "buttons"
@@ -8362,7 +8684,7 @@
           "toggle",
           "react-aria"
         ],
-        "contentHash": "4a2746f25adb"
+        "contentHash": "665cbc840f7e"
       }
     },
     {
@@ -8428,7 +8750,7 @@
           "variant",
           "theme"
         ],
-        "contentHash": "fb1019275cf1"
+        "contentHash": "982289f07dcf"
       }
     },
     {

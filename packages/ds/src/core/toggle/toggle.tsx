@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { type ToggleButtonProps, ToggleButton as TogglePrimitive } from "react-aria-components";
-import { toneVariants } from "@/lib/tone";
+import { type Surface, type Tone, toneSurface, toneVariants } from "@/lib/tone";
 
 const toggleVariants = cva(
   [
@@ -28,16 +28,36 @@ const toggleVariants = cva(
   },
 );
 
+// On a surface of its tone, text, hover and pressed come from the tone variables (toneSurface
+// reassigns them) instead of the page's --foreground and --accent.
+const onSurface =
+  "text-(color:--tone-text) hover:text-(color:--tone-text) aria-pressed:bg-(--tone-soft-hover) aria-pressed:text-(color:--tone-text) data-[state=on]:bg-(--tone-soft-hover) data-[state=on]:text-(color:--tone-text) data-selected:bg-(--tone-soft-hover) data-selected:text-(color:--tone-text)";
+
 function Toggle({
   className,
   variant = "default",
   size = "default",
+  tone = "neutral",
+  surface = "page",
   ...props
-}: ToggleButtonProps & VariantProps<typeof toggleVariants>) {
+}: ToggleButtonProps &
+  VariantProps<typeof toggleVariants> & {
+    /** The tone variables it reads; on a surface, the surface's own tone. */
+    tone?: Tone;
+    /** What it sits on: the page (default), or the full color or soft of its own tone. */
+    surface?: Surface;
+  }) {
   return (
     <TogglePrimitive
       data-slot="toggle"
-      className={cn(toggleVariants({ variant, size, className }))}
+      data-tone={tone}
+      data-surface={surface}
+      className={cn(
+        toggleVariants({ variant, size }),
+        toneVariants[tone],
+        surface !== "page" && [toneSurface[surface], onSurface],
+        className,
+      )}
       {...props}
     />
   );

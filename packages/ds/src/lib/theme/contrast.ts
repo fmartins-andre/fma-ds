@@ -3,7 +3,7 @@
 // own text color (buttons, badges, muted text, tinted status text) reach 3:1 —
 // the bar shadcn's own default theme meets (muted-foreground on muted is 4.34:1).
 
-import { achromatic, contrastRatio, mixColors } from "./color";
+import { achromatic, contrastRatio, mixColors, toOklch } from "./color";
 import type { ColorToken, Theme, ThemeColors, ThemeMode } from "./schema";
 
 /**
@@ -45,6 +45,19 @@ export type GatedTone = (typeof GATED_TONES)[number];
  */
 export function softBase(colors: ThemeColors): string {
   return achromatic(colors.card);
+}
+
+/**
+ * Where hovers and fills move on the tone's full color (`--<tone>-shade`, derived like
+ * `--tone-base`): black or white, away from `-foreground`, so contrast grows; when the tone already
+ * sits at that extreme (12% would barely show), the foreground itself.
+ */
+export function toneShade(colors: ThemeColors, tone: GatedTone): string {
+  const fill = colors[tone];
+  const text = colors[`${tone}-foreground`];
+  const away =
+    contrastRatio(text, "#000000") > contrastRatio(fill, "#000000") ? "#000000" : "#ffffff";
+  return toOklch(contrastRatio(fill, mixColors(fill, away, 0.12, 6)) < 1.1 ? text : away);
 }
 
 /** The surfaces the in-tone text of `tone` sits on, and the minimum contrast on each. */

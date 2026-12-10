@@ -3,6 +3,6 @@
   "category": "buttons",
   "status": "stable",
   "source": "customized",
-  "description": "A single two-state pressable button (on/off) — the single-button counterpart to `ToggleGroup`.\n\n- **Styles**: `default` and `outline` variants, in three sizes.\n- **States**: pressed uses `accent` (the theme's selected surface); hover stays `muted`, as in shadcn, so hovering and pressed look different.",
+  "description": "A single two-state pressable button (on/off) — the single-button counterpart to `ToggleGroup`.\n\n- **Styles**: `default` and `outline` variants, in three sizes.\n- **States**: pressed uses `accent` (the theme's selected surface); hover stays `muted`, as in shadcn, so hovering and pressed look different.\n- **On a surface**: `tone` (default `neutral`) + `surface` (`solid` or `soft`) for a toggle on its own tone's surface; text, hover and pressed then come from that tone instead of the page's `foreground` and `accent`.",
   "tags": ["buttons", "toggle", "react-aria"]
 }

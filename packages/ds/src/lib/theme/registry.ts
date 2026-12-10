@@ -4,7 +4,7 @@
 
 import type { RegistryItem } from "@fma-ds/registry";
 import { DISTRIBUTION } from "@fma-ds/registry/distribution";
-import { softBase } from "./contrast";
+import { GATED_TONES, softBase, toneShade } from "./contrast";
 import { spotlightVars } from "./css";
 import { themeFontPackages } from "./fonts";
 import { COLOR_TOKENS, type Theme, type ThemeMode } from "./schema";
@@ -25,6 +25,7 @@ function modeVars(theme: Theme, mode: ThemeMode): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const token of COLOR_TOKENS) vars[token] = theme[mode][token];
   vars["tone-base"] = softBase(theme[mode]);
+  for (const tone of GATED_TONES) vars[`${tone}-shade`] = toneShade(theme[mode], tone);
   if (theme.softMix) vars["tone-soft-mix"] = theme.softMix[mode];
   if (theme.inputMix) vars["input-mix"] = theme.inputMix[mode];
   const shadow = theme.shadow?.[mode];

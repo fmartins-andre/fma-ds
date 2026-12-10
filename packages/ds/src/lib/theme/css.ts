@@ -3,7 +3,7 @@
 // Storybook). Variable names match src/styles.css, which maps them into
 // Tailwind through `@theme inline`.
 
-import { softBase } from "./contrast";
+import { GATED_TONES, softBase, toneShade } from "./contrast";
 import { themeFontPackages } from "./fonts";
 import { COLOR_TOKENS, type Theme, type ThemeMode } from "./schema";
 import { SHADOW_SIZES, shadowScale } from "./shadows";
@@ -22,6 +22,7 @@ export const THEME_VARS = [
   "--tone-icon-mix",
   "--tone-soft-mix",
   "--tone-base",
+  ...GATED_TONES.map((tone) => `--${tone}-shade`),
   "--input-mix",
   ...SHADOW_SIZES.map((size) => `--shadow-${size}`),
   "--shadow-color",
@@ -129,6 +130,7 @@ export function modeThemeVars(
   for (const token of COLOR_TOKENS) vars[`--${token}`] = theme[mode][token];
   // Derived, like the shadow scale: the gray the soft tints mix with (see softBase).
   vars["--tone-base"] = softBase(theme[mode]);
+  for (const tone of GATED_TONES) vars[`--${tone}-shade`] = toneShade(theme[mode], tone);
   if (theme.softMix) vars["--tone-soft-mix"] = theme.softMix[mode];
   if (theme.inputMix) vars["--input-mix"] = theme.inputMix[mode];
   const shadow = theme.shadow?.[mode];

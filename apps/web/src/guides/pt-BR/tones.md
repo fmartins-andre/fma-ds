@@ -36,6 +36,26 @@ As superfícies spotlight (um cabeçalho ou sidebar preenchido pelo tema) seguem
 - **Status** (badges, alerts): `soft` no tom do status. Badges ghost para listas densas e itens de select.
 - **Brand**: a segunda cor de identidade do tema, para anúncios e rótulos como "Novo" ou "Pro", nunca para status.
 
+## Sobre a superfície do tom
+
+Um controle dentro de uma superfície do próprio tom (uma ação num `Alert`, uma chamada no card da marca) recebe `surface`: `"solid"` sobre a cor cheia do tom, `"soft"` sobre o soft dele. `Button` e `Toggle` aceitam a prop; o padrão, `"page"`, é a aparência normal.
+
+```tsx
+<Alert variant="solid" tone="brand">
+  <AlertTitle>Your first order</AlertTitle>
+  <AlertDescription>
+    <div className="mt-2 flex gap-2">
+      <Button tone="brand" surface="solid">Get started</Button>
+      <Button variant="ghost" tone="brand" surface="solid">Later</Button>
+    </div>
+  </AlertDescription>
+</Alert>
+```
+
+- **Sobre o solid**: o botão solid inverte (o `-foreground` preenche e o tom escreve); soft, outline e ghost escrevem no `-foreground`, e o hover e o fundo deles andam para o preto ou o branco, longe do texto, então o contraste cresce. O tema calcula essa direção para cada tom (`--<tom>-shade`).
+- **Sobre o soft**: o solid fica como está; o fundo do soft e o hover do outline e do ghost voltam para a base do card, onde o `-text` foi feito para ser lido.
+- **Só o mesmo tom**: um botão `success` sobre uma superfície `brand` não tem receita. Escolha outra variante ou defina as cores com `className`.
+
 ## Vindo das variantes antigas
 
 Os nomes antigos saíram, sem aliases. Atualizar um componente significa atualizar os lugares que o usam:

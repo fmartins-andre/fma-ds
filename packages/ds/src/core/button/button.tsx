@@ -7,7 +7,14 @@ import {
   Link as LinkPrimitive,
   type LinkProps as LinkPrimitiveProps,
 } from "react-aria-components";
-import { defaultTone, type Tone, toneVariants, type Variant } from "@/lib/tone";
+import {
+  defaultTone,
+  type Surface,
+  type Tone,
+  toneSurface,
+  toneVariants,
+  type Variant,
+} from "@/lib/tone";
 
 // Variant recipes (fma-ds docs, "Tones and variants"): every variant reads the
 // --tone-* variables that `toneVariants` sets, and keeps the transparent border from
@@ -32,28 +39,59 @@ const buttonVariantsConfig = {
     "icon-sm": "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
     "icon-lg": "size-9",
   },
-} satisfies { variant: Record<Variant, string>; size: Record<string, string> };
+  // The variables come from toneSurface (applied after the tone); only the inverted solid lives here.
+  surface: { page: "", solid: "", soft: "" },
+} satisfies {
+  variant: Record<Variant, string>;
+  size: Record<string, string>;
+  surface: Record<Surface, string>;
+};
 
 const buttonCva = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: buttonVariantsConfig,
+    compoundVariants: [
+      {
+        variant: "solid",
+        surface: "solid",
+        class:
+          "bg-(--tone-foreground) text-(color:--tone) hover:bg-[color-mix(in_oklab,var(--tone-foreground)_85%,var(--tone))] aria-expanded:bg-[color-mix(in_oklab,var(--tone-foreground)_85%,var(--tone))]",
+      },
+    ],
     defaultVariants: {
       variant: "solid",
       size: "default",
+      surface: "page",
     },
   },
 );
 
-type ButtonVariantProps = Omit<VariantProps<typeof buttonCva>, "variant"> & {
+type ButtonVariantProps = Omit<VariantProps<typeof buttonCva>, "variant" | "surface"> & {
   variant?: Variant;
   /** Defaults to `defaultTone(variant)`: primary for solid, neutral otherwise. */
   tone?: Tone;
+  /**
+   * What the button sits on: the page (default), or the full color (`solid`) or the soft of its
+   * own tone, e.g. an action inside an Alert of the same tone. Only for the button's own tone.
+   */
+  surface?: Surface;
   className?: string;
 };
 
-function buttonVariants({ variant = "solid", tone, size, className }: ButtonVariantProps = {}) {
-  return cn(buttonCva({ variant, size }), toneVariants[tone ?? defaultTone(variant)], className);
+function buttonVariants({
+  variant = "solid",
+  tone,
+  size,
+  surface = "page",
+  className,
+}: ButtonVariantProps = {}) {
+  return cn(
+    buttonCva({ variant, size, surface }),
+    toneVariants[tone ?? defaultTone(variant)],
+    toneSurface[surface],
+    className,
+  );
 }
 
 function Button({
@@ -61,6 +99,7 @@ function Button({
   variant = "solid",
   tone,
   size = "default",
+  surface = "page",
   ...props
 }: Omit<ButtonPrimitiveProps, "className"> &
   React.RefAttributes<HTMLButtonElement> &
@@ -71,7 +110,8 @@ function Button({
       data-variant={variant}
       data-tone={tone ?? defaultTone(variant)}
       data-size={size}
-      className={buttonVariants({ variant, tone, size, className })}
+      data-surface={surface}
+      className={buttonVariants({ variant, tone, size, surface, className })}
       {...props}
     />
   );
@@ -82,6 +122,7 @@ function LinkButton({
   variant = "solid",
   tone,
   size = "default",
+  surface = "page",
   ...props
 }: Omit<LinkPrimitiveProps, "className"> & ButtonVariantProps) {
   return (
@@ -90,7 +131,8 @@ function LinkButton({
       data-variant={variant}
       data-tone={tone ?? defaultTone(variant)}
       data-size={size}
-      className={buttonVariants({ variant, tone, size, className })}
+      data-surface={surface}
+      className={buttonVariants({ variant, tone, size, surface, className })}
       {...props}
     />
   );

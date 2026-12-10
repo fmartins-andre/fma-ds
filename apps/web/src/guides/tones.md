@@ -36,6 +36,26 @@ Spotlight surfaces (a header or sidebar filled by the theme) follow the tone of 
 - **Status** (badges, alerts): `soft` in the status tone. Ghost badges for dense lists and select items.
 - **Brand**: the theme's second identity color, for announcements and labels like "New" or "Pro", never for status.
 
+## On the tone's own surface
+
+A control inside a surface of its own tone (an action in an `Alert`, a call to action on a brand card) takes `surface`: `"solid"` over the tone's full color, `"soft"` over its soft. `Button` and `Toggle` accept it; the default, `"page"`, is the normal look.
+
+```tsx
+<Alert variant="solid" tone="brand">
+  <AlertTitle>Your first order</AlertTitle>
+  <AlertDescription>
+    <div className="mt-2 flex gap-2">
+      <Button tone="brand" surface="solid">Get started</Button>
+      <Button variant="ghost" tone="brand" surface="solid">Later</Button>
+    </div>
+  </AlertDescription>
+</Alert>
+```
+
+- **On solid**: the solid button inverts (the `-foreground` fills it and the tone writes on it); soft, outline and ghost write in the `-foreground`, and their hover and fill move toward black or white, away from the text, so the contrast grows. The theme works out that direction for each tone (`--<tone>-shade`).
+- **On soft**: solid stays as it is; the soft fill and the outline and ghost hover go back to the card's base, where the `-text` was made to read.
+- **Same tone only**: a `success` button on a `brand` surface has no recipe. Pick another variant or set the colors with `className`.
+
 ## Coming from the old variants
 
 The old variant names are gone, with no aliases. Updating a component means updating its call sites:

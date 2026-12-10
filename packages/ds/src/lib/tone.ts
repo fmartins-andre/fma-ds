@@ -34,6 +34,7 @@ export function defaultTone(variant: Variant): Tone {
 const neutral = [
   "[--tone:var(--neutral)]",
   "[--tone-foreground:var(--neutral-foreground)]",
+  "[--tone-shade:var(--neutral-shade)]",
   "[--tone-soft:color-mix(in_oklab,var(--neutral)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
   "dark:[--tone-soft:color-mix(in_oklab,var(--neutral)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
   "[--tone-soft-hover:color-mix(in_oklab,var(--neutral)_calc(var(--tone-soft-mix,10%)_*_1.8),var(--tone-base,var(--background)))]",
@@ -52,6 +53,7 @@ export const toneVariants: Record<Tone, string> = {
   brand: [
     "[--tone:var(--brand)]",
     "[--tone-foreground:var(--brand-foreground)]",
+    "[--tone-shade:var(--brand-shade)]",
     "[--tone-soft:color-mix(in_oklab,var(--brand)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
     "dark:[--tone-soft:color-mix(in_oklab,var(--brand)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
     "[--tone-soft-hover:color-mix(in_oklab,var(--brand)_calc(var(--tone-soft-mix,10%)_*_1.8),var(--tone-base,var(--background)))]",
@@ -65,6 +67,7 @@ export const toneVariants: Record<Tone, string> = {
   primary: [
     "[--tone:var(--primary)]",
     "[--tone-foreground:var(--primary-foreground)]",
+    "[--tone-shade:var(--primary-shade)]",
     "[--tone-soft:color-mix(in_oklab,var(--primary)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
     "dark:[--tone-soft:color-mix(in_oklab,var(--primary)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
     "[--tone-soft-hover:color-mix(in_oklab,var(--primary)_calc(var(--tone-soft-mix,10%)_*_1.8),var(--tone-base,var(--background)))]",
@@ -79,6 +82,7 @@ export const toneVariants: Record<Tone, string> = {
   success: [
     "[--tone:var(--success)]",
     "[--tone-foreground:var(--success-foreground)]",
+    "[--tone-shade:var(--success-shade)]",
     "[--tone-soft:color-mix(in_oklab,var(--success)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
     "dark:[--tone-soft:color-mix(in_oklab,var(--success)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
     "[--tone-soft-hover:color-mix(in_oklab,var(--success)_calc(var(--tone-soft-mix,10%)_*_1.8),var(--tone-base,var(--background)))]",
@@ -92,6 +96,7 @@ export const toneVariants: Record<Tone, string> = {
   warning: [
     "[--tone:var(--warning)]",
     "[--tone-foreground:var(--warning-foreground)]",
+    "[--tone-shade:var(--warning-shade)]",
     "[--tone-soft:color-mix(in_oklab,var(--warning)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
     "dark:[--tone-soft:color-mix(in_oklab,var(--warning)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
     "[--tone-soft-hover:color-mix(in_oklab,var(--warning)_calc(var(--tone-soft-mix,10%)_*_1.8),var(--tone-base,var(--background)))]",
@@ -105,6 +110,7 @@ export const toneVariants: Record<Tone, string> = {
   info: [
     "[--tone:var(--info)]",
     "[--tone-foreground:var(--info-foreground)]",
+    "[--tone-shade:var(--info-shade)]",
     "[--tone-soft:color-mix(in_oklab,var(--info)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
     "dark:[--tone-soft:color-mix(in_oklab,var(--info)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
     "[--tone-soft-hover:color-mix(in_oklab,var(--info)_calc(var(--tone-soft-mix,10%)_*_1.8),var(--tone-base,var(--background)))]",
@@ -118,6 +124,7 @@ export const toneVariants: Record<Tone, string> = {
   destructive: [
     "[--tone:var(--destructive)]",
     "[--tone-foreground:var(--destructive-foreground)]",
+    "[--tone-shade:var(--destructive-shade)]",
     "[--tone-soft:color-mix(in_oklab,var(--destructive)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
     "dark:[--tone-soft:color-mix(in_oklab,var(--destructive)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
     "[--tone-soft-hover:color-mix(in_oklab,var(--destructive)_calc(var(--tone-soft-mix,10%)_*_1.8),var(--tone-base,var(--background)))]",
@@ -127,5 +134,38 @@ export const toneVariants: Record<Tone, string> = {
     "[--tone-hover:var(--tone-soft)]",
     "[--tone-text:var(--destructive-text)]",
     "[--tone-icon:color-mix(in_oklab,var(--destructive),var(--destructive-text)_var(--tone-icon-mix,42%))]",
+  ].join(" "),
+};
+
+/** What a control sits on: the page (today), or the full color or the soft of its own tone. */
+export const SURFACES = ["page", "solid", "soft"] as const;
+export type Surface = (typeof SURFACES)[number];
+
+// On its tone's own surface the control reads the same --tone-* it already has, reassigned.
+// Generic (no per-tone class): it goes after toneVariants[tone] in cn, which drops the replaced
+// variables; the dark: copies replace the dark: ones toneVariants sets. The solid variant on the
+// solid surface (inverted) can't live here: swapping --tone and --tone-foreground on one element
+// is a cycle, so it is a compound variant of each component's recipe.
+// Solid: hover and soft move toward --tone-shade (away from the text, see toneShade); text, icon
+// and line come from --tone-foreground. Soft: the soft and the hover go back to the base.
+export const toneSurface: Record<Surface, string> = {
+  page: "",
+  solid: [
+    "[--tone-text:var(--tone-foreground)]",
+    "[--tone-icon:var(--tone-foreground)]",
+    "[--tone-line:color-mix(in_oklab,var(--tone),var(--tone-foreground)_45%)]",
+    "dark:[--tone-line:color-mix(in_oklab,var(--tone),var(--tone-foreground)_45%)]",
+    "[--tone-hover:color-mix(in_oklab,var(--tone),var(--tone-shade,var(--tone-foreground))_12%)]",
+    "[--tone-soft:color-mix(in_oklab,var(--tone),var(--tone-shade,var(--tone-foreground))_15%)]",
+    "dark:[--tone-soft:color-mix(in_oklab,var(--tone),var(--tone-shade,var(--tone-foreground))_15%)]",
+    "[--tone-soft-hover:color-mix(in_oklab,var(--tone),var(--tone-shade,var(--tone-foreground))_25%)]",
+    "dark:[--tone-soft-hover:color-mix(in_oklab,var(--tone),var(--tone-shade,var(--tone-foreground))_25%)]",
+  ].join(" "),
+  soft: [
+    "[--tone-soft:var(--tone-base,var(--background))]",
+    "dark:[--tone-soft:var(--tone-base,var(--background))]",
+    "[--tone-soft-hover:color-mix(in_oklab,var(--tone)_calc(var(--tone-soft-mix,10%)_*_0.4),var(--tone-base,var(--background)))]",
+    "dark:[--tone-soft-hover:color-mix(in_oklab,var(--tone)_calc(var(--tone-soft-mix,28%)_*_0.4),var(--tone-base,var(--background)))]",
+    "[--tone-hover:var(--tone-base,var(--background))]",
   ].join(" "),
 };

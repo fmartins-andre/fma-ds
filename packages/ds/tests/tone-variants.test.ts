@@ -10,7 +10,7 @@ import { bubbleVariants, bubbleVariantsConfig } from "../src/core/bubble/bubble"
 import { buttonVariants, buttonVariantsConfig } from "../src/core/button/button";
 import { glanceTriggerVariants, glanceTriggerVariantsConfig } from "../src/core/glance/glance";
 import { iconTileVariants, iconTileVariantsConfig } from "../src/core/icon-tile/icon-tile";
-import { TONES, toneVariants, VARIANTS } from "../src/lib/tone";
+import { SURFACES, TONES, toneSurface, toneVariants, VARIANTS } from "../src/lib/tone";
 
 // Tailwind only generates the classes it finds written out in the source: a class built at
 // runtime (a template literal per tone) produces no CSS and the tone silently disappears.
@@ -21,6 +21,11 @@ describe("toneVariants", () => {
     for (const tone of TONES) {
       for (const cls of toneVariants[tone].split(" ")) {
         expect(source, `${tone}: ${cls}`).toContain(`"${cls}"`);
+      }
+    }
+    for (const surface of SURFACES) {
+      for (const cls of toneSurface[surface].split(" ").filter(Boolean)) {
+        expect(source, `${surface}: ${cls}`).toContain(`"${cls}"`);
       }
     }
   });
@@ -49,6 +54,41 @@ describe("Button", () => {
     for (const tone of TONES) {
       expect(buttonVariants({ variant: "soft", tone })).toContain(toneVariants[tone]);
     }
+  });
+
+  it("surface page is today's button", () => {
+    for (const variant of VARIANTS) {
+      expect(buttonVariants({ variant, tone: "brand", surface: "page" })).toBe(
+        buttonVariants({ variant, tone: "brand" }),
+      );
+    }
+  });
+
+  it("solid on the solid surface inverts: the foreground fills, the tone writes", () => {
+    const css = buttonVariants({ variant: "solid", tone: "brand", surface: "solid" });
+    expect(css).toContain("bg-(--tone-foreground)");
+    expect(css).toContain("text-(color:--tone)");
+    expect(css).toContain("hover:bg-[color-mix(in_oklab,var(--tone-foreground)_85%,var(--tone))]");
+    expect(css).not.toMatch(/(^|\s)bg-\(--tone\)(\s|$)/);
+    expect(css).not.toContain("text-(color:--tone-foreground)");
+  });
+
+  it("the other variants on a surface take toneSurface", () => {
+    expect(buttonVariants({ variant: "ghost", tone: "info", surface: "soft" })).toContain(
+      "[--tone-hover:var(--tone-base,var(--background))]",
+    );
+    expect(buttonVariants({ variant: "outline", tone: "info", surface: "solid" })).toContain(
+      "[--tone-text:var(--tone-foreground)]",
+    );
+    expect(buttonVariants({ variant: "solid", tone: "info", surface: "soft" })).toContain(
+      "bg-(--tone)",
+    );
+  });
+
+  it("className still wins over the surface", () => {
+    const css = buttonVariants({ surface: "solid", className: "[--tone-text:red]" });
+    expect(css.endsWith("[--tone-text:red]")).toBe(true);
+    expect(css).not.toContain("[--tone-text:var(--tone-foreground)]");
   });
 });
 
