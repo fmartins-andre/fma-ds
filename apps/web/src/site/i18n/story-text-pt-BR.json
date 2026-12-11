@@ -1545,5 +1545,16 @@
   "Certificate expires in 5 days": "Certificado vence em 5 dias",
   "Renew it to keep issuing invoices.": "Renove para continuar emitindo notas.",
   "Remind me": "Lembrar depois",
-  "Renew": "Renovar"
+  "Renew": "Renovar",
+  "Autorizada": "Autorizada",
+  "Denegada": "Denegada",
+  "Embalagens Rápidas ME": "Embalagens Rápidas ME",
+  "Atacadão Central Ltda": "Atacadão Central Ltda",
+  "Moinho Dourado S.A.": "Moinho Dourado S.A.",
+  "Emitida a partir de": "Emitida a partir de",
+  "Valor mínimo": "Valor mínimo",
+  "Número ou cliente": "Número ou cliente",
+  "Própria": "Própria",
+  "Terceiros": "Terceiros",
+  "R$ 0,00": "R$ 0,00"
 }
