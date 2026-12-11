@@ -1,17 +1,19 @@
 import { CalendarDate } from "@internationalized/date";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
-import type { RangeValue } from "react-aria-components";
+import { type RangeValue, TextField } from "react-aria-components";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Badge } from "@/core/badge/badge";
 import { DateInput } from "@/core/date-field/date-field";
 import {
+  DatePicker,
   DatePickerContent,
   DatePickerTrigger,
   DateRangePicker,
 } from "@/core/date-picker/date-picker";
 import { FieldLabel } from "@/core/field/field";
 import { InputGroup, InputGroupAddon } from "@/core/input-group/input-group";
+import { MaskedInput } from "@/core/masked-input/masked-input";
 import {
   Select,
   SelectContent,
@@ -372,6 +374,280 @@ export const Default: Story = {
 };
 
 /** With `debounceMs`, the search also fires a moment after the user stops typing. */
+type Invoice = {
+  number: number;
+  customer: string;
+  kind: "propria" | "terceiros";
+  status: keyof typeof INVOICE_STATUS;
+  issuedAt: CalendarDate;
+  total: number;
+};
+
+const INVOICE_STATUS = {
+  autorizada: "Autorizada",
+  cancelada: "Cancelada",
+  denegada: "Denegada",
+} as const;
+
+const INVOICES: Invoice[] = [
+  {
+    number: 1729,
+    customer: "Embalagens Rápidas ME",
+    kind: "terceiros",
+    status: "autorizada",
+    issuedAt: new CalendarDate(2026, 12, 10),
+    total: 46785.59,
+  },
+  {
+    number: 1747,
+    customer: "Atacadão Central Ltda",
+    kind: "terceiros",
+    status: "cancelada",
+    issuedAt: new CalendarDate(2026, 12, 8),
+    total: 14339.6,
+  },
+  {
+    number: 1801,
+    customer: "Padaria Pão Quente Ltda",
+    kind: "propria",
+    status: "autorizada",
+    issuedAt: new CalendarDate(2026, 12, 4),
+    total: 820.5,
+  },
+  {
+    number: 1812,
+    customer: "Moinho Dourado S.A.",
+    kind: "terceiros",
+    status: "denegada",
+    issuedAt: new CalendarDate(2026, 11, 28),
+    total: 38535.45,
+  },
+  {
+    number: 1820,
+    customer: "Padaria Pão Quente Ltda",
+    kind: "propria",
+    status: "autorizada",
+    issuedAt: new CalendarDate(2026, 11, 20),
+    total: 2310,
+  },
+];
+
+/** Typed values, as the app would parse them from the route's search params. */
+type InvoiceFilters = {
+  search: string;
+  kinds: string[];
+  statuses: (keyof typeof INVOICE_STATUS)[];
+  issuedFrom: CalendarDate | null;
+  /** In reais; the masked field keeps the formatted text apart. */
+  minTotal: number | null;
+};
+
+const NO_INVOICE_FILTERS: InvoiceFilters = {
+  search: "",
+  kinds: [],
+  statuses: [],
+  issuedFrom: null,
+  minTotal: null,
+};
+
+const brl = (value: number) =>
+  value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** Each typed value formatted for its chip: the field's label and the value, never a raw key. */
+function invoiceChips(filters: InvoiceFilters): FilterChip[] {
+  const chips: FilterChip[] = [];
+  if (filters.statuses.length > 0) {
+    chips.push({
+      id: "statuses",
+      label: "Status",
+      value: filters.statuses.map((status) => INVOICE_STATUS[status]).join(", "),
+    });
+  }
+  if (filters.issuedFrom) {
+    chips.push({
+      id: "issuedFrom",
+      label: "Emitida a partir de",
+      value: formatDate(filters.issuedFrom),
+    });
+  }
+  if (filters.minTotal !== null) {
+    chips.push({ id: "minTotal", label: "Valor mínimo", value: brl(filters.minTotal) });
+  }
+  return chips;
+}
+
+const CLEARED: Record<string, Partial<InvoiceFilters>> = {
+  statuses: { statuses: [] },
+  issuedFrom: { issuedFrom: null },
+  minTotal: { minTotal: null },
+};
+
+/**
+ * A filter panel with typed fields: a multiple select, a date and an amount.
+ * The draft keeps the parsed values (the amount as a number, from the masked
+ * field's raw value), and each chip shows the field's label with the value
+ * formatted.
+ */
+export const TypedFields: Story = {
+  render: function TypedFieldsExample() {
+    const [filters, setFilters] = React.useState(NO_INVOICE_FILTERS);
+    const [draft, setDraft] = React.useState(NO_INVOICE_FILTERS);
+    const [isRefreshing, setIsRefreshing] = React.useState(false);
+    const chips = invoiceChips(filters);
+    const term = filters.search.toLowerCase();
+    const invoices = INVOICES.filter(
+      (invoice) =>
+        (!term || `${invoice.number} ${invoice.customer}`.toLowerCase().includes(term)) &&
+        (filters.kinds.length === 0 || filters.kinds.includes(invoice.kind)) &&
+        (filters.statuses.length === 0 || filters.statuses.includes(invoice.status)) &&
+        (!filters.issuedFrom || invoice.issuedAt.compare(filters.issuedFrom) >= 0) &&
+        (filters.minTotal === null || invoice.total >= filters.minTotal),
+    );
+
+    return (
+      <div className="flex w-full max-w-4xl flex-col gap-4">
+        <FilterToolbar i18n={ptBR}>
+          <FilterSearch
+            value={filters.search}
+            onChange={(search) => setFilters({ ...filters, search })}
+            placeholder="Número ou cliente"
+          />
+          <FilterQuickToggles
+            selectionMode="multiple"
+            size="sm"
+            selectedKeys={filters.kinds}
+            onSelectionChange={(keys) => setFilters({ ...filters, kinds: [...keys].map(String) })}
+          >
+            <ToggleGroupItem id="propria">Própria</ToggleGroupItem>
+            <ToggleGroupItem id="terceiros">Terceiros</ToggleGroupItem>
+          </FilterQuickToggles>
+          <FilterToolbarActions>
+            <FilterSheet
+              activeCount={chips.length}
+              onOpenChange={(isOpen) => isOpen && setDraft(filters)}
+              onApply={() => {
+                setFilters({ ...draft, search: filters.search, kinds: filters.kinds });
+                return undefined;
+              }}
+              onClear={() => setDraft({ ...draft, statuses: [], issuedFrom: null, minTotal: null })}
+            >
+              <Select
+                placeholder="Todos"
+                selectionMode="multiple"
+                value={draft.statuses}
+                onChange={(keys) =>
+                  setDraft({ ...draft, statuses: keys as InvoiceFilters["statuses"] })
+                }
+                className="flex w-full flex-col gap-2"
+              >
+                <FieldLabel>Status</FieldLabel>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(INVOICE_STATUS).map(([id, label]) => (
+                    <SelectItem key={id} id={id}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="flex flex-col gap-2">
+                <FieldLabel id="issued-from">Emitida a partir de</FieldLabel>
+                <DatePicker
+                  aria-labelledby="issued-from"
+                  value={draft.issuedFrom}
+                  onChange={(issuedFrom) =>
+                    setDraft({ ...draft, issuedFrom: issuedFrom as CalendarDate | null })
+                  }
+                />
+              </div>
+              <TextField className="flex flex-col gap-2">
+                <FieldLabel>Valor mínimo</FieldLabel>
+                <MaskedInput
+                  mask={{ type: "decimal", prefix: "R$ " }}
+                  placeholder="R$ 0,00"
+                  value={draft.minTotal === null ? "" : String(draft.minTotal)}
+                  onValueChange={(raw) =>
+                    setDraft({ ...draft, minTotal: raw ? Number(raw) : null })
+                  }
+                />
+              </TextField>
+            </FilterSheet>
+            <FilterRefresh
+              onRefresh={() => {
+                setIsRefreshing(true);
+                setTimeout(() => setIsRefreshing(false), 800);
+              }}
+              isPending={isRefreshing}
+            />
+          </FilterToolbarActions>
+          <FilterChips
+            items={chips}
+            onRemove={(id) => setFilters({ ...filters, ...CLEARED[id] })}
+            onClearAll={() => setFilters(NO_INVOICE_FILTERS)}
+          />
+        </FilterToolbar>
+        <p className="text-sm text-muted-foreground">{invoices.length} notas</p>
+        <ul className="divide-y rounded-lg border">
+          {invoices.map((invoice) => (
+            <li key={invoice.number} className="flex items-center justify-between gap-3 p-3">
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate font-medium">
+                  {invoice.number} · {invoice.customer}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {formatDate(invoice.issuedAt)} · {brl(invoice.total)}
+                </span>
+              </div>
+              <Badge
+                variant="soft"
+                tone={
+                  invoice.status === "autorizada"
+                    ? "success"
+                    : invoice.status === "cancelada"
+                      ? "destructive"
+                      : "warning"
+                }
+              >
+                {INVOICE_STATUS[invoice.status]}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const count = () => canvas.getByText(/\d+ notas/);
+    await expect(count()).toHaveTextContent("5 notas");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Filtros" }));
+    const sheet = await body.findByRole("dialog", { name: "Filtrar resultados" });
+    await userEvent.click(within(sheet).getByRole("button", { name: /Status/ }));
+    await userEvent.click(await body.findByRole("option", { name: "Autorizada" }));
+    await userEvent.click(await body.findByRole("option", { name: "Cancelada" }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.type(within(sheet).getByRole("textbox", { name: "Valor mínimo" }), "1000");
+    await userEvent.click(within(sheet).getByRole("button", { name: "Aplicar" }));
+    await waitFor(() =>
+      expect(body.queryByRole("dialog", { name: "Filtrar resultados" })).not.toBeInTheDocument(),
+    );
+
+    await expect(count()).toHaveTextContent("3 notas");
+    const chips = canvas.getByRole("grid", { name: "Filtros ativos" });
+    await expect(
+      within(chips).getByRole("row", { name: /Status: Autorizada, Cancelada/ }),
+    ).toBeVisible();
+    await expect(
+      within(chips).getByRole("row", { name: /Valor mínimo: R\$\s1\.000,00/ }),
+    ).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Limpar filtros" }));
+    await expect(count()).toHaveTextContent("5 notas");
+  },
+};
+
 export const DebouncedSearch: Story = {
   render: function DebouncedSearchExample() {
     const [search, setSearch] = React.useState("");

@@ -335,5 +335,6 @@
   "Should Not Show Arrows When It Fits": "Não deve mostrar setas quando cabe",
   "Should Measure The Page Header Through A Wrapper": "Deve medir o cabeçalho da página através de um wrapper",
   "Sticky Header": "Cabeçalho fixo",
-  "Should Stick The Footer And Keep Clipping": "Deve fixar o rodapé e continuar recortando"
+  "Should Stick The Footer And Keep Clipping": "Deve fixar o rodapé e continuar recortando",
+  "Typed Fields": "Painel de filtros com campos tipados"
 }
