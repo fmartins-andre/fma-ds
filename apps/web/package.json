@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "@storybook/react-vite": "^10.6.8",
+    "@storybook/react-vite": "^11.0.2",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/router-cli": "^1.168.1",
     "@types/node": "catalog:",
