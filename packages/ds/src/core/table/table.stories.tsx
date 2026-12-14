@@ -90,3 +90,33 @@ export const InsideTabs: Story = {
     await expect(within(table).getAllByRole("row")).toHaveLength(invoices.length + 1);
   },
 };
+
+/** A selected row keeps its color while something inside it is expanded. */
+export const ShouldKeepTheSelectedColorWhenExpanded: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <Table aria-label="Invoices" selectionMode="multiple" defaultSelectedKeys={["INV001"]}>
+      <TableHeader>
+        <TableHead isRowHeader>Invoice</TableHead>
+      </TableHeader>
+      <TableBody>
+        <TableRow id="INV001">
+          <TableCell>
+            <button type="button" aria-expanded="true">
+              Details
+            </button>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvasElement }) => {
+    const probe = canvasElement.appendChild(document.createElement("div"));
+    probe.style.backgroundColor = "var(--accent)";
+    const accent = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+
+    const row = within(canvasElement).getByRole("row", { name: /Details/ });
+    await expect(getComputedStyle(row).backgroundColor).toBe(accent);
+  },
+};

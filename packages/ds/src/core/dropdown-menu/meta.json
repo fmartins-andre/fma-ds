@@ -3,6 +3,6 @@
   "category": "overlay",
   "status": "stable",
   "source": "customized",
-  "description": "A menu of actions or options triggered by clicking a button. Supports nested submenus, separators, labels, and a shortcut-display slot for each item.",
+  "description": "A menu of actions or options triggered by clicking a button. Supports nested submenus, separators, labels, and a shortcut-display slot for each item. The menu is as wide as its items and never narrower than its trigger; a `className` width below the trigger's needs a `min-w-*` too.",
   "tags": ["react-aria", "menu", "overlay"]
 }

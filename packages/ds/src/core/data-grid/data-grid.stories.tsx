@@ -1739,3 +1739,79 @@ export const ShouldKeepDenseRowsEvenWithSmallBadges: Story = {
     await expect(heights.size).toBe(1);
   },
 };
+
+/**
+ * A selected row keeps its color under the pointer, on a stripe and when pinned to the
+ * top, and its pinned cells always match it.
+ */
+export const ShouldKeepTheSelectedColorOnHover: Story = {
+  tags: ["!autodocs"],
+  args: {
+    selectable: true,
+    layout: { stripped: true },
+    initialPinning: { start: ["id"], end: [] },
+    columns: [
+      ...COLUMNS,
+      {
+        id: "pin",
+        size: 60,
+        header: "Pin",
+        enableSorting: false,
+        cell: ({ row }) => <DataGridRowPin row={row} />,
+      },
+    ],
+  },
+  render: (args) => <UsersDataGrid {...args} />,
+  play: async ({ canvas, canvasElement }) => {
+    const probe = canvasElement.appendChild(document.createElement("div"));
+    probe.style.backgroundColor = "var(--accent)";
+    const accent = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+
+    const color = (element: Element) => getComputedStyle(element).backgroundColor;
+    const pinnedCell = (row: Element) => row.querySelector("[data-pinned]") as HTMLElement;
+    // Waits for the row's color transition, so a color about to change isn't read.
+    const hover = async (row: HTMLElement) => {
+      await userEvent.hover(within(row).getAllByRole("gridcell")[2] as HTMLElement);
+      await waitFor(() => expect(row).toHaveAttribute("data-hovered"));
+      await Promise.all(row.getAnimations({ subtree: true }).map(({ finished }) => finished));
+    };
+    const expectSelectedColor = async (row: HTMLElement) => {
+      await expect(color(row)).toBe(accent);
+      await expect(color(pinnedCell(row))).toBe(accent);
+    };
+
+    const [odd, even, , unselected] = bodyRows(canvas) as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+    // The pinned cell of an unselected striped row follows the hover.
+    const stripe = color(pinnedCell(odd));
+    await expect(stripe).not.toBe(color(pinnedCell(even)));
+    await hover(odd);
+    await expect(color(pinnedCell(odd))).not.toBe(stripe);
+
+    for (const row of [odd, even]) {
+      await userEvent.click(within(row).getByRole("checkbox"));
+      await hover(row);
+      await expectSelectedColor(row);
+    }
+    await expectSelectedColor(odd);
+
+    await userEvent.click(within(odd).getByRole("button", { name: "Pin row" }));
+    const pinnedSelected = bodyRows(canvas)[0] as HTMLElement;
+    await hover(pinnedSelected);
+    await expectSelectedColor(pinnedSelected);
+
+    // An unselected pinned row keeps its own color under the pointer, cells included.
+    await userEvent.click(within(unselected).getByRole("button", { name: "Pin row" }));
+    const pinnedRow = bodyRows(canvas)[1] as HTMLElement;
+    await hover(pinnedSelected);
+    await Promise.all(pinnedRow.getAnimations({ subtree: true }).map(({ finished }) => finished));
+    const resting = color(pinnedCell(pinnedRow));
+    await hover(pinnedRow);
+    await expect(color(pinnedCell(pinnedRow))).toBe(resting);
+  },
+};
