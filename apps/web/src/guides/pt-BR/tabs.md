@@ -42,12 +42,12 @@ Quando as abas não cabem, `Tabs` e `TabNav` rolam de lado e mantêm a aba selec
 
 ## No cabeçalho de um cartão
 
-As subpáginas de um registro podem ficar no cabeçalho do cartão que as mostra, e o conteúdo da aba é o corpo desse cartão. Use uma faixa `line` sobre a borda inferior do cabeçalho, com os itens dividindo a largura enquanto cabem (`listClassName="min-w-full"` no `TabNav`, `min-w-full` no `TabsList`). Com `sticky`, as abas ficam à vista enquanto o cartão rola. Sem o padding lateral, de cima e de baixo do cabeçalho, a faixa encosta no topo do cartão, com o rótulo centralizado e o sublinhado sobre a borda:
+As subpáginas de um registro podem ficar no cabeçalho do cartão que as mostra, e o conteúdo da aba é o corpo desse cartão. Use uma faixa `ghost` sobre a borda inferior do cabeçalho, com os itens dividindo a largura enquanto cabem (`listClassName="min-w-full"` no `TabNav`, `min-w-full` no `TabsList`). Com `sticky`, as abas ficam à vista enquanto o cartão rola. Sem o padding lateral, de cima e de baixo do cabeçalho, a faixa encosta no topo do cartão, com o rótulo centralizado e o sublinhado sobre a borda:
 
 ```tsx
 <Card>
   <CardHeader sticky className="px-0 pt-0 [.border-b]:pb-0">
-    <TabNav aria-label="Client sections" variant="line" currentHref={pathname} listClassName="min-w-full">
+    <TabNav aria-label="Client sections" variant="ghost" currentHref={pathname} listClassName="min-w-full">
       <TabNavItem href="/clients/42/info">Info</TabNavItem>
       <TabNavItem href="/clients/42/orders">Orders</TabNavItem>
     </TabNav>
@@ -64,8 +64,21 @@ O conteúdo de cada aba vai no corpo desse cartão (`CardContent`, uma tabela, u
 
 | Variante | Use para |
 | --- | --- |
-| `primary` | As seções principais de uma área, nas primeiras telas dela, onde as abas são a navegação principal da página |
-| `default` | As subpáginas de um registro e outras navegações secundárias |
-| `line` | Abas dentro de um cartão ou painel, onde uma faixa preenchida competiria com a superfície |
+| `solid` | As seções principais de uma área, nas primeiras telas dela, onde as abas são a navegação principal da página |
+| `soft` (padrão) | As subpáginas de um registro e outras navegações secundárias |
+| `ghost` | Abas dentro de um cartão ou painel, onde uma faixa preenchida competiria com a superfície |
 
-Mantenha uma variante por nível: se as seções da área são `primary`, as subpáginas abaixo delas são `default`.
+Mantenha uma variante por nível: se as seções da área são `solid`, as subpáginas abaixo delas são `soft`.
+
+`tone` escolhe a cor, como nos outros componentes (veja [Tons e variantes](/docs/tones)): sem ele, é `primary` no `solid` e `neutral` nas outras. No `ghost`, `tone="primary"` marca a aba atual na cor do tema; sem tom, o sublinhado e o rótulo ficam na cor do texto.
+
+## Forma
+
+Duas variáveis CSS mudam a forma: `--tabs-radius` arredonda a faixa, a seleção e as abas, e `--tabs-item-px` define o respiro lateral das abas. Defina-as no `<Tabs>` ou no `<TabNav>`:
+
+```tsx
+<Tabs className="[--tabs-radius:9999px]">…</Tabs>
+<TabNav aria-label="Client sections" className="[--tabs-radius:0] [--tabs-item-px:--spacing(3)]">…</TabNav>
+```
+
+No `TabsList` ou no `listClassName` elas não alcançam a seleção, e abas aninhadas num painel herdam a forma de fora.

@@ -7,42 +7,48 @@ import * as React from "react";
 import { Link, type LinkProps } from "react-aria-components";
 import { Button } from "@/core/button/button";
 import { type ScrollSide, useScrollOverflow } from "@/hooks/use-scroll-overflow";
+import { defaultTone, type Tone, toneVariants } from "@/lib/tone";
 
-type TabNavVariant = "default" | "line" | "primary";
+type TabNavVariant = "soft" | "solid" | "ghost";
 
 const TabNavContext = React.createContext<{ variant: TabNavVariant; currentHref?: string }>({
-  variant: "default",
+  variant: "soft",
 });
 
-const tabNavListVariants = cva("inline-flex w-max items-center gap-1 text-muted-foreground", {
-  variants: {
-    variant: {
-      default: "h-8 rounded-lg bg-muted px-1 py-[3px]",
-      // no padding: the underline sits on the strip's bottom edge (a card header's border)
-      line: "h-9",
-      primary: "h-8 rounded-lg bg-primary px-1 py-[3px]",
-    },
+const tabNavListVariantsConfig = {
+  variant: {
+    soft: "h-8 rounded-[var(--tabs-radius,var(--radius-lg))] px-1 py-[3px] bg-(--tone-soft)",
+    solid: "h-8 rounded-[var(--tabs-radius,var(--radius-lg))] px-1 py-[3px] bg-(--tone)",
+    // no padding: the underline sits on the strip's bottom edge (a card header's border)
+    ghost: "h-9",
   },
-  defaultVariants: { variant: "default" },
+};
+
+// The shape comes from `--tabs-radius` and `--tabs-item-px`, only read here: set them on
+// `<TabNav>` with `className`.
+const tabNavListVariants = cva("inline-flex w-max items-center gap-1 text-muted-foreground", {
+  variants: tabNavListVariantsConfig,
+  defaultVariants: { variant: "soft" },
 });
 
 /**
- * The current page: a segment behind its item (`default`, `primary`) or an underline
- * (`line`). One element for the whole nav, placed from the current item's layout box
+ * The current page: a segment behind its item (`soft`, `solid`) or an underline in the tone
+ * (`ghost`; in the text color on the neutral tone, so `tone="primary"` shows the theme
+ * color). One element for the whole nav, placed from the current item's layout box
  * (`--x`, `--y`, `--w`, `--h`), so it slides straight from item to item; `motion-reduce`
- * turns that off. Style it from `TabNav`'s `className`
- * (`[&_[data-slot=tab-nav-indicator]]:bg-primary`).
+ * turns that off.
  */
 const tabNavIndicatorVariants = cva(
   "pointer-events-none absolute top-0 left-0 z-0 transition-[translate,width,height] duration-200 ease-in-out motion-reduce:transition-none",
   {
     variants: {
       variant: {
-        default:
-          "h-(--h) w-(--w) rounded-md bg-background shadow-sm [translate:var(--x)_var(--y)] dark:border dark:border-border dark:bg-input-background",
-        primary: "h-(--h) w-(--w) rounded-md bg-background shadow-sm [translate:var(--x)_var(--y)]",
+        soft: "h-(--h) w-(--w) rounded-[calc(var(--tabs-radius,calc(var(--radius-md)_+_3px))_-_3px)] bg-background shadow-sm [translate:var(--x)_var(--y)] dark:border dark:border-border dark:bg-input-background",
+        solid:
+          "h-(--h) w-(--w) rounded-[calc(var(--tabs-radius,calc(var(--radius-md)_+_3px))_-_3px)] bg-background shadow-sm [translate:var(--x)_var(--y)]",
         // at the item's bottom, inset as the label
-        line: "h-0.5 w-[calc(var(--w)-0.5rem)] rounded-full bg-foreground [translate:calc(var(--x)+0.25rem)_calc(var(--y)+var(--h)-2px)]",
+        ghost:
+          "h-0.5 w-[calc(var(--w)-0.5rem)] rounded-full bg-(--tone) [translate:calc(var(--x)+0.25rem)_calc(var(--y)+var(--h)-2px)]",
       },
     },
   },
@@ -75,7 +81,8 @@ let departed: { items: string; box: ItemBox; at: number } | null = null;
 function TabNav({
   className,
   listClassName,
-  variant = "default",
+  variant,
+  tone,
   currentHref,
   children,
   ...props
@@ -84,9 +91,11 @@ function TabNav({
     /** The current path; an item whose `href` equals it is the current page. */
     currentHref?: string;
     listClassName?: string;
+    tone?: Tone;
   }) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
-  const resolvedVariant = variant ?? "default";
+  const resolvedVariant = variant ?? "soft";
+  const color = tone ?? defaultTone(resolvedVariant);
   const value = React.useMemo(
     () => ({ variant: resolvedVariant, currentHref }),
     [resolvedVariant, currentHref],
@@ -177,7 +186,8 @@ function TabNav({
       <nav
         data-slot="tab-nav"
         data-variant={resolvedVariant}
-        className={cn("group/tab-nav relative min-w-0", className)}
+        // the tone's variables reach both the list and the indicator
+        className={cn("group/tab-nav relative min-w-0", toneVariants[color], className)}
         {...props}
       >
         <div
@@ -196,7 +206,10 @@ function TabNav({
             <span
               aria-hidden="true"
               data-slot="tab-nav-indicator"
-              className={tabNavIndicatorVariants({ variant: resolvedVariant })}
+              className={cn(
+                tabNavIndicatorVariants({ variant: resolvedVariant }),
+                resolvedVariant === "ghost" && color === "neutral" && "bg-foreground",
+              )}
               style={
                 {
                   "--x": `${currentBox.x}px`,
@@ -282,14 +295,18 @@ function TabNavItem({
         href={href}
         aria-current={current ? "page" : undefined}
         className={cn(
-          "relative z-10 inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-[color,border-color,box-shadow] duration-200 ease-in-out outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-          // the current page's segment or underline is the nav's indicator, behind (`z-10`)
-          // line: the focus ring is drawn inside, as the list has no padding for it and the
-          // scroller would clip it
-          "group-data-[variant=line]/tab-nav:focus-visible:ring-inset",
-          "aria-[current=page]:text-foreground",
-          // primary: on the primary color, the current page is a raised segment in the primary text
-          "group-data-[variant=primary]/tab-nav:px-4 group-data-[variant=primary]/tab-nav:text-primary-foreground/80 group-data-[variant=primary]/tab-nav:hover:text-primary-foreground group-data-[variant=primary]/tab-nav:aria-[current=page]:text-primary group-data-[variant=primary]/tab-nav:aria-[current=page]:hover:text-primary dark:group-data-[variant=primary]/tab-nav:text-primary-foreground/80 dark:group-data-[variant=primary]/tab-nav:hover:text-primary-foreground dark:group-data-[variant=primary]/tab-nav:aria-[current=page]:text-primary",
+          // `z-10`: above the nav's indicator, which is the current page's segment or underline
+          "relative z-10 inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-[calc(var(--tabs-radius,calc(var(--radius-md)_+_3px))_-_3px)] border border-transparent px-[var(--tabs-item-px,--spacing(2.5))] py-0.5 text-sm font-medium whitespace-nowrap text-foreground/80 transition-[color,border-color,box-shadow] duration-200 ease-in-out outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 dark:text-foreground/90 dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+          // the current page reads in the tone, hovered or not
+          "aria-[current=page]:text-(color:--tone-text) dark:aria-[current=page]:text-(color:--tone-text)",
+          // The other variants recolor only the items that aren't current.
+          // ghost: quieter, with no strip under the labels. `not-aria-*` adds specificity, so the
+          // plain `hover:` above would lose: the hovered color is restated. The focus ring is
+          // drawn inside, as the list has no padding for it and the scroller would clip it
+          "group-data-[variant=ghost]/tab-nav:focus-visible:ring-inset group-data-[variant=ghost]/tab-nav:not-aria-[current=page]:text-foreground/60 dark:group-data-[variant=ghost]/tab-nav:not-aria-[current=page]:text-muted-foreground group-data-[variant=ghost]/tab-nav:not-aria-[current=page]:data-hovered:text-foreground dark:group-data-[variant=ghost]/tab-nav:not-aria-[current=page]:data-hovered:text-foreground",
+          // solid: on the full tone, in its foreground. The text is at full strength already, so a
+          // hovered item gets a fill (on the current one it would cover the segment below)
+          "group-data-[variant=solid]/tab-nav:px-[var(--tabs-item-px,--spacing(4))] group-data-[variant=solid]/tab-nav:not-aria-[current=page]:text-(color:--tone-foreground) group-data-[variant=solid]/tab-nav:not-aria-[current=page]:hover:text-(color:--tone-foreground) dark:group-data-[variant=solid]/tab-nav:not-aria-[current=page]:text-(color:--tone-foreground) dark:group-data-[variant=solid]/tab-nav:not-aria-[current=page]:hover:text-(color:--tone-foreground) group-data-[variant=solid]/tab-nav:not-aria-[current=page]:data-hovered:bg-[color-mix(in_oklab,var(--tone),var(--tone-shade,var(--tone-foreground))_12%)]",
           className,
         )}
         {...props}
@@ -311,4 +328,4 @@ function TabNavSeparator({ className, ...props }: React.ComponentProps<"li">) {
   );
 }
 
-export { TabNav, TabNavItem, TabNavSeparator, tabNavListVariants };
+export { TabNav, TabNavItem, TabNavSeparator, tabNavListVariants, tabNavListVariantsConfig };

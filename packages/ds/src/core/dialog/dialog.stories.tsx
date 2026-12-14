@@ -595,7 +595,7 @@ export const RecordDetails: Story = {
           </DialogHeader>
 
           <Tabs>
-            <TabsList variant="line" aria-label="Seções do pagamento">
+            <TabsList variant="ghost" aria-label="Seções do pagamento">
               <TabsTrigger id="data">Dados</TabsTrigger>
               <TabsTrigger id="history">Histórico</TabsTrigger>
               <TabsTrigger id="notifications">Notificações</TabsTrigger>

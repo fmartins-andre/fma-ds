@@ -42,12 +42,12 @@ When the tabs don't fit, both `Tabs` and `TabNav` scroll sideways and keep the s
 
 ## In a card header
 
-A record's sub-pages can sit in the header of the card that shows them, so the tab's content is the card's body. Use a `line` strip on the header's bottom border, with its items sharing the width while they fit (`listClassName="min-w-full"` on `TabNav`, `min-w-full` on `TabsList`). With `sticky`, the tabs stay in view while the card scrolls. Without the header's side, top and bottom padding, the strip sits flush with the card's top, the label is centered and the underline sits on the border:
+A record's sub-pages can sit in the header of the card that shows them, so the tab's content is the card's body. Use a `ghost` strip on the header's bottom border, with its items sharing the width while they fit (`listClassName="min-w-full"` on `TabNav`, `min-w-full` on `TabsList`). With `sticky`, the tabs stay in view while the card scrolls. Without the header's side, top and bottom padding, the strip sits flush with the card's top, the label is centered and the underline sits on the border:
 
 ```tsx
 <Card>
   <CardHeader sticky className="px-0 pt-0 [.border-b]:pb-0">
-    <TabNav aria-label="Client sections" variant="line" currentHref={pathname} listClassName="min-w-full">
+    <TabNav aria-label="Client sections" variant="ghost" currentHref={pathname} listClassName="min-w-full">
       <TabNavItem href="/clients/42/info">Info</TabNavItem>
       <TabNavItem href="/clients/42/orders">Orders</TabNavItem>
     </TabNav>
@@ -64,8 +64,21 @@ Each tab's content goes in that card's body (`CardContent`, a table, a footer), 
 
 | Variant | Use it for |
 | --- | --- |
-| `primary` | The main sections of an area, on its first screens, where the tabs are the page's main navigation |
-| `default` | A record's sub-pages and other secondary navigation |
-| `line` | Tabs inside a card or a panel, where a filled strip would compete with the surface |
+| `solid` | The main sections of an area, on its first screens, where the tabs are the page's main navigation |
+| `soft` (default) | A record's sub-pages and other secondary navigation |
+| `ghost` | Tabs inside a card or a panel, where a filled strip would compete with the surface |
 
-Keep one variant per level: if the area's sections are `primary`, the sub-pages below them are `default`.
+Keep one variant per level: if the area's sections are `solid`, the sub-pages below them are `soft`.
+
+`tone` picks the color, as in other components (see [Tones and variants](/docs/tones)): `primary` by default on `solid`, `neutral` otherwise. On `ghost`, `tone="primary"` marks the current tab in the theme color; without a tone the underline and label stay in the text color.
+
+## Shape
+
+Two CSS variables change the shape: `--tabs-radius` rounds the strip, the selection and the tabs, and `--tabs-item-px` sets the tabs' side padding. Set them on `<Tabs>` or `<TabNav>`:
+
+```tsx
+<Tabs className="[--tabs-radius:9999px]">…</Tabs>
+<TabNav aria-label="Client sections" className="[--tabs-radius:0] [--tabs-item-px:--spacing(3)]">…</TabNav>
+```
+
+On `TabsList` or `listClassName` they don't reach the selection, and tabs nested in a panel inherit the outer shape.

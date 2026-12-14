@@ -21,6 +21,9 @@ A tinta do soft e a borda do outline mantêm o matiz do tom: elas misturam o tom
 | Alert | solid, soft, outline | outline / neutral |
 | Glance | solid, soft, outline | outline / neutral |
 | Bubble | solid, soft, outline | solid / primary |
+| Tabs, TabNav | soft, solid, ghost | soft / neutral |
+
+No `Tabs` e no `TabNav` a variante veste a faixa (`ghost` é um sublinhado) e a aba atual aparece no tom; veja [Abas e subpáginas](/docs/tabs).
 
 O Badge ghost é um ponto colorido antes do texto, e o IconTile ghost é só o ícone, no tamanho do tile. Trocar de variante nunca muda o tamanho do componente, então dá para alternar no hover ou na seleção sem mexer no layout.
 
@@ -62,7 +65,10 @@ Os nomes antigos saíram, sem aliases. Atualizar um componente significa atualiz
 
 | Antes | Agora |
 | --- | --- |
-| `variant="default"` | `variant="solid"`, ou sem `variant` |
+| `variant="default"` (menos em Tabs e TabNav) | `variant="solid"`, ou sem `variant` |
+| Tabs, TabNav `default` | `variant="soft"`, ou sem `variant` |
+| Tabs, TabNav `line` | `variant="ghost"` |
+| Tabs, TabNav `primary` | `variant="solid"` |
 | Button `secondary` | `variant="soft"`, com `tone="primary"` para uma ação da mesma família |
 | Button `destructive` | `variant="solid" tone="destructive"` |
 | Button ou Badge `link` | `variant="ghost" tone="primary"` |
@@ -83,6 +89,8 @@ Os nomes antigos saíram, sem aliases. Atualizar um componente significa atualiz
 | Bubble `secondary`, `muted` | `variant="soft" tone="neutral"` |
 | Bubble `tinted` | `variant="soft" tone="primary"` |
 | Bubble `destructive` | `variant="soft" tone="destructive"` |
+
+Seletores de `data-variant` com os nomes antigos de Tabs e TabNav, como `data-[variant=line]` ou `group-data-[variant=primary]`, deixam de casar sem erro de tipo.
 
 Atualize o tema junto com os componentes (veja [Atualizando itens](/docs/updating)): as variantes novas leem tokens que os temas antigos não têm. O tom neutro agora tem tokens próprios (`--neutral`, `--neutral-foreground`, `--neutral-text`); a tinta do soft e os hovers dele não usam mais o `--muted`.
 
