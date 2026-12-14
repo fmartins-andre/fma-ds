@@ -1734,7 +1734,7 @@
           "popover",
           "react-aria"
         ],
-        "contentHash": "e421f6875091"
+        "contentHash": "7bedd90ce00b"
       }
     },
     {
@@ -4421,7 +4421,7 @@
       "name": "tab-nav",
       "type": "registry:ui",
       "title": "Tab Nav",
-      "description": "Navigation between the pages of an area that looks like tabs: a `<nav>` of react-aria links where the current page carries `aria-current=\"page\"`.\n\nUnlike `Tabs` there are no panels — each item is a route — so use it for sub-pages and `Tabs` for in-page views.\n\n- **`variant`**: matches the tab styles — `default` (segmented on `muted`, the current page raised), `line` (underlined) or `primary` (segmented on the primary color, for an area's main sections).\n- **Current item**: when `isCurrent` is set or its `href` matches `TabNav`'s `currentHref` (exactly, or with `matchPrefix` also on sub-paths).\n- **`TabNavItem`**: takes an icon before its label; **`TabNavSeparator`** divides groups.\n- **Overflow**: when items don't fit, the strip scrolls sideways and keeps the current page in view; the side that hides items fades out and shows an arrow that turns a page (pointer only, and not on small screens, where the strip is swiped).\n- **Full width**: `listClassName=\"min-w-full\"` spreads the items over the whole width while they fit, as in a card header.\n- **Motion**: the current page's segment or underline is one indicator (`data-slot=\"tab-nav-indicator\"`, styled from `className`) that slides to the new page; off under `prefers-reduced-motion`.\n\nWrap the app in react-aria's `RouterProvider` for client routing.",
+      "description": "Navigation between the pages of an area that looks like tabs: a `<nav>` of react-aria links where the current page carries `aria-current=\"page\"`.\n\nUnlike `Tabs` there are no panels — each item is a route — so use it for sub-pages and `Tabs` for in-page views.\n\n- **`variant` and `tone`**, as in `Tabs`: `soft` (default, segmented on a light tint, the current page raised), `solid` (segmented on the full tone, for an area's main sections) or `ghost` (underlined); the tone colors the current page and defaults to primary on `solid`, neutral otherwise.\n- **Shape**: set `--tabs-radius` and `--tabs-item-px` with `className` to round or square the strip, the selection and the items, or to change their side padding.\n- **Current item**: when `isCurrent` is set or its `href` matches `TabNav`'s `currentHref` (exactly, or with `matchPrefix` also on sub-paths).\n- **`TabNavItem`**: takes an icon before its label; **`TabNavSeparator`** divides groups.\n- **Overflow**: when items don't fit, the strip scrolls sideways and keeps the current page in view; the side that hides items fades out and shows an arrow that turns a page (pointer only, and not on small screens, where the strip is swiped).\n- **Full width**: `listClassName=\"min-w-full\"` spreads the items over the whole width while they fit, as in a card header.\n- **Motion**: the current page's segment or underline is one indicator that slides to the new page; off under `prefers-reduced-motion`.\n\nWrap the app in react-aria's `RouterProvider` for client routing.",
       "author": "@fma-ds/ds",
       "categories": [
         "navigation"
@@ -4435,7 +4435,8 @@
       ],
       "registryDependencies": [
         "@fma-ds/button",
-        "@fma-ds/use-scroll-overflow"
+        "@fma-ds/use-scroll-overflow",
+        "@fma-ds/tone"
       ],
       "dependencies": [
         "class-variance-authority@^0.7.1",
@@ -4453,7 +4454,7 @@
           "routing",
           "react-aria"
         ],
-        "contentHash": "ead1213f5bfe"
+        "contentHash": "2deb8264e5a8"
       }
     },
     {
@@ -4492,7 +4493,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "A tab list and its panels for switching between related views, with default, line and primary visual variants, horizontal or vertical orientation.\n\n- **Overflow**: horizontal tabs that don't fit scroll sideways and keep the selected one in view; the side that hides tabs fades out and shows an arrow that turns a page (pointer only, and not on small screens, where the strip is swiped).\n- **Full width**: `min-w-full` on `TabsList` spreads the tabs over the whole width while they fit, as in a card header.\n- **Motion**: the selection (segment or underline) slides to the new tab and the incoming panel fades in; both are off under `prefers-reduced-motion`.",
+      "description": "A tab list and its panels for switching between related views, horizontal or vertical.\n\n- **`variant` and `tone`** on `TabsList`: `soft` (default, a segmented strip on a light tint), `solid` (the strip in the full tone) or `ghost` (an underline); the tone colors the current tab and defaults to primary on `solid`, neutral otherwise.\n- **Shape**: set `--tabs-radius` and `--tabs-item-px` on `<Tabs>` to round or square the strip, the selection and the tabs, or to change their side padding.\n- **Overflow**: horizontal tabs that don't fit scroll sideways and keep the selected one in view; the side that hides tabs fades out and shows an arrow that turns a page (pointer only, and not on small screens, where the strip is swiped).\n- **Full width**: `min-w-full` on `TabsList` spreads the tabs over the whole width while they fit, as in a card header.\n- **Motion**: the selection (segment or underline) slides to the new tab and the incoming panel fades in; both are off under `prefers-reduced-motion`.",
       "author": "@fma-ds/ds",
       "categories": [
         "navigation"
@@ -4506,7 +4507,8 @@
       ],
       "registryDependencies": [
         "@fma-ds/button",
-        "@fma-ds/use-scroll-overflow"
+        "@fma-ds/use-scroll-overflow",
+        "@fma-ds/tone"
       ],
       "dependencies": [
         "class-variance-authority@^0.7.1",
@@ -4523,7 +4525,7 @@
           "disclosure",
           "react-aria"
         ],
-        "contentHash": "28d8dccae2d6"
+        "contentHash": "03cf7503f7e5"
       }
     },
     {

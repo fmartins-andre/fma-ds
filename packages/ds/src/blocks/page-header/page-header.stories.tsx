@@ -150,7 +150,7 @@ export const WithNavigation: Story = {
 
 /**
  * With few sections, the tabs sit beside the title, in `PageHeaderActions`,
- * and drop below it only when they don't fit. `primary` marks them as the
+ * and drop below it only when they don't fit. `solid` marks them as the
  * area's main navigation.
  */
 export const TabsBesideTheTitle: Story = {
@@ -165,7 +165,7 @@ export const TabsBesideTheTitle: Story = {
             <PageHeaderDescription>Seu plano atual e as faturas.</PageHeaderDescription>
           </PageHeaderHeading>
           <PageHeaderActions>
-            <TabNav aria-label="Seções de planos" currentHref={currentPath} variant="primary">
+            <TabNav aria-label="Seções de planos" currentHref={currentPath} variant="solid">
               <TabNavItem href="/planos">Planos</TabNavItem>
               <TabNavItem href="/planos/faturas">Faturas</TabNavItem>
             </TabNav>
