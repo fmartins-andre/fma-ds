@@ -373,7 +373,6 @@ export const Default: Story = {
   },
 };
 
-/** With `debounceMs`, the search also fires a moment after the user stops typing. */
 type Invoice = {
   number: number;
   customer: string;
@@ -552,21 +551,25 @@ export const TypedFields: Story = {
                   ))}
                 </SelectContent>
               </Select>
-              <div className="flex flex-col gap-2">
-                <FieldLabel id="issued-from">Emitida a partir de</FieldLabel>
-                <DatePicker
-                  aria-labelledby="issued-from"
-                  value={draft.issuedFrom}
-                  onChange={(issuedFrom) =>
-                    setDraft({ ...draft, issuedFrom: issuedFrom as CalendarDate | null })
-                  }
-                />
-              </div>
+              <DatePicker
+                value={draft.issuedFrom}
+                onChange={(issuedFrom) =>
+                  setDraft({ ...draft, issuedFrom: issuedFrom as CalendarDate | null })
+                }
+              >
+                <FieldLabel>Emitida a partir de</FieldLabel>
+                <InputGroup>
+                  <DateInput />
+                  <InputGroupAddon align="inline-end">
+                    <DatePickerTrigger />
+                  </InputGroupAddon>
+                </InputGroup>
+                <DatePickerContent />
+              </DatePicker>
               <TextField className="flex flex-col gap-2">
                 <FieldLabel>Valor mínimo</FieldLabel>
                 <MaskedInput
                   mask={{ type: "decimal", prefix: "R$ " }}
-                  placeholder="R$ 0,00"
                   value={draft.minTotal === null ? "" : String(draft.minTotal)}
                   onValueChange={(raw) =>
                     setDraft({ ...draft, minTotal: raw ? Number(raw) : null })
@@ -648,6 +651,7 @@ export const TypedFields: Story = {
   },
 };
 
+/** With `debounceMs`, the search also fires a moment after the user stops typing. */
 export const DebouncedSearch: Story = {
   render: function DebouncedSearchExample() {
     const [search, setSearch] = React.useState("");
