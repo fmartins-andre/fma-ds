@@ -4,6 +4,8 @@ import * as React from "react";
 import { RouterProvider } from "react-aria-components";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/core/button/button";
+import { DatePicker } from "@/core/date-picker/date-picker";
+import { Input } from "@/core/input/input";
 import {
   Select,
   SelectContent,
@@ -171,6 +173,89 @@ export const TabsBesideTheTitle: Story = {
         </PageHeaderContent>
       </PageHeader>
     );
+  },
+};
+
+/**
+ * Outline and ghost buttons and field triggers have no fill, so on a `sticky` header the
+ * content scrolls right behind them. Where the page needs it, give them one with
+ * `className="bg-card"`. A `DatePicker`'s `className` goes to its wrapper, so aim it at
+ * the input group.
+ */
+export const StickyWithFilledControls: Story = {
+  render: () => (
+    <div className="h-64 overflow-auto rounded-xl border">
+      {/* The padding sits inside the scroller, so the header sticks flush to its top. */}
+      <div className="px-4 pt-4 [--page-gutter:--spacing(4)]">
+        <PageHeader sticky>
+          <PageHeaderContent>
+            <PageHeaderHeading>
+              <PageHeaderTitle>Meus clientes</PageHeaderTitle>
+            </PageHeaderHeading>
+            <PageHeaderActions>
+              <Input aria-label="Buscar cliente" placeholder="Buscar" className="w-36 bg-card" />
+              <Select aria-label="Situação" defaultValue="ativo" className="w-36">
+                <SelectTrigger className="w-full bg-card">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem id="ativo">Ativo</SelectItem>
+                  <SelectItem id="bloqueado">Bloqueado</SelectItem>
+                </SelectContent>
+              </Select>
+              <DatePicker
+                aria-label="Cadastrado em"
+                className="*:data-[slot=input-group]:bg-card"
+              />
+              <Button variant="ghost" className="bg-card">
+                Limpar filtros
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Atualizar lista"
+                className="bg-card"
+              >
+                <RefreshCwIcon />
+              </Button>
+            </PageHeaderActions>
+          </PageHeaderContent>
+        </PageHeader>
+        <ul>
+          {[
+            "Padaria Pão Quente",
+            "Mercado Central",
+            "Farmácia São João",
+            "Oficina do Carlos",
+            "Restaurante Sabor da Serra",
+            "Papelaria Ponto Final",
+            "Açougue Boi Nobre",
+            "Floricultura Jardim",
+          ].map((name) => (
+            <li key={name} className="border-b py-3 text-sm">
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const probe = canvasElement.appendChild(document.createElement("div"));
+    probe.className = "bg-card";
+    const card = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const controls = [
+      canvas.getByRole("textbox", { name: "Buscar cliente" }),
+      canvas.getByRole("button", { name: /Situação/ }),
+      canvasElement.querySelector("[data-slot=date-picker] [data-slot=input-group]"),
+      canvas.getByRole("button", { name: "Limpar filtros" }),
+      canvas.getByRole("button", { name: "Atualizar lista" }),
+    ];
+    for (const control of controls) {
+      if (!control) throw new Error("missing control");
+      await expect(getComputedStyle(control).backgroundColor).toBe(card);
+    }
   },
 };
 
