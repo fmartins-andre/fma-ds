@@ -579,12 +579,12 @@ const surfaceBackground =
  */
 const pinnedRowState = [
   "transition-colors",
-  "[[data-hovered]>&]:bg-[color-mix(in_oklab,var(--accent)_50%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]",
+  "[[data-hovered]:not(:where([data-selected]))>&]:bg-[color-mix(in_oklab,var(--accent)_50%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]",
   "[[data-row-pinned]>&]:bg-[color-mix(in_oklab,var(--muted)_40%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]",
   "[[data-selected]>&]:bg-[var(--accent)] [[data-drop-target]>&]:bg-[var(--accent)]",
 ];
 const pinnedStripedRow =
-  "[[data-slot=data-grid-table]_tbody>tr:nth-child(odd)>&]:bg-[color-mix(in_oklab,var(--muted)_30%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]";
+  "[:where([data-slot=data-grid-table]_tbody>tr:nth-child(odd))>&]:bg-[color-mix(in_oklab,var(--muted)_30%,var(--data-grid-surface,var(--data-grid-card-surface,var(--background))))]";
 
 type DataGridTableProps<TData extends RowData = RowData> = {
   "aria-label"?: string;
@@ -1033,7 +1033,7 @@ function DataGridTable<TData extends RowData = RowData>({
                 className={cn(
                   rowClassName(layout, isVirtualized),
                   onRowClick && "cursor-pointer",
-                  "data-row-pinned:bg-muted/40",
+                  "data-row-pinned:not-data-selected:bg-muted/40",
                   classNames.bodyRow,
                 )}
               >
@@ -1183,13 +1183,15 @@ function DataGridTable<TData extends RowData = RowData>({
   );
 }
 
+// `data-selected` is a `:where()` variant (no specificity): every other row color has
+// to step aside for it, or it wins over the selection.
 // Native table rows can't draw borders (border-separate), so cells do. A
 // virtualized table renders positioned divs instead: the row draws the border
 // and cells center their content with flex.
 function rowClassName(layout: DataGridLayout, isVirtualized?: boolean) {
   return cn(
-    "outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset data-hovered:bg-accent/50 data-selected:bg-accent data-selected:text-accent-foreground data-dragging:opacity-50 data-drop-target:bg-accent",
-    layout.stripped && "odd:bg-muted/30",
+    "outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset data-hovered:not-data-selected:bg-accent/50 data-selected:bg-accent data-selected:text-accent-foreground data-dragging:opacity-50 data-drop-target:bg-accent",
+    layout.stripped && "odd:not-data-selected:bg-muted/30",
     isVirtualized && layout.rowRounded && "rounded-lg",
     // Virtualized rows are zero-height boxes (cells are positioned), so this
     // border draws at each row's top: skip the first body row (rowindex 2,
@@ -1677,7 +1679,11 @@ function DataGridColumnHeader<TData extends RowData, TValue extends CellData>({
           <span className="truncate">{label}</span>
           {status}
         </Button>
-        <DropdownMenu aria-label={labels.columnMenu(label)} className="w-44" onAction={onAction}>
+        <DropdownMenu
+          aria-label={labels.columnMenu(label)}
+          className="min-w-44"
+          onAction={onAction}
+        >
           {canSort && (
             <DropdownMenuGroup aria-label={labels.sort}>
               <DropdownMenuItem id="asc" textValue={labels.sortAscending}>

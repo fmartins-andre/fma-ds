@@ -1107,7 +1107,7 @@
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context Menu",
-      "description": "A menu that opens on right-click (or long-press on touch) instead of a regular trigger click. Supports nested submenus, separators, and keyboard shortcut display.",
+      "description": "A menu that opens on right-click (or long-press on touch) instead of a regular trigger click. Supports nested submenus, separators, and keyboard shortcut display. The menu is as wide as its items, whatever the size of the trigger region.",
       "author": "@fma-ds/ds",
       "categories": [
         "overlay"
@@ -1139,7 +1139,7 @@
           "context-menu",
           "nova"
         ],
-        "contentHash": "f7858741efea"
+        "contentHash": "03e4732b342e"
       }
     },
     {
@@ -1295,7 +1295,7 @@
           "tanstack",
           "react-aria"
         ],
-        "contentHash": "9a054a66934b"
+        "contentHash": "1a63b57b0421"
       }
     },
     {
@@ -1658,7 +1658,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
-      "description": "A menu of actions or options triggered by clicking a button. Supports nested submenus, separators, labels, and a shortcut-display slot for each item.",
+      "description": "A menu of actions or options triggered by clicking a button. Supports nested submenus, separators, labels, and a shortcut-display slot for each item. The menu is as wide as its items and never narrower than its trigger; a `className` width below the trigger's needs a `min-w-*` too.",
       "author": "@fma-ds/ds",
       "categories": [
         "overlay"
@@ -1688,7 +1688,7 @@
           "menu",
           "overlay"
         ],
-        "contentHash": "2ebdab173a76"
+        "contentHash": "817760c862ce"
       }
     },
     {
@@ -4485,7 +4485,7 @@
           "table",
           "react-aria"
         ],
-        "contentHash": "d259b727adf3"
+        "contentHash": "196539578118"
       }
     },
     {

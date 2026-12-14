@@ -4,6 +4,6 @@
   "status": "stable",
   "source": "customized",
   "origin": "shadcn/ui, style: aria-nova (base: react-aria-components). The trigger region must call usePress() — wrap a plain element in react-aria-components' Pressable if it doesn't already.",
-  "description": "A menu that opens on right-click (or long-press on touch) instead of a regular trigger click. Supports nested submenus, separators, and keyboard shortcut display.",
+  "description": "A menu that opens on right-click (or long-press on touch) instead of a regular trigger click. Supports nested submenus, separators, and keyboard shortcut display. The menu is as wide as its items, whatever the size of the trigger region.",
   "tags": ["react-aria", "menu", "context-menu", "nova"]
 }
