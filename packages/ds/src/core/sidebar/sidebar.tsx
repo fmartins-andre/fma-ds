@@ -18,8 +18,7 @@ import { Skeleton } from "@/core/skeleton/skeleton";
 import { Tooltip, TooltipTrigger } from "@/core/tooltip/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { type DictionaryNamespace, useFmaMessages } from "@/lib/i18n/i18n";
-import { type Tone, toneVariants } from "@/lib/tone";
-import { type SpotlightProps, spotlightAttr } from "@/styles/spotlight/spotlight-props";
+import { spotlightAttr } from "@/styles/spotlight/spotlight-props";
 
 type SidebarConfig = {
   labels: {
@@ -163,30 +162,27 @@ function SidebarProvider({
   );
 }
 
-/**
- * `spotlight` fills the panel in the sidebar's own colors, or in `tone` (`spotlight="soft"`, the
- * tone's light tint, needs one: the sidebar's own colors have no soft tint).
- */
-type SidebarSpotlightProps =
-  | {
-      spotlight?: Exclude<SpotlightProps["spotlight"], "soft">;
-      /** Color of the `spotlight` fill; the sidebar's own colors when omitted. */
-      tone?: Tone;
-    }
-  | { spotlight: "soft"; tone: Tone };
+/** Where the sidebar's spotlight gradient ends: `--sidebar-primary` or the global `--primary`. */
+type SidebarSpotlightTone = "sidebar-primary" | "primary";
 
-/**
- * Vertical spotlight: the sidebar's own colors unless a `tone` is given (set on the panel as the
- * spotlight locals, so no fake `--tone` leaks into the menu buttons).
- */
-function spotlightClassName(tone?: Tone) {
+type SidebarSpotlightProps = {
+  /** Fills the panel, in the sidebar's own colors, when the theme asks for it (`spotlight.fill`). */
+  spotlight?: boolean;
+  /** Moves the gradient's far end toward this color instead of black or white. */
+  tone?: SidebarSpotlightTone;
+};
+
+const SPOTLIGHT_POLE = {
+  "sidebar-primary": "[--spotlight-pole:var(--sidebar-primary)]",
+  primary: "[--spotlight-pole:var(--primary)]",
+} as const satisfies Record<SidebarSpotlightTone, string>;
+
+/** Vertical spotlight in the sidebar's own colors; a `tone` only changes where the gradient ends. */
+function spotlightClassName(tone?: SidebarSpotlightTone) {
   return cn(
-    // With a tone, its soft tint mixes over the sidebar, not the card's gray.
-    tone
-      ? [toneVariants[tone], "[--tone-base:var(--sidebar)]"]
-      : "[--spotlight-tone:var(--sidebar)] [--spotlight-tone-foreground:var(--sidebar-foreground)]",
-    // The far end always moves toward black or white, whatever the variant.
-    "[--spotlight-pole:var(--spotlight-shade)]",
+    "[--spotlight-tone:var(--sidebar)] [--spotlight-tone-foreground:var(--sidebar-foreground)]",
+    // Without a tone, the far end moves toward black or white, whatever the variant.
+    tone ? SPOTLIGHT_POLE[tone] : "[--spotlight-pole:var(--spotlight-shade)]",
     // Vertical: the shaded end at the bottom, where a header's is on the right. The texture fades
     // upward, away from the menu.
     "[--spotlight-angle:180deg] [--spotlight-fade:linear-gradient(to_top,black,transparent_75%)]",

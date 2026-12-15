@@ -81,6 +81,15 @@ export const showcase = {
     description: "The theme fills these headers; each picks its own tone.",
     body: "Content below the header.",
   },
+  statSpotlight: {
+    title: "Stat cards",
+    description: "The theme fills them too, in the tone picked here.",
+    tone: "Stat card tone",
+    solid: "Solid",
+    soft: "Soft",
+    ghost: "Ghost",
+    note: "Compared with last month",
+  },
   chart: { title: "Chart colors" },
   surfaces: { title: "Shadows & radius" },
   badges: {
@@ -160,6 +169,12 @@ export const showcase = {
     sidebar: "Sidebar",
     floating: "Floating",
     inset: "Inset",
+    tone: "Sidebar tone",
+    tones: {
+      shade: "Black or white",
+      "sidebar-primary": "Sidebar primary",
+      primary: "Global primary",
+    },
     platform: "Platform",
     home: "Home",
     models: "Models",

@@ -203,14 +203,15 @@ export const ShouldKeepWideContentInsideTheInset: Story = {
 };
 
 /**
- * `spotlight` fills the panel when the theme asks for it (`spotlight.fill`): in the sidebar's own
- * colors by default, or in a `tone`, fading the texture toward the top.
+ * `spotlight` fills the panel when the theme asks for it (`spotlight.fill`), in the sidebar's own
+ * colors, fading the texture toward the top. `tone` (`sidebar-primary` or `primary`, the global one)
+ * only moves the gradient's far end toward that color, instead of black or white.
  */
 export const Spotlight: Story = {
   decorators: [withSpotlightTheme],
   render: () => (
     <div className="flex h-96 gap-4">
-      {([undefined, "brand"] as const).map((tone) => (
+      {([undefined, "sidebar-primary", "primary"] as const).map((tone) => (
         <SidebarProvider
           key={tone ?? "default"}
           className="relative h-96 min-h-0 w-64 overflow-hidden"
@@ -238,63 +239,40 @@ export const Spotlight: Story = {
     </div>
   ),
   play: async () => {
-    const inner = document.querySelectorAll<HTMLElement>("[data-slot=sidebar-inner]");
-    await expect(inner).toHaveLength(2);
+    const inner = [...document.querySelectorAll<HTMLElement>("[data-slot=sidebar-inner]")];
+    await expect(inner).toHaveLength(3);
+    const root = getComputedStyle(document.documentElement);
+    const local = (el: HTMLElement, name: string) =>
+      resolveColor(getComputedStyle(el).getPropertyValue(name));
     for (const el of inner) {
-      await expect(el).toHaveAttribute("data-spotlight");
+      await expect(el).toHaveAttribute("data-spotlight", "");
       await expect(isTransparentImage(getComputedStyle(el).backgroundImage)).toBe(false);
+      // The tone never paints the panel: it starts in the sidebar's colors, with its ink.
+      await expect(local(el, "--spotlight-tone")).toBe(
+        resolveColor(root.getPropertyValue("--sidebar")),
+      );
+      await expect(resolveColor(getComputedStyle(el).color)).toBe(
+        resolveColor(root.getPropertyValue("--sidebar-foreground")),
+      );
     }
-    // Without a tone the fill is the sidebar's own color; with one, it is the tone's.
-    await expect(resolveColor(getComputedStyle(inner[0]).color)).toBe(
-      resolveColor(
-        getComputedStyle(document.documentElement).getPropertyValue("--sidebar-foreground"),
-      ),
+    const [own, sidebarPrimary, primary] = inner as [HTMLElement, HTMLElement, HTMLElement];
+    // Only the far end moves: toward black or white, the sidebar's primary or the global one.
+    await expect(local(own, "--spotlight-pole")).toBe(local(own, "--spotlight-shade"));
+    await expect(local(sidebarPrimary, "--spotlight-pole")).toBe(
+      resolveColor(root.getPropertyValue("--sidebar-primary")),
     );
-    await expect(resolveColor(getComputedStyle(inner[1]).color)).not.toBe(
-      resolveColor(getComputedStyle(inner[0]).color),
+    await expect(local(primary, "--spotlight-pole")).toBe(
+      resolveColor(root.getPropertyValue("--primary")),
     );
   },
 };
 
-// @ts-expect-error `spotlight="soft"` needs a `tone`: the sidebar's own colors have no soft tint.
-const softWithoutTone = () => <Sidebar spotlight="soft" />;
-void softWithoutTone;
-
-/**
- * `spotlight="soft"` with a `tone` fills the panel with the tone's light tint, mixed over the
- * sidebar's background; its gradient still ends toward black or white.
- */
-export const Soft: Story = {
-  decorators: [withSpotlightTheme],
-  render: () => (
-    <SidebarProvider className="relative h-96 min-h-0 w-64 overflow-hidden">
-      <Sidebar spotlight="soft" tone="primary" className="absolute">
-        <SidebarHeader>fma-ds</SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton isActive>
-                    <HomeIcon />
-                    <span>Home</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-    </SidebarProvider>
-  ),
-  play: async () => {
-    const inner = document.querySelector<HTMLElement>("[data-slot=sidebar-inner]");
-    if (!inner) throw new Error();
-    await expect(inner).toHaveAttribute("data-spotlight", "soft");
-    await expect(isTransparentImage(getComputedStyle(inner).backgroundImage)).toBe(false);
-  },
-};
+// @ts-expect-error The sidebar has no soft spotlight: its tone only moves the gradient's end.
+const soft = () => <Sidebar spotlight="soft" tone="primary" />;
+// @ts-expect-error The gradient's end goes toward `sidebar-primary` or `primary` only.
+const success = () => <Sidebar spotlight tone="success" />;
+void soft;
+void success;
 
 /** Without a spotlight fill in the theme, `spotlight` changes nothing about the panel. */
 export const ShouldNotChangeWithoutFill: Story = {

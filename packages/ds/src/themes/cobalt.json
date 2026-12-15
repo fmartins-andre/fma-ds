@@ -4,15 +4,10 @@
   "description": "Deep blue primary and sidebar, green brand, Inter and 0.5rem corners.",
   "source": "original",
   "tags": ["blue", "green", "sans"],
-  "fonts": {
-    "sans": "Inter, sans-serif"
-  },
+  "fonts": { "sans": "Inter, sans-serif" },
   "radius": "0.5rem",
   "iconMix": "51%",
-  "inputMix": {
-    "light": "10%",
-    "dark": "30%"
-  },
+  "inputMix": { "light": "10%", "dark": "30%" },
   "light": {
     "background": "oklch(0.985 0.002 247.839)",
     "foreground": "oklch(0.22 0.02 242.347)",
@@ -110,5 +105,13 @@
     "sidebar-accent-foreground": "oklch(0.95 0.008 242.3)",
     "sidebar-border": "oklch(0.46 0.065 245.492)",
     "sidebar-ring": "oklch(0.68 0.12 245.492)"
+  },
+  "spotlight": {
+    "fill": "gradient",
+    "sidebar": { "gradientMix": "15%", "textureOpacity": 0.9 },
+    "texture": "dots",
+    "textureRotate": 25,
+    "gradientMix": "20%",
+    "textureOpacity": { "light": 1.2, "dark": 1.5 }
   }
 }

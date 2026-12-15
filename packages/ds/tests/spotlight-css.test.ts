@@ -94,6 +94,7 @@ describe("spotlight css", () => {
     expect(Object.keys((item.css as Record<string, object>)["@layer components"])).toEqual([
       "[data-spotlight]",
       '[data-spotlight="soft"]',
+      '[data-spotlight="ghost"]',
       "[data-spotlight]::after",
       "@supports (color: oklch(from red l c h))",
     ]);

@@ -130,7 +130,8 @@ function Dialog({
 /**
  * `spotlight` fills the header in `tone` (`primary` by default) when the theme asks for it, flush
  * with the dialog's top and sides when it is the first child; `spotlight="soft"` uses the tone's
- * light tint instead of its full color. Without a fill, nothing changes.
+ * light tint instead of its full color, and `spotlight="ghost"` keeps the dialog's background with
+ * the gradient ending on that tint. Without a fill, nothing changes.
  */
 function DialogHeader({
   className,

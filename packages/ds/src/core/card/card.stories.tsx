@@ -359,7 +359,56 @@ export const Soft: Story = {
 };
 
 /**
- * Every tone in both variants, plus a bare `data-spotlight="soft"` with no tone class (it falls
+ * `spotlight="ghost"` keeps the card's own background: the theme's gradient ends on the tone's
+ * soft tint, and the text and texture take the tone's in-tone color.
+ */
+export const Ghost: Story = {
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <div className="flex gap-4">
+      <Card {...args} className="w-72">
+        <CardHeader spotlight="ghost" tone="info">
+          <CardTitle>New release</CardTitle>
+          <CardDescription>Version 2.4 is out</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">Card content goes here.</p>
+        </CardContent>
+      </Card>
+      <Card {...args} className="w-72">
+        <CardHeader spotlight="ghost" tone="success">
+          <CardTitle>Deploy finished</CardTitle>
+          <CardDescription>All checks passed</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">Card content goes here.</p>
+        </CardContent>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const header = canvasElement.querySelector<HTMLElement>("[data-slot=card-header]");
+    if (!header) throw new Error();
+    await expect(header).toHaveAttribute("data-spotlight", "ghost");
+    const probe = document.createElement("span");
+    probe.style.color = "var(--tone-text)";
+    header.append(probe);
+    const toneText = getComputedStyle(probe).color;
+    probe.style.color = "var(--tone-soft)";
+    const toneSoft = getComputedStyle(probe).color;
+    probe.remove();
+    const style = getComputedStyle(header);
+    await expect(resolveColor(style.color)).toBe(resolveColor(toneText));
+    // Gradient from, mid, to, then the flat layer twice: only the far end paints, the soft tint.
+    const stops = style.backgroundImage.match(/(oklab|oklch|rgba?|color)\([^)]*\)/g) ?? [];
+    await expect(stops).toHaveLength(5);
+    for (const i of [0, 1, 3, 4]) await expect(isTransparentImage(stops[i] ?? "")).toBe(true);
+    await expect(resolveColor(stops[2] ?? "")).toBe(resolveColor(toneSoft));
+  },
+};
+
+/**
+ * Every tone in every variant, plus a bare `data-spotlight="soft"` with no tone class (it falls
  * back to the solid look), for checking the theme by eye in light and dark.
  */
 export const SpotlightMatrix: Story = {
@@ -367,7 +416,7 @@ export const SpotlightMatrix: Story = {
   decorators: [withSpotlightTheme],
   render: (args) => (
     <div className="grid gap-4">
-      {(["solid", "soft"] as const).map((variant) => (
+      {(["solid", "soft", "ghost"] as const).map((variant) => (
         <div key={variant} className="grid grid-cols-4 gap-4">
           {TONES.map((tone) => (
             <Card key={tone} {...args}>

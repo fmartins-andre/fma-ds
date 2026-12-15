@@ -1,6 +1,6 @@
 /*
  * data-spotlight: the component picks the tone (a tone.ts class) and the variant (the attribute's
- * value: "soft", anything else is solid); the theme picks the fill (spotlight.fill, through
+ * value: "soft", "ghost", anything else is solid); the theme picks the fill (spotlight.fill, through
  * --spotlight-on and --spotlight-gradient) and the texture. Without --spotlight-on every value
  * below equals "off": the fill is transparent over whatever the element already paints and the
  * texture layer is invisible. Read the spotlight variables only with raw var() here, never through
@@ -92,6 +92,16 @@
       var(--tone-foreground, var(--primary-foreground))
     );
     --spotlight-pole: var(--tone, var(--spotlight-shade));
+  }
+
+  /*
+   * Ghost: the element's own background (a transparent surface), its in-tone text, the gradient
+   * ending on the tone's soft color. Without a tone class it ends on primary, never empty.
+   */
+  [data-spotlight="ghost"] {
+    --spotlight-tone: transparent;
+    --spotlight-tone-foreground: var(--tone-text, var(--primary-text));
+    --spotlight-gradient-to: var(--tone-soft, var(--primary));
   }
 
   [data-spotlight]::after {

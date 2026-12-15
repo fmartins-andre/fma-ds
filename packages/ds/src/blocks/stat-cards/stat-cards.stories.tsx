@@ -27,7 +27,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/core/dialog/dialog";
-import { resolveColor } from "../../../.storybook/color-helpers";
+import { TONES } from "@/lib/tone";
+import { isTransparentImage, resolveColor } from "../../../.storybook/color-helpers";
 import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import meta from "./meta.json";
 import {
@@ -187,6 +188,35 @@ function colorOf(value: string) {
   return color;
 }
 
+/** Every standard tone tints the icon (`--stat-icon`) and the value (the tone's `-text`). */
+export const ShouldTakeEveryTone: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <StatGrid i18n={ptBR}>
+      {TONES.map((tone) => (
+        <StatCard key={tone} tone={tone}>
+          <StatLabel>{tone}</StatLabel>
+          <StatValue>42</StatValue>
+        </StatCard>
+      ))}
+    </StatGrid>
+  ),
+  play: async ({ canvas }) => {
+    for (const tone of TONES) {
+      const stat = canvas.getByText(tone).closest<HTMLElement>("[data-slot=stat-card]");
+      const value = stat?.querySelector("[data-slot=stat-value]");
+      if (!stat || !value) throw new Error(tone);
+      await expect(resolveColor(getComputedStyle(stat).getPropertyValue("--stat-icon"))).toBe(
+        colorOf(`var(--${tone})`),
+      );
+      // The neutral value stays as gray as its icon: its -text is the page's foreground.
+      await expect(resolveColor(getComputedStyle(value).color)).toBe(
+        colorOf(tone === "neutral" ? "var(--neutral)" : `var(--${tone}-text)`),
+      );
+    }
+  },
+};
+
 /**
  * `spotlight` fills the card in its tone when the theme asks for it (`spotlight.fill`); the label,
  * value and icon follow the tone's foreground.
@@ -294,7 +324,7 @@ export const SoftSpotlight: Story = {
           <BanIcon />
         </StatIcon>
       </StatCardToggle>
-      <StatCardToggle id="cancelado" tone="muted" spotlight="soft">
+      <StatCardToggle id="cancelado" tone="neutral" spotlight="soft">
         <StatLabel>Cancelados</StatLabel>
         <StatValue>{count("cancelado")}</StatValue>
         <StatIcon>
@@ -313,6 +343,52 @@ export const SoftSpotlight: Story = {
     await expect(resolveColor(getComputedStyle(canvas.getByText("Ativos")).color)).toBe(
       colorOf("var(--success-text)"),
     );
+  },
+};
+
+/**
+ * `spotlight="ghost"`: the card keeps its own background, and the theme's gradient ends on the
+ * tone's light tint. Its icon sits on a tile in the page's color; a `soft` card keeps the soft tile.
+ */
+export const GhostSpotlight: Story = {
+  decorators: [withSpotlightTheme],
+  render: () => (
+    <StatGrid className="max-w-4xl sm:grid-cols-3">
+      <StatCard tone="success" spotlight="ghost" data-testid="ghost">
+        <StatLabel>Ativos</StatLabel>
+        <StatValue>{count("ativo")}</StatValue>
+        <StatIcon data-testid="tile-ghost">
+          <CircleCheckIcon />
+        </StatIcon>
+      </StatCard>
+      <StatCard tone="success" spotlight="soft">
+        <StatLabel>Ativos</StatLabel>
+        <StatValue>{count("ativo")}</StatValue>
+        <StatIcon data-testid="tile-soft">
+          <CircleCheckIcon />
+        </StatIcon>
+      </StatCard>
+      <StatCard tone="success" data-testid="plain">
+        <StatLabel>Ativos</StatLabel>
+        <StatValue>{count("ativo")}</StatValue>
+        <StatIcon data-testid="tile-plain">
+          <CircleCheckIcon />
+        </StatIcon>
+      </StatCard>
+    </StatGrid>
+  ),
+  play: async ({ canvas }) => {
+    const style = (id: string) => getComputedStyle(canvas.getByTestId(id));
+    await expect(canvas.getByTestId("ghost")).toHaveAttribute("data-spotlight", "ghost");
+    await expect(isTransparentImage(style("ghost").backgroundImage)).toBe(false);
+    await expect(style("ghost").backgroundColor).toBe(style("plain").backgroundColor);
+    await expect(style("tile-soft").backgroundColor).toBe(style("tile-plain").backgroundColor);
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--tone-base, var(--background))";
+    canvas.getByTestId("ghost").append(probe);
+    const page = resolveColor(getComputedStyle(probe).backgroundColor);
+    probe.remove();
+    await expect(resolveColor(style("tile-ghost").backgroundColor)).toBe(page);
   },
 };
 
@@ -382,7 +458,7 @@ export const LoadingAndUnavailable: Story = {
               <FileBadgeIcon />
             </StatIcon>
           </StatCard>
-          <StatCard tone="muted">
+          <StatCard tone="neutral">
             <StatLabel>Clientes no limite</StatLabel>
             <StatValue isLoading={isLoading} isUnavailable>
               0
@@ -468,7 +544,7 @@ export const FilterSingle: Story = {
               <BanIcon />
             </StatIcon>
           </StatCardToggle>
-          <StatCardToggle id="cancelado" tone="muted">
+          <StatCardToggle id="cancelado" tone="neutral">
             <StatLabel>Cancelados</StatLabel>
             <StatValue>{count("cancelado")}</StatValue>
             <StatIcon>
@@ -541,7 +617,7 @@ export const FilterMultiple: Story = {
               <BanIcon />
             </StatIcon>
           </StatCardToggle>
-          <StatCardToggle id="cancelado" tone="muted">
+          <StatCardToggle id="cancelado" tone="neutral">
             <StatLabel>Cancelados</StatLabel>
             <StatValue>{count("cancelado")}</StatValue>
             <StatIcon>

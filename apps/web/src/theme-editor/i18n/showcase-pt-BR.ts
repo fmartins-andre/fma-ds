@@ -83,6 +83,15 @@ export const showcasePtBR = {
     description: "O tema preenche estes cabeçalhos; cada um escolhe o próprio tom.",
     body: "Conteúdo abaixo do cabeçalho.",
   },
+  statSpotlight: {
+    title: "Stat cards",
+    description: "O tema também os preenche, no tom escolhido aqui.",
+    tone: "Tom dos stat cards",
+    solid: "Sólido",
+    soft: "Soft",
+    ghost: "Ghost",
+    note: "Em relação ao mês passado",
+  },
   chart: { title: "Cores de gráfico" },
   surfaces: { title: "Sombras e raio" },
   badges: {
@@ -162,6 +171,12 @@ export const showcasePtBR = {
     sidebar: "Barra lateral",
     floating: "Flutuante",
     inset: "Embutida",
+    tone: "Tom da sidebar",
+    tones: {
+      shade: "Preto ou branco",
+      "sidebar-primary": "Primária da sidebar",
+      primary: "Primária global",
+    },
     platform: "Plataforma",
     home: "Início",
     models: "Modelos",

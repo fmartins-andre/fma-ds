@@ -612,7 +612,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A container for grouping related content, with header, title, description, action, content, and footer slots. Supports a compact size=\"sm\" variant.\n\n`CardContent bleed` drops the content's side padding, so a table, a list or an image spans the card's edges; `bleed=\"end\"`, for content that closes the card, also drops the card's bottom padding, like a `CardFooter` does. `CardHeader sticky` and `CardFooter sticky` stay at the top and bottom of the screen while a long card scrolls, on an opaque surface; the header stops below `--sticky-edge` (the page's sticky bars, which `AppShellMain` sets). The card clips its corners with `overflow: clip`, which doesn't make it a scroll container, so they stick to the page.\n\n`CardHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the card's top and sides; without a fill it changes nothing. `spotlight=\"soft\"` uses the tone's light tint and in-tone text instead of its full color (`true` and `\"solid\"` are the same).",
+      "description": "A container for grouping related content, with header, title, description, action, content, and footer slots. Supports a compact size=\"sm\" variant.\n\n`CardContent bleed` drops the content's side padding, so a table, a list or an image spans the card's edges; `bleed=\"end\"`, for content that closes the card, also drops the card's bottom padding, like a `CardFooter` does. `CardHeader sticky` and `CardFooter sticky` stay at the top and bottom of the screen while a long card scrolls, on an opaque surface; the header stops below `--sticky-edge` (the page's sticky bars, which `AppShellMain` sets). The card clips its corners with `overflow: clip`, which doesn't make it a scroll container, so they stick to the page.\n\n`CardHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the card's top and sides; without a fill it changes nothing. `spotlight=\"soft\"` uses the tone's light tint and in-tone text instead of its full color, and `spotlight=\"ghost\"` keeps the surface's own background, with the in-tone text and the gradient ending on the light tint (`true` and `\"solid\"` are the same).",
       "author": "@fma-ds/ds",
       "categories": [
         "layout"
@@ -1556,7 +1556,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "A modal window layered over the page, requiring explicit action (or Escape) to dismiss. Pair with react-aria-components' DialogTrigger to wire up the trigger and open state.\n\nChildren can be a function of `{ close }`, to close the dialog when an action finishes.\n\n`DialogFooter sticky` keeps the footer at the bottom while a long dialog scrolls, flush with the dialog's edge and on an opaque surface.\n\n`DialogHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the dialog's top and sides; without a fill it changes nothing. `spotlight=\"soft\"` uses the tone's light tint and in-tone text instead of its full color (`true` and `\"solid\"` are the same).",
+      "description": "A modal window layered over the page, requiring explicit action (or Escape) to dismiss. Pair with react-aria-components' DialogTrigger to wire up the trigger and open state.\n\nChildren can be a function of `{ close }`, to close the dialog when an action finishes.\n\n`DialogFooter sticky` keeps the footer at the bottom while a long dialog scrolls, flush with the dialog's edge and on an opaque surface.\n\n`DialogHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the dialog's top and sides; without a fill it changes nothing. `spotlight=\"soft\"` uses the tone's light tint and in-tone text instead of its full color, and `spotlight=\"ghost\"` keeps the surface's own background, with the in-tone text and the gradient ending on the light tint (`true` and `\"solid\"` are the same).",
       "author": "@fma-ds/ds",
       "categories": [
         "overlay"
@@ -1588,7 +1588,7 @@
           "modal",
           "overlay"
         ],
-        "contentHash": "2975c7f9ad1d"
+        "contentHash": "866588c23532"
       }
     },
     {
@@ -4066,7 +4066,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
-      "description": "A collapsible application sidebar with a mobile drawer fallback, a Cmd/Ctrl+B keyboard shortcut, and composable header/content/footer/menu slots.\n\n`isInactive` on `SidebarMenuButton` and `SidebarMenuSubButton` keeps an item visible and focusable, but it goes nowhere.\n\n`spotlight` fills the panel when the theme asks for it (`spotlight.fill`), in the sidebar's own colors or in a `tone`. `spotlight=\"soft\"`, the tone's light tint, needs a `tone`.",
+      "description": "A collapsible application sidebar with a mobile drawer fallback, a Cmd/Ctrl+B keyboard shortcut, and composable header/content/footer/menu slots.\n\n`isInactive` on `SidebarMenuButton` and `SidebarMenuSubButton` keeps an item visible and focusable, but it goes nowhere.\n\n`spotlight` fills the panel when the theme asks for it (`spotlight.fill`), in the sidebar's own colors. `tone` (`sidebar-primary` or `primary`, the global one) only moves the gradient's far end toward that color, instead of black or white.",
       "author": "@fma-ds/ds",
       "categories": [
         "navigation"
@@ -4087,7 +4087,6 @@
         "@fma-ds/tooltip",
         "@fma-ds/use-mobile",
         "@fma-ds/i18n",
-        "@fma-ds/tone",
         "@fma-ds/spotlight"
       ],
       "dependencies": [
@@ -4105,7 +4104,7 @@
           "layout",
           "react-aria"
         ],
-        "contentHash": "8c39185d352c"
+        "contentHash": "eb870ef79d37"
       }
     },
     {
@@ -4279,7 +4278,7 @@
       "name": "spotlight",
       "type": "registry:style",
       "title": "Spotlight",
-      "description": "CSS for the data-spotlight attribute: a surface gets a flat fill or a gradient, and a texture, when the theme asks for it (spotlight.fill and spotlight.texture); with the theme off nothing changes. The tone comes from tone.ts (a tone class on the element, otherwise primary); the attribute's value picks the variant: data-spotlight=\"soft\" paints the tone's light tint with its in-tone text (it needs a tone class), any other value the full tone. The gradient ends toward the other variant (spotlight.gradientMix, 25% by default).",
+      "description": "CSS for the data-spotlight attribute: a surface gets a flat fill or a gradient, and a texture, when the theme asks for it (spotlight.fill and spotlight.texture); with the theme off nothing changes. The tone comes from tone.ts (a tone class on the element, otherwise primary); the attribute's value picks the variant: data-spotlight=\"soft\" paints the tone's light tint with its in-tone text (it needs a tone class), data-spotlight=\"ghost\" keeps the element's own background with the in-tone text and the gradient ending on the light tint, any other value the full tone. The gradient ends toward the other variant (spotlight.gradientMix, 25% by default).",
       "author": "@fma-ds/ds",
       "categories": [
         "style"
@@ -4301,6 +4300,11 @@
             "--spotlight-tone": "var(--tone-soft, var(--tone, var(--primary)))",
             "--spotlight-tone-foreground": "var(\n      --tone-text,\n      var(--tone-foreground, var(--primary-foreground))\n    )",
             "--spotlight-pole": "var(--tone, var(--spotlight-shade))"
+          },
+          "[data-spotlight=\"ghost\"]": {
+            "--spotlight-tone": "transparent",
+            "--spotlight-tone-foreground": "var(--tone-text, var(--primary-text))",
+            "--spotlight-gradient-to": "var(--tone-soft, var(--primary))"
           },
           "[data-spotlight]::after": {
             "content": "\"\"",
@@ -4345,14 +4349,14 @@
           "gradient",
           "theme"
         ],
-        "contentHash": "370380ec5169"
+        "contentHash": "80cd013da0ce"
       }
     },
     {
       "name": "stat-cards",
       "type": "registry:block",
       "title": "Stat Cards",
-      "description": "Totals above a list or on a dashboard: figures on their own or on cards that are static, pressable, links or filters.\n\n### `Stat`\n\nA label (`StatLabel`), a value (`StatValue`, formatted by the app, with `isLoading` and `isUnavailable` states), an optional `StatIcon` (a `soft` `IconTile`) and a `StatDescription`.\n\n- **`tone`**: `default`, `success`, `warning`, `info`, `destructive` or `muted`; tints the icon and the value. The tone's color is also in `--stat-icon`, for a stripe of your own (`border-s-4 border-s-(--stat-icon)`).\n- **`size=\"lg\"`**: enlarges the value.\n- **`iconPlacement`**: `end` (default) or `start`; `start` puts the `StatIcon` before the label and lines the description up with it.\n\nOn its own, `Stat` has no surface, for several figures inside one card.\n\n### Cards\n\n- **`StatCard`**: static.\n- **`StatCardButton`**: runs `onPress`, or opens a dialog as the child of a `DialogTrigger`.\n- **`StatCardLink`**: navigates, e.g. to the list already filtered.\n- **`StatCardToggle`**: the selectable cards of a `StatCardGroup`, a react-aria `ToggleButtonGroup` that filters a list. `selectionMode=\"single\"` behaves like radios and `\"multiple\"` like checkboxes, controlled by `selectedKeys`/`onSelectionChange` so it maps to a search param.\n\nEvery card takes **`spotlight`**: the theme's spotlight fill (`spotlight.fill`) in the stat's tone (`default` paints `primary`, `muted` paints `neutral`), with its gradient and texture; `spotlight=\"soft\"` is a light tint of the tone, for a card that still reads as a normal card. The label, value, description and icon follow the fill's text color, and hover, press and selection stay visible over it.\n\n`StatGrid` and `StatCardGroup` lay cards out in as many columns as fit, and their `i18n.labels` reach every value inside.",
+      "description": "Totals above a list or on a dashboard: figures on their own or on cards that are static, pressable, links or filters.\n\n### `Stat`\n\nA label (`StatLabel`), a value (`StatValue`, formatted by the app, with `isLoading` and `isUnavailable` states), an optional `StatIcon` (a `soft` `IconTile`) and a `StatDescription`.\n\n- **`tone`**: any of the seven tones (`brand`, `primary`, `neutral`, `success`, `warning`, `info`, `destructive`); tints the icon and the value (its `-text`; `neutral` stays gray). Without one, the icon is `primary` and the value takes the page's text. The tone's color is also in `--stat-icon`, for a stripe of your own (`border-s-4 border-s-(--stat-icon)`).\n- **`size=\"lg\"`**: enlarges the value.\n- **`iconPlacement`**: `end` (default) or `start`; `start` puts the `StatIcon` before the label and lines the description up with it.\n\nOn its own, `Stat` has no surface, for several figures inside one card.\n\n### Cards\n\n- **`StatCard`**: static.\n- **`StatCardButton`**: runs `onPress`, or opens a dialog as the child of a `DialogTrigger`.\n- **`StatCardLink`**: navigates, e.g. to the list already filtered.\n- **`StatCardToggle`**: the selectable cards of a `StatCardGroup`, a react-aria `ToggleButtonGroup` that filters a list. `selectionMode=\"single\"` behaves like radios and `\"multiple\"` like checkboxes, controlled by `selectedKeys`/`onSelectionChange` so it maps to a search param.\n\nEvery card takes **`spotlight`**: the theme's spotlight fill (`spotlight.fill`) in the stat's tone (`primary` without one), with its gradient and texture; `spotlight=\"soft\"` is a light tint of the tone, for a card that still reads as a normal card, and `spotlight=\"ghost\"` keeps the card's background, with the in-tone text and the gradient ending on that tint. The label, value, description and icon follow the fill's text color, and hover, press and selection stay visible over it.\n\n`StatGrid` and `StatCardGroup` lay cards out in as many columns as fit, and their `i18n.labels` reach every value inside.",
       "author": "@fma-ds/ds",
       "categories": [
         "blocks"
@@ -4387,7 +4391,7 @@
           "totals",
           "filters"
         ],
-        "contentHash": "761859370efe"
+        "contentHash": "98341b10ac33"
       }
     },
     {
@@ -5536,7 +5540,16 @@
           "neutral-shade": "oklch(0 0 0)",
           "input-mix": "10%",
           "radius": "0.5rem",
-          "tone-icon-mix": "51%"
+          "tone-icon-mix": "51%",
+          "spotlight-on": "1",
+          "spotlight-gradient": "1",
+          "spotlight-texture": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100%25'%20height%3D'100%25'%3E%3Cdefs%3E%3Cpattern%20id%3D't'%20width%3D'12'%20height%3D'12'%20patternUnits%3D'userSpaceOnUse'%20patternTransform%3D'rotate(25)'%3E%3Cimage%20href%3D'data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520width%253D%252712%2527%2520height%253D%252712%2527%253E%253Ccircle%2520cx%253D%25276%2527%2520cy%253D%25276%2527%2520r%253D%25271.2%2527%2520fill%253D%2527black%2527%252F%253E%253C%252Fsvg%253E'%20width%3D'12'%20height%3D'12'%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20fill%3D'url(%23t)'%2F%3E%3C%2Fsvg%3E\")",
+          "spotlight-texture-size": "100% 100%",
+          "spotlight-texture-light": "1.2",
+          "spotlight-texture-dark": "1.5",
+          "spotlight-gradient-mix": "20%",
+          "sidebar-spotlight-gradient-mix": "15%",
+          "sidebar-spotlight-texture-opacity": "0.9"
         },
         "dark": {
           "background": "oklch(0.327 0.033 244.5)",
@@ -5611,7 +5624,7 @@
           "green",
           "sans"
         ],
-        "contentHash": "9b0bbe90e7e7"
+        "contentHash": "8d6e0f195127"
       }
     },
     {

@@ -14,6 +14,14 @@ test("applies a curated preset from the URL to the whole page", async ({ page })
   await expect(page.getByRole("button", { name: /Theme preset/ })).toContainText("Violet Bloom");
 });
 
+test("fills the viewport without a page scroll: only its panes scroll", async ({ page }) => {
+  await openEditor(page);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+  );
+  expect(overflow).toBe(0);
+});
+
 test("offers every curated theme and switches between them", async ({ page }) => {
   await openEditor(page);
   await page.getByRole("button", { name: /Theme preset/ }).click();
@@ -292,8 +300,25 @@ test("spotlight: picking gradient and a texture shows it in the preview and in t
   const headers = page.locator("[data-testid=spotlight-preview] [data-slot=card-header]");
   await expect(headers.first()).toHaveCSS("background-image", /gradient/);
   // The soft sample paints too, with its own (lighter) colors.
-  const soft = page.locator('[data-testid=spotlight-preview] [data-spotlight="soft"]');
+  const soft = page.locator(
+    '[data-testid=spotlight-preview] [data-slot=card-header][data-spotlight="soft"]',
+  );
   await expect(soft).toHaveCSS("background-image", /gradient/);
+  // Stat cards too, solid and soft, in their own card, in the tone picked there.
+  const stats = page.locator("[data-testid=stat-spotlight-preview] [data-slot=stat-card]");
+  await expect(stats).toHaveCount(3);
+  await expect(stats.nth(0)).toHaveAttribute("data-spotlight", "");
+  await expect(stats.nth(1)).toHaveAttribute("data-spotlight", "soft");
+  await expect(stats.nth(2)).toHaveAttribute("data-spotlight", "ghost");
+  for (const stat of await stats.all())
+    await expect(stat).toHaveCSS("background-image", /gradient/);
+  await page.getByRole("button", { name: "Stat card tone" }).click();
+  await page.getByRole("option", { name: "warning" }).click();
+  const warning = await rootVar(page, "--warning");
+  for (const stat of await stats.all())
+    await expect
+      .poll(() => stat.evaluate((el) => getComputedStyle(el).getPropertyValue("--tone").trim()))
+      .toBe(warning);
   await page.getByRole("spinbutton", { name: "Texture rotation" }).fill("45");
   await expect.poll(() => rootVar(page, "--spotlight-texture-size")).toBe("100% 100%");
 
@@ -350,4 +375,33 @@ test("importing an invalid svg shows an error and keeps the theme", async ({ pag
     .poll(() => rootVar(page, "--spotlight-texture"))
     .toBe("linear-gradient(transparent, transparent)");
   await expect.poll(() => rootVar(page, "--spotlight-on")).toBe("1");
+});
+
+test("spotlight: the sidebar tone only moves the gradient's end, while the gradient is on", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await page.getByRole("tab", { name: "Sidebar" }).click();
+  const tone = page.getByRole("button", { name: "Sidebar tone" });
+  await expect(tone).toHaveCount(0);
+
+  await page.getByRole("tab", { name: "Other" }).click();
+  await page.getByRole("button", { name: "Fill" }).click();
+  await page.getByRole("option", { name: "Gradient" }).click();
+  await page.getByRole("tab", { name: "Sidebar" }).click();
+  await tone.click();
+  // Black or white, the sidebar's primary or the global one: nothing else.
+  await expect(page.getByRole("option")).toHaveText([
+    "Black or white",
+    "Sidebar primary",
+    "Global primary",
+  ]);
+  await page.getByRole("option", { name: "Sidebar primary" }).click();
+
+  const inner = page.locator("[data-slot=sidebar-inner]");
+  const local = (name: string) =>
+    inner.evaluate((el, n) => getComputedStyle(el).getPropertyValue(n).trim(), name);
+  await expect.poll(() => local("--spotlight-pole")).toBe(await rootVar(page, "--sidebar-primary"));
+  // The panel itself keeps the sidebar's color.
+  expect(await local("--spotlight-tone")).toBe(await rootVar(page, "--sidebar"));
 });

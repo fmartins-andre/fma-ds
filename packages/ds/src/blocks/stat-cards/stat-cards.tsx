@@ -50,23 +50,25 @@ function useMergedLabels(i18n?: StatI18n) {
 }
 
 /**
- * The tone tints the icon with the status color and the value with its
- * `*-text`, which keeps text contrast on the card surface.
+ * The tone tints the icon with the tone's color and the value with its `*-text`, which keeps text
+ * contrast on the card surface. Without a tone: a primary icon and the page's text.
  */
 const statVariants = cva(
-  "group/stat grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-3 gap-y-1 text-left data-[icon-placement=start]:grid-cols-[auto_minmax(0,1fr)]",
+  "group/stat grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-3 gap-y-1 text-left data-[icon-placement=start]:grid-cols-[auto_minmax(0,1fr)] [--stat-icon:var(--stat-tone-icon,var(--primary))] [--stat-value:var(--stat-tone-value,var(--foreground))]",
   {
     variants: {
       tone: {
-        default: "[--stat-icon:var(--primary)] [--stat-value:var(--foreground)]",
-        success: "[--stat-icon:var(--success)] [--stat-value:var(--success-text)]",
-        warning: "[--stat-icon:var(--warning)] [--stat-value:var(--warning-text)]",
-        info: "[--stat-icon:var(--info)] [--stat-value:var(--info-text)]",
-        destructive: "[--stat-icon:var(--destructive)] [--stat-value:var(--destructive-text)]",
-        muted: "[--stat-icon:var(--muted-foreground)] [--stat-value:var(--muted-foreground)]",
-      },
+        brand: "[--stat-tone-icon:var(--brand)] [--stat-tone-value:var(--brand-text)]",
+        primary: "[--stat-tone-icon:var(--primary)] [--stat-tone-value:var(--primary-text)]",
+        // The neutral value stays gray like its icon: --neutral-text is the page's foreground.
+        neutral: "[--stat-tone-icon:var(--neutral)] [--stat-tone-value:var(--neutral)]",
+        success: "[--stat-tone-icon:var(--success)] [--stat-tone-value:var(--success-text)]",
+        warning: "[--stat-tone-icon:var(--warning)] [--stat-tone-value:var(--warning-text)]",
+        info: "[--stat-tone-icon:var(--info)] [--stat-tone-value:var(--info-text)]",
+        destructive:
+          "[--stat-tone-icon:var(--destructive)] [--stat-tone-value:var(--destructive-text)]",
+      } satisfies Record<Tone, string>,
     },
-    defaultVariants: { tone: "default" },
   },
 );
 
@@ -81,36 +83,24 @@ type StatVariantProps = VariantProps<typeof statVariants> & {
   iconPlacement?: "start" | "end";
 };
 
-type StatTone = NonNullable<StatVariantProps["tone"]>;
-
-/** The stat's tone as a tone.ts tone, for a spotlight card; a new stat tone fails here until mapped. */
-const STAT_TONE: Record<StatTone, Tone> = {
-  default: "primary",
-  success: "success",
-  warning: "warning",
-  info: "info",
-  destructive: "destructive",
-  muted: "neutral",
-};
-
-/** A spotlight card's tone variables (nothing without `spotlight`). */
+/** A spotlight card's tone variables (nothing without `spotlight`); no tone paints `primary`. */
 function statSpotlightClassName(
   tone: StatVariantProps["tone"],
   spotlight: SpotlightProps["spotlight"],
 ) {
   return spotlight
     ? cn(
-        toneVariants[STAT_TONE[tone ?? "default"]],
+        toneVariants[tone ?? "primary"],
         // The icon tile's surface, computed here where --tone-* are the card's (see StatIcon).
         "[--stat-spotlight-tile:color-mix(in_oklab,var(--tone),var(--tone-shade,var(--tone-foreground))_15%)]",
-        "data-[spotlight=soft]:[--stat-spotlight-tile:var(--tone-base,var(--background))]",
+        "data-[spotlight=ghost]:[--stat-spotlight-tile:var(--tone-base,var(--background))]",
       )
     : undefined;
 }
 
 function statAttributes({ tone, size, iconPlacement }: StatVariantProps) {
   return {
-    "data-tone": tone ?? "default",
+    "data-tone": tone,
     "data-size": size ?? "default",
     "data-icon-placement": iconPlacement ?? "end",
   };
@@ -214,13 +204,14 @@ function StatDescription({ className, ...props }: React.ComponentProps<"div">) {
 // IconTile sets the neutral tone on itself (light and dark), so the tile overrides both --tone-soft
 // classes and reads the card's colors through variables the card computes (StatCard root). On a
 // spotlight card the tile takes the tone lib's surface for the card's variant (solid: the tone
-// shaded, with the ink for the icon; soft: the soft backdrop); with the fill off, today's tile.
+// shaded, with the ink for the icon; ghost: the page's backdrop); soft and the fill off keep today's tile.
 const statIconToneClassName = [
   "[--tone-icon:var(--stat-icon)]",
   "[--stat-tile-base:color-mix(in_oklab,var(--stat-icon)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
   "dark:[--stat-tile-base:color-mix(in_oklab,var(--stat-icon)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
   "[--stat-tile:var(--stat-tile-base)]",
-  "group-data-spotlight/stat:[--stat-tile:color-mix(in_oklab,var(--stat-spotlight-tile)_calc(var(--spotlight-on,0)*100%),var(--stat-tile-base))]",
+  'group-data-[spotlight=""]/stat:[--stat-tile:color-mix(in_oklab,var(--stat-spotlight-tile)_calc(var(--spotlight-on,0)*100%),var(--stat-tile-base))]',
+  "group-data-[spotlight=ghost]/stat:[--stat-tile:color-mix(in_oklab,var(--stat-spotlight-tile)_calc(var(--spotlight-on,0)*100%),var(--stat-tile-base))]",
   "[--tone-soft:var(--stat-tile)] dark:[--tone-soft:var(--stat-tile)]",
   'group-data-[spotlight=""]/stat:[--tone-icon:color-mix(in_oklab,var(--spotlight-tone-foreground)_calc(var(--spotlight-on,0)*100%),var(--stat-icon))]',
 ].join(" ");

@@ -8,7 +8,11 @@ import { parseCssVars, parseThemeInput, themeFromCssVars } from "@/lib/theme/par
 import { themeRegistryItem } from "@/lib/theme/registry";
 import type { Theme } from "@/lib/theme/schema";
 import { deriveToneText } from "@/lib/theme/tone-text";
+import { ALL_TEXTURES, textureCatalog } from "@/textures/index";
 import { ALL_THEMES, DEFAULT_THEME, getTheme, THEMES } from "@/themes/index";
+
+// The build passes the texture catalog, so themes that name a texture resolve it.
+const TEXTURE_CATALOG = textureCatalog(ALL_TEXTURES);
 
 const identity = { name: "imported", title: "Imported" };
 
@@ -312,8 +316,18 @@ describe("parseThemeInput", () => {
   it.each(THEMES.map((theme) => [theme.name, theme] as const))(
     "round-trips the published registry item of %s exactly",
     (_name, theme) => {
-      const item = JSON.stringify(themeRegistryItem(theme));
-      expect(parseThemeInput(item, DEFAULT_THEME, identity)).toEqual(inOklch(theme));
+      const item = JSON.stringify(themeRegistryItem(theme, TEXTURE_CATALOG));
+      // The item carries a named texture as its SVG, without the name (only the editor's export
+      // keeps it), so the import gets the SVG back.
+      const texture = theme.spotlight?.texture;
+      const spotlight = theme.spotlight && {
+        ...theme.spotlight,
+        ...(typeof texture === "string" && { texture: TEXTURE_CATALOG[texture] }),
+      };
+      expect(parseThemeInput(item, DEFAULT_THEME, identity)).toEqual({
+        ...inOklch(theme),
+        spotlight,
+      });
     },
   );
 
