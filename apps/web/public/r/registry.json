@@ -21,8 +21,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -91,7 +91,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -206,7 +206,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -444,8 +444,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -514,7 +514,7 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -593,8 +593,8 @@
         "@internationalized/date@^3.12.4",
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -667,7 +667,7 @@
       "dependencies": [
         "cn@^0.5.2",
         "embla-carousel-react@^8.6.0",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -736,8 +736,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -777,7 +777,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -845,7 +845,7 @@
         }
       ],
       "dependencies": [
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -884,7 +884,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "experimental",
@@ -965,8 +965,8 @@
       "dependencies": [
         "cn@^0.5.2",
         "culori@^4.0.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "devDependencies": [
         "@types/culori@^4.0.1"
@@ -1009,8 +1009,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1048,8 +1048,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1088,7 +1088,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -1125,8 +1125,8 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1165,7 +1165,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -1281,8 +1281,8 @@
       "dependencies": [
         "@tanstack/react-table@^9.3.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1357,7 +1357,7 @@
       "dependencies": [
         "@internationalized/date@^3.12.4",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1504,8 +1504,8 @@
       "dependencies": [
         "@internationalized/date@^3.12.4",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1576,8 +1576,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1608,7 +1608,7 @@
         }
       ],
       "dependencies": [
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1677,8 +1677,8 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1720,8 +1720,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -1796,7 +1796,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "experimental",
@@ -1909,8 +1909,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1",
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0",
         "@internationalized/date@^3.12.4"
       ],
       "meta": {
@@ -1951,7 +1951,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -1993,8 +1993,8 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -2070,8 +2070,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -2115,8 +2115,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -2156,8 +2156,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -2197,7 +2197,7 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -2231,7 +2231,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -2293,7 +2293,7 @@
         }
       ],
       "dependencies": [
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -2326,7 +2326,7 @@
         "@fma-ds/i18n"
       ],
       "dependencies": [
-        "i18next@^27.2.10",
+        "i18next@^27.2.11",
         "react-i18next@^18.0.3"
       ],
       "meta": {
@@ -2670,7 +2670,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -2709,7 +2709,7 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -2856,7 +2856,7 @@
       "dependencies": [
         "cn@^0.5.2",
         "input-otp@^1.5.0",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -2924,7 +2924,7 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -2957,7 +2957,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -2990,7 +2990,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3026,8 +3026,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3130,7 +3130,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3200,7 +3200,7 @@
       "dependencies": [
         "@shadcn/react@^0.3.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "experimental",
@@ -3234,7 +3234,7 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3267,7 +3267,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -3303,8 +3303,8 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3347,8 +3347,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -3391,7 +3391,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "experimental",
@@ -3467,7 +3467,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -3510,8 +3510,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -3549,7 +3549,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -3582,7 +3582,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -3626,8 +3626,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -3661,7 +3661,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3700,8 +3700,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -3735,7 +3735,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3772,7 +3772,7 @@
       "dependencies": [
         "@shadcn/react@^0.3.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "experimental",
@@ -3807,7 +3807,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3840,7 +3840,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-resizable-panels@^4.27.0"
+        "react-resizable-panels@^4.27.1"
       ],
       "meta": {
         "status": "stable",
@@ -3937,8 +3937,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -3970,7 +3970,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4007,7 +4007,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -4045,8 +4045,8 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4093,8 +4093,8 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4159,7 +4159,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4191,7 +4191,7 @@
         }
       ],
       "dependencies": [
-        "lucide-react@^1.85.0",
+        "lucide-react@^1.87.0",
         "next-themes@^0.4.6",
         "sonner@^2.0.8"
       ],
@@ -4224,8 +4224,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4262,7 +4262,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0"
+        "lucide-react@^1.87.0"
       ],
       "meta": {
         "status": "stable",
@@ -4366,7 +4366,7 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -4400,7 +4400,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4435,7 +4435,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4474,8 +4474,8 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4508,7 +4508,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4546,8 +4546,8 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -4579,7 +4579,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -8635,8 +8635,8 @@
       "dependencies": [
         "@internationalized/date@^3.12.4",
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -8708,7 +8708,7 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -8744,7 +8744,7 @@
       "dependencies": [
         "class-variance-authority@^0.7.1",
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -8806,7 +8806,7 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
@@ -8841,8 +8841,8 @@
       ],
       "dependencies": [
         "cn@^0.5.2",
-        "lucide-react@^1.85.0",
-        "react-aria-components@^1.22.1"
+        "lucide-react@^1.87.0",
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "experimental",
@@ -9034,7 +9034,7 @@
       ],
       "dependencies": [
         "@maskito/react@^5.6.1",
-        "react-aria-components@^1.22.1"
+        "react-aria-components@^1.23.0"
       ],
       "meta": {
         "status": "stable",
