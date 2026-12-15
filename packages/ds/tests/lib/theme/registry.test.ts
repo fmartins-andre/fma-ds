@@ -11,7 +11,11 @@ import {
 import { themeRegistryItem } from "@/lib/theme/registry";
 import { COLOR_TOKENS } from "@/lib/theme/schema";
 import { shadowScale, TAILWIND_SHADOWS } from "@/lib/theme/shadows";
+import { ALL_TEXTURES, textureCatalog } from "@/textures/index";
 import { ALL_THEMES, DEFAULT_THEME } from "@/themes/index";
+
+// The build passes the texture catalog, so themes that name a texture resolve it.
+const TEXTURE_CATALOG = textureCatalog(ALL_TEXTURES);
 
 // Fixtures come from every theme file, published by this distribution or not.
 // biome-ignore lint/style/noNonNullAssertion: curated theme exists
@@ -178,7 +182,7 @@ describe("tone shades in theme items", () => {
   it("each mode carries every tone's --<tone>-shade, as the theme CSS does", async () => {
     const { GATED_TONES, toneShade } = await import("@/lib/theme/contrast");
     for (const theme of ALL_THEMES) {
-      const item = themeRegistryItem(theme);
+      const item = themeRegistryItem(theme, TEXTURE_CATALOG);
       for (const mode of ["light", "dark"] as const)
         for (const tone of GATED_TONES)
           expect(item.cssVars?.[mode]?.[`${tone}-shade`], `${theme.name} ${mode} ${tone}`).toBe(

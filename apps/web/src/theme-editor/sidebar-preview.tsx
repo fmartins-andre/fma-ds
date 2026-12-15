@@ -11,7 +11,7 @@ import {
   MapIcon,
   Settings2Icon,
 } from "lucide-react";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { RouterProvider } from "react-aria-components";
 import { Trans, useTranslation } from "react-i18next";
 import {
@@ -27,6 +27,13 @@ import { Badge } from "@/core/badge/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/core/card/card";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/core/dropdown-menu/dropdown-menu";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/core/select/select";
+import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
@@ -37,6 +44,9 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/core/toggle-group/toggle-group";
 
 type Variant = "sidebar" | "floating" | "inset";
+type SpotlightTone = NonNullable<ComponentProps<typeof AppSidebar>["tone"]>;
+// Where the spotlight gradient ends; "shade" (black or white) is no tone prop.
+const TONES = ["shade", "sidebar-primary", "primary"] as const;
 
 const TEAMS = [
   { name: "Acme Inc", plan: "Enterprise", logo: <GalleryVerticalEndIcon className="size-4" /> },
@@ -49,8 +59,10 @@ function useFakeRouter() {
   return { path, navigate: (href: string) => setPath(href) };
 }
 
-export function SidebarPreview() {
+// `gradient`: the theme's spotlight fill is a gradient, whose far end the tone picks.
+export function SidebarPreview({ gradient }: { gradient: boolean }) {
   const [variant, setVariant] = useState<Variant>("sidebar");
+  const [tone, setTone] = useState<SpotlightTone | undefined>();
   const { path, navigate } = useFakeRouter();
   const { t } = useTranslation("showcase");
   const [team, setTeam] = useState(TEAMS[0] ?? { name: "", plan: "", logo: null });
@@ -81,6 +93,26 @@ export function SidebarPreview() {
           <ToggleGroupItem id="floating">{t(($) => $.sidebar.floating)}</ToggleGroupItem>
           <ToggleGroupItem id="inset">{t(($) => $.sidebar.inset)}</ToggleGroupItem>
         </ToggleGroup>
+        {gradient && (
+          <Select
+            aria-label={t(($) => $.sidebar.tone)}
+            selectedKey={tone ?? "shade"}
+            onSelectionChange={(key) =>
+              setTone(key === "shade" ? undefined : (key as SpotlightTone))
+            }
+          >
+            <SelectTrigger size="sm" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {TONES.map((item) => (
+                <SelectItem key={item} id={item}>
+                  {t(($) => $.sidebar.tones[item])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
       {/*
         The sidebar is fixed to the viewport (h-svh) in a real app shell; here its
@@ -90,7 +122,12 @@ export function SidebarPreview() {
       <div className="relative h-[620px] transform-gpu overflow-hidden rounded-xl border">
         <RouterProvider navigate={navigate}>
           <SidebarProvider className="h-full min-h-0">
-            <AppSidebar spotlight variant={variant} className="absolute h-full">
+            <AppSidebar
+              spotlight
+              tone={gradient ? tone : undefined}
+              variant={variant}
+              className="absolute h-full"
+            >
               <SidebarHeader>
                 <AppSidebarTeamSwitcher activeTeam={team}>
                   {TEAMS.map((item) => (

@@ -24,6 +24,20 @@ The neutral tone tokens (`neutral`, `neutral-foreground`, `neutral-text`) are ne
 `kodama-grove`, `supabase` and `amber-minimal` declare an `iconMix` (the share of `-text` in icons
 and dots), because the default share left their icons under 3:1 in the light mode.
 
+Tone lightness adjusted so the text keeps 3:1 at the far end of a spotlight gradient (the solid
+color mixed 25% toward its soft tint, under `*-foreground`): `amber-minimal` light `destructive`;
+`caffeine` light `destructive`; `catppuccin` light `success`, `warning`, `info`, `neutral`;
+`claude` light `primary`/`brand`, `neutral`; `clean-slate` light `destructive`; `cosmic-night` light
+`destructive`; `graphite` light `success`, `warning`; `kodama-grove` light `primary`/`brand`,
+`success`, `warning`, `info`, `destructive`, `neutral`, dark `destructive` (and `destructive-text`
+lighter, to stay readable on its tint); `modern-minimal` light `primary`/`brand`, `destructive`;
+`nature` dark `destructive` (and `destructive-text`); `northern-lights` light `primary`/`brand`,
+`destructive`; `ocean-breeze` light `primary`/`brand`, `destructive`, `neutral`, dark `neutral`;
+`soft-pop` light `destructive`; `starry-night` dark `destructive`; `supabase` dark `destructive`;
+`vintage-paper` light `primary`/`brand`, `success`, `warning`, `info`, `neutral`, dark
+`destructive` (and `destructive-text`); `violet-bloom` light `destructive`. Only the oklch `L`
+moved; chroma and hue are the source's.
+
 | Theme | Source |
 | --- | --- |
 | `amber-minimal` | https://tweakcn.com/r/themes/amber-minimal.json |

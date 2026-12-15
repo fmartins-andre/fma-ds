@@ -1,5 +1,6 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
+import { TONES } from "@/lib/tone";
 import { isTransparentImage, resolveColor } from "../../../.storybook/color-helpers";
 import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import { Button } from "../button/button";
@@ -321,14 +322,142 @@ export const Spotlight: Story = {
   },
 };
 
+/**
+ * `spotlight="soft"` fills the header with the tone's light tint and its in-tone text, for a
+ * surface that should still read as a normal card. The theme's gradient and texture apply on top.
+ */
+export const Soft: Story = {
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <div className="flex gap-4">
+      <Card {...args} className="w-72">
+        <CardHeader spotlight="soft" tone="info">
+          <CardTitle>New release</CardTitle>
+          <CardDescription>Version 2.4 is out</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">Card content goes here.</p>
+        </CardContent>
+      </Card>
+      <Card {...args} className="w-72">
+        <CardHeader spotlight="soft" tone="success">
+          <CardTitle>Deploy finished</CardTitle>
+          <CardDescription>All checks passed</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">Card content goes here.</p>
+        </CardContent>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const header = canvasElement.querySelector<HTMLElement>("[data-slot=card-header]");
+    if (!header) throw new Error();
+    await expect(header).toHaveAttribute("data-spotlight", "soft");
+    await expect(isTransparentImage(getComputedStyle(header).backgroundImage)).toBe(false);
+  },
+};
+
+/**
+ * `spotlight="ghost"` keeps the card's own background: the theme's gradient ends on the tone's
+ * soft tint, and the text and texture take the tone's in-tone color.
+ */
+export const Ghost: Story = {
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <div className="flex gap-4">
+      <Card {...args} className="w-72">
+        <CardHeader spotlight="ghost" tone="info">
+          <CardTitle>New release</CardTitle>
+          <CardDescription>Version 2.4 is out</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">Card content goes here.</p>
+        </CardContent>
+      </Card>
+      <Card {...args} className="w-72">
+        <CardHeader spotlight="ghost" tone="success">
+          <CardTitle>Deploy finished</CardTitle>
+          <CardDescription>All checks passed</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">Card content goes here.</p>
+        </CardContent>
+      </Card>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const header = canvasElement.querySelector<HTMLElement>("[data-slot=card-header]");
+    if (!header) throw new Error();
+    await expect(header).toHaveAttribute("data-spotlight", "ghost");
+    const probe = document.createElement("span");
+    probe.style.color = "var(--tone-text)";
+    header.append(probe);
+    const toneText = getComputedStyle(probe).color;
+    probe.style.color = "var(--tone-soft)";
+    const toneSoft = getComputedStyle(probe).color;
+    probe.remove();
+    const style = getComputedStyle(header);
+    await expect(resolveColor(style.color)).toBe(resolveColor(toneText));
+    // Gradient from, mid, to, then the flat layer twice: only the far end paints, the soft tint.
+    const stops = style.backgroundImage.match(/(oklab|oklch|rgba?|color)\([^)]*\)/g) ?? [];
+    await expect(stops).toHaveLength(5);
+    for (const i of [0, 1, 3, 4]) await expect(isTransparentImage(stops[i] ?? "")).toBe(true);
+    await expect(resolveColor(stops[2] ?? "")).toBe(resolveColor(toneSoft));
+  },
+};
+
+/**
+ * Every tone in every variant, plus a bare `data-spotlight="soft"` with no tone class (it falls
+ * back to the solid look), for checking the theme by eye in light and dark.
+ */
+export const SpotlightMatrix: Story = {
+  tags: ["!autodocs"],
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <div className="grid gap-4">
+      {(["solid", "soft", "ghost"] as const).map((variant) => (
+        <div key={variant} className="grid grid-cols-4 gap-4">
+          {TONES.map((tone) => (
+            <Card key={tone} {...args}>
+              <CardHeader spotlight={variant} tone={tone}>
+                <CardTitle>{tone}</CardTitle>
+                <CardDescription>{variant}</CardDescription>
+              </CardHeader>
+              <CardContent>Content</CardContent>
+            </Card>
+          ))}
+        </div>
+      ))}
+      <div className="grid grid-cols-2 gap-4">
+        <div data-spotlight className="rounded-lg p-4" data-testid="bare-solid">
+          Bare solid
+        </div>
+        <div data-spotlight="soft" className="rounded-lg p-4" data-testid="bare-soft">
+          Bare soft, no tone class
+        </div>
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const style = (id: string) => getComputedStyle(canvas.getByTestId(id));
+    // Without a tone class, soft paints exactly like solid: never an empty surface.
+    await expect(isTransparentImage(style("bare-soft").backgroundImage)).toBe(false);
+    await expect(resolveColor(style("bare-soft").color)).toBe(
+      resolveColor(style("bare-solid").color),
+    );
+    await expect(style("bare-soft").backgroundImage).toBe(style("bare-solid").backgroundImage);
+  },
+};
+
 /** Without a spotlight fill in the theme, `spotlight` changes nothing about the header. */
 export const ShouldNotChangeWithoutFill: Story = {
   tags: ["!autodocs"],
   render: (args) => (
     <div className="flex gap-4">
-      {[false, true].map((spotlight) => (
+      {([false, true, "soft"] as const).map((spotlight) => (
         <Card key={String(spotlight)} {...args} className="w-60">
-          <CardHeader spotlight={spotlight}>
+          <CardHeader spotlight={spotlight} tone="info">
             <CardTitle>Title</CardTitle>
           </CardHeader>
           <CardContent>Content</CardContent>
@@ -337,22 +466,23 @@ export const ShouldNotChangeWithoutFill: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const [a, b] = [...canvasElement.querySelectorAll<HTMLElement>("[data-slot=card-header]")].map(
-      (header) => {
-        const s = getComputedStyle(header);
-        expect(isTransparentImage(s.backgroundImage)).toBe(true);
-        return [
-          s.margin,
-          s.padding,
-          s.borderRadius,
-          s.borderWidth,
-          resolveColor(s.borderColor),
-          s.backgroundColor,
-          resolveColor(s.color),
-        ];
-      },
-    );
+    const [a, b, c] = [
+      ...canvasElement.querySelectorAll<HTMLElement>("[data-slot=card-header]"),
+    ].map((header) => {
+      const s = getComputedStyle(header);
+      expect(isTransparentImage(s.backgroundImage)).toBe(true);
+      return [
+        s.margin,
+        s.padding,
+        s.borderRadius,
+        s.borderWidth,
+        resolveColor(s.borderColor),
+        s.backgroundColor,
+        resolveColor(s.color),
+      ];
+    });
     await expect(b).toEqual(a);
+    await expect(c).toEqual(a);
   },
 };
 

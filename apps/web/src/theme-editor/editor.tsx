@@ -70,7 +70,7 @@ export function ThemeEditor({ preset }: { preset?: string }) {
       {/* The site header names the page; the heading is for screen readers and outlines. */}
       <h1 className="sr-only">{t(($) => $.title)}</h1>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside className="max-h-[45dvh] shrink-0 overflow-y-auto border-b p-4 lg:max-h-none lg:w-96 lg:border-r lg:border-b-0">
+        <aside className="relative max-h-[45dvh] shrink-0 overflow-y-auto border-b p-4 lg:max-h-none lg:w-96 lg:border-r lg:border-b-0">
           <Tabs defaultSelectedKey="colors">
             <TabsList className="w-full">
               <TabsTrigger id="colors">{t(($) => $.tabs.colors)}</TabsTrigger>
@@ -103,7 +103,7 @@ export function ThemeEditor({ preset }: { preset?: string }) {
           </Tabs>
         </aside>
 
-        <main className="min-w-0 flex-1 overflow-y-auto p-4 lg:p-6">
+        <main className="relative min-w-0 flex-1 overflow-y-auto p-4 lg:p-6">
           {/*
             The actions share the tab list's row but stay outside <Tabs>: react-aria
             collects every tab in its subtree, the import dialog's own tabs included.
@@ -126,7 +126,7 @@ export function ThemeEditor({ preset }: { preset?: string }) {
                 <Showcase />
               </TabsContent>
               <TabsContent id="sidebar" className={PANEL}>
-                <SidebarPreview />
+                <SidebarPreview gradient={theme.spotlight?.fill === "gradient"} />
               </TabsContent>
               <TabsContent id="palette" className={PANEL}>
                 <Palette theme={theme} mode={mode} />

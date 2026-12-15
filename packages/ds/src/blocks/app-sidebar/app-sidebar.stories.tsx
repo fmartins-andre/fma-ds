@@ -186,7 +186,7 @@ const componentMeta = {
 } satisfies Meta<typeof AppSidebar>;
 
 export default componentMeta;
-type Story = StoryObj<typeof componentMeta>;
+type Story = StoryObj<typeof AppSidebar>;
 
 const body = () => within(document.body);
 

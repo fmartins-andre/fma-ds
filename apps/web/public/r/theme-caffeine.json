@@ -21,7 +21,7 @@
       "muted-foreground": "oklch(0.503 0 0)",
       "accent": "oklch(0.931 0 0)",
       "accent-foreground": "oklch(0.244 0 0)",
-      "destructive": "oklch(0.627 0.194 33.339)",
+      "destructive": "oklch(0.577 0.194 33.339)",
       "destructive-foreground": "oklch(0.982 0 0)",
       "destructive-text": "oklch(0.435 0.097 33.339)",
       "info": "oklch(0.546 0.245 262.881)",
@@ -131,7 +131,7 @@
       "brown",
       "warm"
     ],
-    "contentHash": "ddec901c4757"
+    "contentHash": "021691031a4f"
   },
   "categories": [
     "theme"

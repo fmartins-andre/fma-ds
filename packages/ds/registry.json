@@ -612,7 +612,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A container for grouping related content, with header, title, description, action, content, and footer slots. Supports a compact size=\"sm\" variant.\n\n`CardContent bleed` drops the content's side padding, so a table, a list or an image spans the card's edges; `bleed=\"end\"`, for content that closes the card, also drops the card's bottom padding, like a `CardFooter` does. `CardHeader sticky` and `CardFooter sticky` stay at the top and bottom of the screen while a long card scrolls, on an opaque surface; the header stops below `--sticky-edge` (the page's sticky bars, which `AppShellMain` sets). The card clips its corners with `overflow: clip`, which doesn't make it a scroll container, so they stick to the page.\n\n`CardHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the card's top and sides; without a fill it changes nothing.",
+      "description": "A container for grouping related content, with header, title, description, action, content, and footer slots. Supports a compact size=\"sm\" variant.\n\n`CardContent bleed` drops the content's side padding, so a table, a list or an image spans the card's edges; `bleed=\"end\"`, for content that closes the card, also drops the card's bottom padding, like a `CardFooter` does. `CardHeader sticky` and `CardFooter sticky` stay at the top and bottom of the screen while a long card scrolls, on an opaque surface; the header stops below `--sticky-edge` (the page's sticky bars, which `AppShellMain` sets). The card clips its corners with `overflow: clip`, which doesn't make it a scroll container, so they stick to the page.\n\n`CardHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the card's top and sides; without a fill it changes nothing. `spotlight=\"soft\"` uses the tone's light tint and in-tone text instead of its full color, and `spotlight=\"ghost\"` keeps the surface's own background, with the in-tone text and the gradient ending on the light tint (`true` and `\"solid\"` are the same).",
       "author": "@fma-ds/ds",
       "categories": [
         "layout"
@@ -641,7 +641,7 @@
           "surface",
           "nova"
         ],
-        "contentHash": "da513549125f"
+        "contentHash": "46006d13c2fb"
       }
     },
     {
@@ -1556,7 +1556,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "A modal window layered over the page, requiring explicit action (or Escape) to dismiss. Pair with react-aria-components' DialogTrigger to wire up the trigger and open state.\n\nChildren can be a function of `{ close }`, to close the dialog when an action finishes.\n\n`DialogFooter sticky` keeps the footer at the bottom while a long dialog scrolls, flush with the dialog's edge and on an opaque surface.\n\n`DialogHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the dialog's top and sides; without a fill it changes nothing.",
+      "description": "A modal window layered over the page, requiring explicit action (or Escape) to dismiss. Pair with react-aria-components' DialogTrigger to wire up the trigger and open state.\n\nChildren can be a function of `{ close }`, to close the dialog when an action finishes.\n\n`DialogFooter sticky` keeps the footer at the bottom while a long dialog scrolls, flush with the dialog's edge and on an opaque surface.\n\n`DialogHeader spotlight` fills the header in a tone (`tone`, `primary` by default) when the theme asks for it (`spotlight.fill`), flush with the dialog's top and sides; without a fill it changes nothing. `spotlight=\"soft\"` uses the tone's light tint and in-tone text instead of its full color, and `spotlight=\"ghost\"` keeps the surface's own background, with the in-tone text and the gradient ending on the light tint (`true` and `\"solid\"` are the same).",
       "author": "@fma-ds/ds",
       "categories": [
         "overlay"
@@ -1588,7 +1588,7 @@
           "modal",
           "overlay"
         ],
-        "contentHash": "5ebcd53962da"
+        "contentHash": "866588c23532"
       }
     },
     {
@@ -4066,7 +4066,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
-      "description": "A collapsible application sidebar with a mobile drawer fallback, a Cmd/Ctrl+B keyboard shortcut, and composable header/content/footer/menu slots.\n\n`isInactive` on `SidebarMenuButton` and `SidebarMenuSubButton` keeps an item visible and focusable, but it goes nowhere.\n\n`spotlight` fills the panel when the theme asks for it (`spotlight.fill`), in the sidebar's own colors or in a `tone`.",
+      "description": "A collapsible application sidebar with a mobile drawer fallback, a Cmd/Ctrl+B keyboard shortcut, and composable header/content/footer/menu slots.\n\n`isInactive` on `SidebarMenuButton` and `SidebarMenuSubButton` keeps an item visible and focusable, but it goes nowhere.\n\n`spotlight` fills the panel when the theme asks for it (`spotlight.fill`), in the sidebar's own colors. `tone` (`sidebar-primary` or `primary`, the global one) only moves the gradient's far end toward that color, instead of black or white.",
       "author": "@fma-ds/ds",
       "categories": [
         "navigation"
@@ -4087,7 +4087,6 @@
         "@fma-ds/tooltip",
         "@fma-ds/use-mobile",
         "@fma-ds/i18n",
-        "@fma-ds/tone",
         "@fma-ds/spotlight"
       ],
       "dependencies": [
@@ -4105,7 +4104,7 @@
           "layout",
           "react-aria"
         ],
-        "contentHash": "ffc0be4103c6"
+        "contentHash": "eb870ef79d37"
       }
     },
     {
@@ -4279,7 +4278,7 @@
       "name": "spotlight",
       "type": "registry:style",
       "title": "Spotlight",
-      "description": "CSS for the data-spotlight attribute: a surface gets a solid fill, a gradient and a texture when the theme asks for it (spotlight.fill and spotlight.texture); with the theme off nothing changes. The tone comes from tone.ts (a tone class on the element, otherwise primary).",
+      "description": "CSS for the data-spotlight attribute: a surface gets a flat fill or a gradient, and a texture, when the theme asks for it (spotlight.fill and spotlight.texture); with the theme off nothing changes. The tone comes from tone.ts (a tone class on the element, otherwise primary); the attribute's value picks the variant: data-spotlight=\"soft\" paints the tone's light tint with its in-tone text (it needs a tone class), data-spotlight=\"ghost\" keeps the element's own background with the in-tone text and the gradient ending on the light tint, any other value the full tone. The gradient ends toward the other variant (spotlight.gradientMix, 25% by default).",
       "author": "@fma-ds/ds",
       "categories": [
         "style"
@@ -4292,9 +4291,20 @@
             "--spotlight-tone": "var(--tone, var(--primary))",
             "--spotlight-tone-foreground": "var(--tone-foreground, var(--primary-foreground))",
             "--spotlight-shade": "black",
-            "--spotlight-solid": "color-mix(\n      in oklab,\n      var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),\n      transparent\n    )",
-            "background-image": "linear-gradient(\n        calc(\n          var(--spotlight-angle, 100deg) +\n          var(--spotlight-rotate, var(--spotlight-gradient-rotate, 0deg))\n        ),\n        color-mix(\n          in oklab,\n          \n          var(--spotlight-gradient-from, var(--spotlight-tone))\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        ),\n        color-mix(\n            in oklab,\n            var(--spotlight-gradient-mid, var(--spotlight-tone))\n              calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n            transparent\n          )\n          45%,\n        color-mix(\n          in oklab,\n          var(\n              --spotlight-gradient-to,\n              color-mix(\n                in oklab,\n                var(--spotlight-tone)\n                  calc(\n                    100% -\n                    20% *\n                    var(--spotlight-strength, var(--spotlight-gradient-strength, 1))\n                  ),\n                var(--spotlight-shade)\n              )\n            )\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        )\n      ),\n      linear-gradient(var(--spotlight-solid), var(--spotlight-solid))",
+            "--spotlight-pole": "var(--tone-soft, var(--spotlight-shade))",
+            "--spotlight-flat": "color-mix(\n      in oklab,\n      var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),\n      transparent\n    )",
+            "background-image": "linear-gradient(\n        calc(\n          var(--spotlight-angle, 100deg) +\n          var(--spotlight-rotate, var(--spotlight-gradient-rotate, 0deg))\n        ),\n        color-mix(\n          in oklab,\n          \n          var(--spotlight-gradient-from, var(--spotlight-tone))\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        ),\n        color-mix(\n            in oklab,\n            var(--spotlight-gradient-mid, var(--spotlight-tone))\n              calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n            transparent\n          )\n          45%,\n        color-mix(\n          in oklab,\n          var(\n              --spotlight-gradient-to,\n              color-mix(\n                in oklab,\n                var(--spotlight-tone)\n                  calc(100% - var(--spotlight-mix, var(--spotlight-gradient-mix, 25%))),\n                var(--spotlight-pole)\n              )\n            )\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        )\n      ),\n      linear-gradient(var(--spotlight-flat), var(--spotlight-flat))",
             "color": "color-mix(\n      in oklab,\n      var(--spotlight-tone-foreground) calc(var(--spotlight-on, 0) * 100%),\n      currentColor\n    )"
+          },
+          "[data-spotlight=\"soft\"]": {
+            "--spotlight-tone": "var(--tone-soft, var(--tone, var(--primary)))",
+            "--spotlight-tone-foreground": "var(\n      --tone-text,\n      var(--tone-foreground, var(--primary-foreground))\n    )",
+            "--spotlight-pole": "var(--tone, var(--spotlight-shade))"
+          },
+          "[data-spotlight=\"ghost\"]": {
+            "--spotlight-tone": "transparent",
+            "--spotlight-tone-foreground": "var(--tone-text, var(--primary-text))",
+            "--spotlight-gradient-to": "var(--tone-soft, var(--primary))"
           },
           "[data-spotlight]::after": {
             "content": "\"\"",
@@ -4339,14 +4349,14 @@
           "gradient",
           "theme"
         ],
-        "contentHash": "d5d89634591d"
+        "contentHash": "80cd013da0ce"
       }
     },
     {
       "name": "stat-cards",
       "type": "registry:block",
       "title": "Stat Cards",
-      "description": "Totals above a list or on a dashboard: figures on their own or on cards that are static, pressable, links or filters.\n\n### `Stat`\n\nA label (`StatLabel`), a value (`StatValue`, formatted by the app, with `isLoading` and `isUnavailable` states), an optional `StatIcon` (a `soft` `IconTile`) and a `StatDescription`.\n\n- **`tone`**: `default`, `success`, `warning`, `info`, `destructive` or `muted`; tints the icon and the value. The tone's color is also in `--stat-icon`, for a stripe of your own (`border-s-4 border-s-(--stat-icon)`).\n- **`size=\"lg\"`**: enlarges the value.\n- **`iconPlacement`**: `end` (default) or `start`; `start` puts the `StatIcon` before the label and lines the description up with it.\n\nOn its own, `Stat` has no surface, for several figures inside one card.\n\n### Cards\n\n- **`StatCard`**: static.\n- **`StatCardButton`**: runs `onPress`, or opens a dialog as the child of a `DialogTrigger`.\n- **`StatCardLink`**: navigates, e.g. to the list already filtered.\n- **`StatCardToggle`**: the selectable cards of a `StatCardGroup`, a react-aria `ToggleButtonGroup` that filters a list. `selectionMode=\"single\"` behaves like radios and `\"multiple\"` like checkboxes, controlled by `selectedKeys`/`onSelectionChange` so it maps to a search param.\n\n`StatGrid` and `StatCardGroup` lay cards out in as many columns as fit, and their `i18n.labels` reach every value inside.",
+      "description": "Totals above a list or on a dashboard: figures on their own or on cards that are static, pressable, links or filters.\n\n### `Stat`\n\nA label (`StatLabel`), a value (`StatValue`, formatted by the app, with `isLoading` and `isUnavailable` states), an optional `StatIcon` (a `soft` `IconTile`) and a `StatDescription`.\n\n- **`tone`**: any of the seven tones (`brand`, `primary`, `neutral`, `success`, `warning`, `info`, `destructive`); tints the icon and the value (its `-text`; `neutral` stays gray). Without one, the icon is `primary` and the value takes the page's text. The tone's color is also in `--stat-icon`, for a stripe of your own (`border-s-4 border-s-(--stat-icon)`).\n- **`size=\"lg\"`**: enlarges the value.\n- **`iconPlacement`**: `end` (default) or `start`; `start` puts the `StatIcon` before the label and lines the description up with it.\n\nOn its own, `Stat` has no surface, for several figures inside one card.\n\n### Cards\n\n- **`StatCard`**: static.\n- **`StatCardButton`**: runs `onPress`, or opens a dialog as the child of a `DialogTrigger`.\n- **`StatCardLink`**: navigates, e.g. to the list already filtered.\n- **`StatCardToggle`**: the selectable cards of a `StatCardGroup`, a react-aria `ToggleButtonGroup` that filters a list. `selectionMode=\"single\"` behaves like radios and `\"multiple\"` like checkboxes, controlled by `selectedKeys`/`onSelectionChange` so it maps to a search param.\n\nEvery card takes **`spotlight`**: the theme's spotlight fill (`spotlight.fill`) in the stat's tone (`primary` without one), with its gradient and texture; `spotlight=\"soft\"` is a light tint of the tone, for a card that still reads as a normal card, and `spotlight=\"ghost\"` keeps the card's background, with the in-tone text and the gradient ending on that tint. The label, value, description and icon follow the fill's text color, and hover, press and selection stay visible over it.\n\n`StatGrid` and `StatCardGroup` lay cards out in as many columns as fit, and their `i18n.labels` reach every value inside.",
       "author": "@fma-ds/ds",
       "categories": [
         "blocks"
@@ -4361,7 +4371,9 @@
       "registryDependencies": [
         "@fma-ds/icon-tile",
         "@fma-ds/skeleton",
-        "@fma-ds/i18n"
+        "@fma-ds/i18n",
+        "@fma-ds/tone",
+        "@fma-ds/spotlight"
       ],
       "dependencies": [
         "class-variance-authority@^0.7.1",
@@ -4379,7 +4391,7 @@
           "totals",
           "filters"
         ],
-        "contentHash": "9e9b1dba9312"
+        "contentHash": "98341b10ac33"
       }
     },
     {
@@ -4628,7 +4640,7 @@
           "muted-foreground": "oklch(0.551 0.023 264.364)",
           "accent": "oklch(0.987 0.021 95.277)",
           "accent-foreground": "oklch(0.473 0.125 46.201)",
-          "destructive": "oklch(0.637 0.208 25.331)",
+          "destructive": "oklch(0.597 0.208 25.331)",
           "destructive-foreground": "oklch(1 0 0)",
           "destructive-text": "oklch(0.453 0.104 25.331)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -4786,7 +4798,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "ade5bdd31f1c"
+        "contentHash": "fb938d7b2e12"
       }
     },
     {
@@ -4815,7 +4827,7 @@
           "muted-foreground": "oklch(0.503 0 0)",
           "accent": "oklch(0.931 0 0)",
           "accent-foreground": "oklch(0.244 0 0)",
-          "destructive": "oklch(0.627 0.194 33.339)",
+          "destructive": "oklch(0.577 0.194 33.339)",
           "destructive-foreground": "oklch(0.982 0 0)",
           "destructive-text": "oklch(0.435 0.097 33.339)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -4925,7 +4937,7 @@
           "brown",
           "warm"
         ],
-        "contentHash": "ddec901c4757"
+        "contentHash": "021691031a4f"
       }
     },
     {
@@ -4965,19 +4977,19 @@
           "destructive": "oklch(0.55 0.216 19.809)",
           "destructive-foreground": "oklch(0.958 0.006 264.532)",
           "destructive-text": "oklch(0.493 0.106 8.328)",
-          "info": "oklch(0.546 0.245 262.881)",
+          "info": "oklch(0.541 0.245 262.881)",
           "info-foreground": "oklch(0.958 0.006 264.532)",
           "info-text": "oklch(0.491 0.143 265.316)",
-          "success": "oklch(0.527 0.154 150.069)",
+          "success": "oklch(0.512 0.154 150.069)",
           "success-foreground": "oklch(0.958 0.006 264.532)",
           "success-text": "oklch(0.481 0.066 164.783)",
-          "warning": "oklch(0.555 0.163 48.998)",
+          "warning": "oklch(0.545 0.163 48.998)",
           "warning-foreground": "oklch(0.958 0.006 264.532)",
           "warning-text": "oklch(0.495 0.07 35.276)",
           "brand": "oklch(0.555 0.25 297.016)",
           "brand-foreground": "oklch(1 0 0)",
           "brand-text": "oklch(0.495 0.146 294.445)",
-          "neutral": "oklch(0.547 0.034 279.084)",
+          "neutral": "oklch(0.532 0.034 279.084)",
           "neutral-foreground": "oklch(0.958 0.006 264.532)",
           "neutral-text": "oklch(0.435 0.043 279.325)",
           "border": "oklch(0.808 0.017 271.198)",
@@ -5115,7 +5127,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "f6a38d373e6b"
+        "contentHash": "c6c4424a28a2"
       }
     },
     {
@@ -5137,7 +5149,7 @@
           "card-foreground": "oklch(0.191 0.002 106.586)",
           "popover": "oklch(1 0 0)",
           "popover-foreground": "oklch(0.267 0.02 98.939)",
-          "primary": "oklch(0.617 0.138 39.043)",
+          "primary": "oklch(0.592 0.138 39.043)",
           "primary-foreground": "oklch(1 0 0)",
           "primary-text": "oklch(0.48 0.077 47.441)",
           "muted": "oklch(0.934 0.015 90.239)",
@@ -5156,10 +5168,10 @@
           "warning": "oklch(0.555 0.163 48.998)",
           "warning-foreground": "oklch(0.982 0.005 95.099)",
           "warning-text": "oklch(0.45 0.091 55.179)",
-          "brand": "oklch(0.617 0.138 39.043)",
+          "brand": "oklch(0.592 0.138 39.043)",
           "brand-foreground": "oklch(1 0 0)",
           "brand-text": "oklch(0.48 0.077 47.441)",
-          "neutral": "oklch(0.606 0.007 97.423)",
+          "neutral": "oklch(0.561 0.007 97.423)",
           "neutral-foreground": "oklch(0.982 0.005 95.099)",
           "neutral-text": "oklch(0.344 0.027 95.723)",
           "border": "oklch(0.885 0.007 97.363)",
@@ -5255,7 +5267,7 @@
           "warm",
           "sans"
         ],
-        "contentHash": "51673c325ee0"
+        "contentHash": "2327402389ad"
       }
     },
     {
@@ -5293,7 +5305,7 @@
           "muted-foreground": "oklch(0.551 0.023 264.364)",
           "accent": "oklch(0.93 0.033 272.788)",
           "accent-foreground": "oklch(0.373 0.031 259.733)",
-          "destructive": "oklch(0.637 0.208 25.331)",
+          "destructive": "oklch(0.582 0.208 25.331)",
           "destructive-foreground": "oklch(0.984 0.003 247.858)",
           "destructive-text": "oklch(0.458 0.095 16.14)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -5450,7 +5462,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "a8531d7579c5"
+        "contentHash": "f53144bb2982"
       }
     },
     {
@@ -5484,16 +5496,16 @@
           "muted-foreground": "oklch(0.495 0.033 244.27)",
           "accent": "oklch(0.941 0.02 244.17)",
           "accent-foreground": "oklch(0.25 0.019 242.359)",
-          "destructive": "oklch(0.66 0.195 23.586)",
+          "destructive": "oklch(0.58 0.195 23.586)",
           "destructive-foreground": "oklch(0.985 0.002 247.839)",
           "destructive-text": "oklch(0.44 0.09 19.594)",
-          "info": "oklch(0.585 0.161 249.24)",
+          "info": "oklch(0.555 0.161 249.24)",
           "info-foreground": "oklch(0.985 0.002 247.839)",
           "info-text": "oklch(0.402 0.09 248.48)",
-          "success": "oklch(0.6 0.13 170)",
+          "success": "oklch(0.54 0.13 170)",
           "success-foreground": "oklch(0.985 0.002 247.839)",
           "success-text": "oklch(0.41 0.069 177.973)",
-          "warning": "oklch(0.665 0.155 65.19)",
+          "warning": "oklch(0.565 0.155 65.19)",
           "warning-foreground": "oklch(0.985 0.002 247.839)",
           "warning-text": "oklch(0.443 0.068 65.611)",
           "brand": "oklch(0.769 0.218 133.208)",
@@ -5528,7 +5540,16 @@
           "neutral-shade": "oklch(0 0 0)",
           "input-mix": "10%",
           "radius": "0.5rem",
-          "tone-icon-mix": "51%"
+          "tone-icon-mix": "51%",
+          "spotlight-on": "1",
+          "spotlight-gradient": "1",
+          "spotlight-texture": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100%25'%20height%3D'100%25'%3E%3Cdefs%3E%3Cpattern%20id%3D't'%20width%3D'12'%20height%3D'12'%20patternUnits%3D'userSpaceOnUse'%20patternTransform%3D'rotate(25)'%3E%3Cimage%20href%3D'data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520width%253D%252712%2527%2520height%253D%252712%2527%253E%253Ccircle%2520cx%253D%25276%2527%2520cy%253D%25276%2527%2520r%253D%25271.2%2527%2520fill%253D%2527black%2527%252F%253E%253C%252Fsvg%253E'%20width%3D'12'%20height%3D'12'%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20fill%3D'url(%23t)'%2F%3E%3C%2Fsvg%3E\")",
+          "spotlight-texture-size": "100% 100%",
+          "spotlight-texture-light": "1.2",
+          "spotlight-texture-dark": "1.5",
+          "spotlight-gradient-mix": "20%",
+          "sidebar-spotlight-gradient-mix": "15%",
+          "sidebar-spotlight-texture-opacity": "0.9"
         },
         "dark": {
           "background": "oklch(0.327 0.033 244.5)",
@@ -5603,7 +5624,7 @@
           "green",
           "sans"
         ],
-        "contentHash": "2a9cb606f5af"
+        "contentHash": "8d6e0f195127"
       }
     },
     {
@@ -5640,7 +5661,7 @@
           "muted-foreground": "oklch(0.543 0.047 284.743)",
           "accent": "oklch(0.922 0.037 262.141)",
           "accent-foreground": "oklch(0.301 0.057 282.418)",
-          "destructive": "oklch(0.671 0.206 14.994)",
+          "destructive": "oklch(0.571 0.206 14.994)",
           "destructive-foreground": "oklch(0.973 0.013 286.15)",
           "destructive-text": "oklch(0.486 0.106 359.357)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -5793,7 +5814,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "a166f0f7bb9d"
+        "contentHash": "4d0627aeadae"
       }
     },
     {
@@ -6169,10 +6190,10 @@
           "info": "oklch(0.546 0.245 262.881)",
           "info-foreground": "oklch(0.955 0 0)",
           "info-text": "oklch(0.433 0.122 262.881)",
-          "success": "oklch(0.527 0.154 150.069)",
+          "success": "oklch(0.517 0.154 150.069)",
           "success-foreground": "oklch(0.955 0 0)",
           "success-text": "oklch(0.424 0.077 150.069)",
-          "warning": "oklch(0.555 0.163 48.998)",
+          "warning": "oklch(0.55 0.163 48.998)",
           "warning-foreground": "oklch(0.955 0 0)",
           "warning-text": "oklch(0.438 0.082 48.998)",
           "brand": "oklch(0.489 0 0)",
@@ -6316,7 +6337,7 @@
             "offsetY": "2px"
           }
         },
-        "contentHash": "0fd123bb1344"
+        "contentHash": "eeaf508ce09e"
       }
     },
     {
@@ -6350,16 +6371,16 @@
           "muted-foreground": "oklch(0.543 0.031 283.459)",
           "accent": "oklch(0.941 0.02 283.359)",
           "accent-foreground": "oklch(0.25 0.019 281.548)",
-          "destructive": "oklch(0.66 0.195 23.586)",
+          "destructive": "oklch(0.58 0.195 23.586)",
           "destructive-foreground": "oklch(0.985 0.002 259.028)",
           "destructive-text": "oklch(0.44 0.096 17.734)",
-          "info": "oklch(0.585 0.161 249.24)",
+          "info": "oklch(0.555 0.161 249.24)",
           "info-foreground": "oklch(0.985 0.002 259.028)",
           "info-text": "oklch(0.402 0.089 252.677)",
-          "success": "oklch(0.639 0.175 146.88)",
+          "success": "oklch(0.539 0.175 146.88)",
           "success-foreground": "oklch(0.985 0.002 259.028)",
           "success-text": "oklch(0.429 0.081 151.932)",
-          "warning": "oklch(0.665 0.155 65.19)",
+          "warning": "oklch(0.565 0.155 65.19)",
           "warning-foreground": "oklch(0.985 0.002 259.028)",
           "warning-text": "oklch(0.443 0.07 60.312)",
           "brand": "oklch(0.543 0.281 306.592)",
@@ -6466,7 +6487,7 @@
           "violet",
           "sans"
         ],
-        "contentHash": "bf93ee731735"
+        "contentHash": "4dc5fbd864cc"
       }
     },
     {
@@ -6497,29 +6518,29 @@
           "card-foreground": "oklch(0.426 0.031 59.215)",
           "popover": "oklch(0.938 0.033 89.851)",
           "popover-foreground": "oklch(0.426 0.031 59.215)",
-          "primary": "oklch(0.656 0.105 118.908)",
+          "primary": "oklch(0.596 0.105 118.908)",
           "primary-foreground": "oklch(1 0.007 88.641)",
           "primary-text": "oklch(0.461 0.062 106.4)",
           "muted": "oklch(0.853 0.063 91.149)",
           "muted-foreground": "oklch(0.546 0.026 60.932)",
           "accent": "oklch(0.836 0.071 90.327)",
           "accent-foreground": "oklch(0.426 0.031 59.215)",
-          "destructive": "oklch(0.589 0.098 29.983)",
+          "destructive": "oklch(0.494 0.098 29.983)",
           "destructive-foreground": "oklch(0.88 0.053 91.789)",
           "destructive-text": "oklch(0.462 0.063 36.886)",
-          "info": "oklch(0.546 0.245 262.881)",
+          "info": "oklch(0.496 0.245 262.881)",
           "info-foreground": "oklch(0.88 0.053 91.789)",
           "info-text": "oklch(0.461 0.108 266.169)",
-          "success": "oklch(0.527 0.154 150.069)",
+          "success": "oklch(0.467 0.154 150.069)",
           "success-foreground": "oklch(0.88 0.053 91.789)",
           "success-text": "oklch(0.447 0.078 138.655)",
-          "warning": "oklch(0.555 0.163 48.998)",
+          "warning": "oklch(0.5 0.163 48.998)",
           "warning-foreground": "oklch(0.88 0.053 91.789)",
           "warning-text": "oklch(0.466 0.097 50.626)",
-          "brand": "oklch(0.656 0.105 118.908)",
+          "brand": "oklch(0.596 0.105 118.908)",
           "brand-foreground": "oklch(1 0.007 88.641)",
           "brand-text": "oklch(0.461 0.062 106.4)",
-          "neutral": "oklch(0.546 0.026 60.932)",
+          "neutral": "oklch(0.486 0.026 60.932)",
           "neutral-foreground": "oklch(0.88 0.053 91.789)",
           "neutral-text": "oklch(0.426 0.031 59.215)",
           "border": "oklch(0.692 0.044 59.845)",
@@ -6570,9 +6591,9 @@
           "muted-foreground": "oklch(0.71 0.017 73.618)",
           "accent": "oklch(0.654 0.072 90.763)",
           "accent-foreground": "oklch(0.269 0.01 61.021)",
-          "destructive": "oklch(0.629 0.082 31.296)",
+          "destructive": "oklch(0.654 0.082 31.296)",
           "destructive-foreground": "oklch(0.33 0.021 88.074)",
-          "destructive-text": "oklch(0.821 0.049 41.761)",
+          "destructive-text": "oklch(0.826 0.049 41.761)",
           "info": "oklch(0.707 0.165 254.624)",
           "info-foreground": "oklch(0.33 0.021 88.074)",
           "info-text": "oklch(0.845 0.071 253.415)",
@@ -6662,7 +6683,7 @@
             "offsetY": "3px"
           }
         },
-        "contentHash": "418a12ff37fa"
+        "contentHash": "2c9b082fe011"
       }
     },
     {
@@ -6693,14 +6714,14 @@
           "card-foreground": "oklch(0.321 0 0)",
           "popover": "oklch(1 0 0)",
           "popover-foreground": "oklch(0.321 0 0)",
-          "primary": "oklch(0.623 0.188 259.815)",
+          "primary": "oklch(0.573 0.188 259.815)",
           "primary-foreground": "oklch(1 0 0)",
           "primary-text": "oklch(0.472 0.094 259.815)",
           "muted": "oklch(0.985 0.002 247.839)",
           "muted-foreground": "oklch(0.551 0.023 264.364)",
           "accent": "oklch(0.951 0.025 236.824)",
           "accent-foreground": "oklch(0.379 0.138 265.522)",
-          "destructive": "oklch(0.637 0.208 25.331)",
+          "destructive": "oklch(0.597 0.208 25.331)",
           "destructive-foreground": "oklch(1 0 0)",
           "destructive-text": "oklch(0.479 0.104 25.331)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -6712,7 +6733,7 @@
           "warning": "oklch(0.555 0.163 48.998)",
           "warning-foreground": "oklch(1 0 0)",
           "warning-text": "oklch(0.438 0.082 48.998)",
-          "brand": "oklch(0.623 0.188 259.815)",
+          "brand": "oklch(0.573 0.188 259.815)",
           "brand-foreground": "oklch(1 0 0)",
           "brand-text": "oklch(0.472 0.094 259.815)",
           "neutral": "oklch(0.551 0.023 264.364)",
@@ -6825,7 +6846,7 @@
           "minimal",
           "sans"
         ],
-        "contentHash": "a511c24c3b9a"
+        "contentHash": "e2fa78a895e3"
       }
     },
     {
@@ -7107,9 +7128,9 @@
           "muted-foreground": "oklch(0.858 0.017 76.096)",
           "accent": "oklch(0.575 0.145 144.181)",
           "accent-foreground": "oklch(0.942 0.01 72.659)",
-          "destructive": "oklch(0.569 0.194 26.725)",
+          "destructive": "oklch(0.614 0.194 26.725)",
           "destructive-foreground": "oklch(0.268 0.028 150.768)",
-          "destructive-text": "oklch(0.78 0.101 28.773)",
+          "destructive-text": "oklch(0.795 0.101 28.773)",
           "info": "oklch(0.707 0.165 254.624)",
           "info-foreground": "oklch(0.268 0.028 150.768)",
           "info-text": "oklch(0.825 0.078 254.751)",
@@ -7174,7 +7195,7 @@
           "warm",
           "sans"
         ],
-        "contentHash": "ec4777bafe8d"
+        "contentHash": "1c93a0388740"
       }
     },
     {
@@ -7205,14 +7226,14 @@
           "card-foreground": "oklch(0.321 0 0)",
           "popover": "oklch(1 0 0)",
           "popover-foreground": "oklch(0.321 0 0)",
-          "primary": "oklch(0.649 0.154 150.307)",
+          "primary": "oklch(0.554 0.154 150.307)",
           "primary-foreground": "oklch(1 0 0)",
           "primary-text": "oklch(0.485 0.077 150.307)",
           "muted": "oklch(0.883 0.028 98.103)",
           "muted-foreground": "oklch(0.538 0 0)",
           "accent": "oklch(0.827 0.108 211.963)",
           "accent-foreground": "oklch(0.321 0 0)",
-          "destructive": "oklch(0.637 0.208 25.331)",
+          "destructive": "oklch(0.577 0.208 25.331)",
           "destructive-foreground": "oklch(0.982 0.001 286.375)",
           "destructive-text": "oklch(0.479 0.104 25.331)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -7224,7 +7245,7 @@
           "warning": "oklch(0.555 0.163 48.998)",
           "warning-foreground": "oklch(0.982 0.001 286.375)",
           "warning-text": "oklch(0.438 0.082 48.998)",
-          "brand": "oklch(0.649 0.154 150.307)",
+          "brand": "oklch(0.554 0.154 150.307)",
           "brand-foreground": "oklch(1 0 0)",
           "brand-text": "oklch(0.485 0.077 150.307)",
           "neutral": "oklch(0.538 0 0)",
@@ -7337,7 +7358,7 @@
           "blue",
           "sans"
         ],
-        "contentHash": "7870d9f7b9fd"
+        "contentHash": "00057bf032f9"
       }
     },
     {
@@ -7368,14 +7389,14 @@
           "card-foreground": "oklch(0.373 0.031 259.733)",
           "popover": "oklch(1 0 0)",
           "popover-foreground": "oklch(0.373 0.031 259.733)",
-          "primary": "oklch(0.643 0.192 149.579)",
+          "primary": "oklch(0.548 0.192 149.579)",
           "primary-foreground": "oklch(1 0 0)",
           "primary-text": "oklch(0.508 0.092 158.697)",
           "muted": "oklch(0.945 0.003 264.542)",
           "muted-foreground": "oklch(0.551 0.023 264.364)",
           "accent": "oklch(0.95 0.051 163.051)",
           "accent-foreground": "oklch(0.373 0.031 259.733)",
-          "destructive": "oklch(0.637 0.208 25.331)",
+          "destructive": "oklch(0.572 0.208 25.331)",
           "destructive-foreground": "oklch(0.975 0.013 244.251)",
           "destructive-text": "oklch(0.505 0.096 17.772)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -7387,10 +7408,10 @@
           "warning": "oklch(0.555 0.163 48.998)",
           "warning-foreground": "oklch(0.975 0.013 244.251)",
           "warning-text": "oklch(0.464 0.069 42.37)",
-          "brand": "oklch(0.643 0.192 149.579)",
+          "brand": "oklch(0.548 0.192 149.579)",
           "brand-foreground": "oklch(1 0 0)",
           "brand-text": "oklch(0.508 0.092 158.697)",
-          "neutral": "oklch(0.551 0.023 264.364)",
+          "neutral": "oklch(0.546 0.023 264.364)",
           "neutral-foreground": "oklch(0.975 0.013 244.251)",
           "neutral-text": "oklch(0.373 0.031 259.733)",
           "border": "oklch(0.928 0.006 264.531)",
@@ -7455,7 +7476,7 @@
           "brand": "oklch(0.773 0.153 163.223)",
           "brand-foreground": "oklch(0.208 0.04 265.755)",
           "brand-text": "oklch(0.823 0.076 166.594)",
-          "neutral": "oklch(0.551 0.023 264.364)",
+          "neutral": "oklch(0.556 0.023 264.364)",
           "neutral-foreground": "oklch(0.208 0.04 265.755)",
           "neutral-text": "oklch(0.872 0.009 258.338)",
           "border": "oklch(0.446 0.026 256.802)",
@@ -7532,7 +7553,7 @@
             "offsetY": "4px"
           }
         },
-        "contentHash": "3d34ce4df1cc"
+        "contentHash": "1963f2c1b04e"
       }
     },
     {
@@ -7569,13 +7590,13 @@
           "destructive": "oklch(0.55 0.2 27)",
           "destructive-foreground": "oklch(0.985 0.002 296.657)",
           "destructive-text": "oklch(0.385 0.105 22.294)",
-          "info": "oklch(0.585 0.161 249.24)",
+          "info": "oklch(0.555 0.161 249.24)",
           "info-foreground": "oklch(0.985 0.002 296.657)",
           "info-text": "oklch(0.402 0.083 255.992)",
-          "success": "oklch(0.639 0.175 146.88)",
+          "success": "oklch(0.539 0.175 146.88)",
           "success-foreground": "oklch(0.985 0.002 296.657)",
           "success-text": "oklch(0.429 0.078 146.843)",
-          "warning": "oklch(0.665 0.155 65.19)",
+          "warning": "oklch(0.565 0.155 65.19)",
           "warning-foreground": "oklch(0.985 0.002 296.657)",
           "warning-text": "oklch(0.443 0.077 57.777)",
           "brand": "oklch(0.582 0.143 36.044)",
@@ -7625,9 +7646,9 @@
           "muted-foreground": "oklch(0.77 0.022 327.218)",
           "accent": "oklch(0.43 0.075 330.118)",
           "accent-foreground": "oklch(0.95 0.008 327.118)",
-          "destructive": "oklch(0.62 0.19 29)",
+          "destructive": "oklch(0.625 0.19 29)",
           "destructive-foreground": "oklch(0.29 0.022 329.318)",
-          "destructive-text": "oklch(0.805 0.097 26.915)",
+          "destructive-text": "oklch(0.81 0.097 26.915)",
           "info": "oklch(0.66 0.14 249.24)",
           "info-foreground": "oklch(0.29 0.022 329.318)",
           "info-text": "oklch(0.815 0.071 252.4)",
@@ -7683,7 +7704,7 @@
           "pink",
           "sans"
         ],
-        "contentHash": "5972b41257ee"
+        "contentHash": "327a28dd3a48"
       }
     },
     {
@@ -7720,7 +7741,7 @@
           "muted-foreground": "oklch(0.321 0 0)",
           "accent": "oklch(0.769 0.165 70.08)",
           "accent-foreground": "oklch(0 0 0)",
-          "destructive": "oklch(0.637 0.208 25.331)",
+          "destructive": "oklch(0.577 0.208 25.331)",
           "destructive-foreground": "oklch(0.979 0.008 121.627)",
           "destructive-text": "oklch(0.319 0.104 25.331)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -7872,7 +7893,7 @@
             "offsetY": "0px"
           }
         },
-        "contentHash": "05e210c905b3"
+        "contentHash": "58084aabff0d"
       }
     },
     {
@@ -7965,7 +7986,7 @@
           "muted-foreground": "oklch(0.624 0.041 262.037)",
           "accent": "oklch(0.847 0.052 264.775)",
           "accent-foreground": "oklch(0.22 0.02 275.844)",
-          "destructive": "oklch(0.528 0.12 357.113)",
+          "destructive": "oklch(0.578 0.12 357.113)",
           "destructive-foreground": "oklch(0.22 0.02 275.844)",
           "destructive-text": "oklch(0.733 0.06 350.925)",
           "info": "oklch(0.707 0.165 254.624)",
@@ -8022,7 +8043,7 @@
           "gold",
           "serif"
         ],
-        "contentHash": "d3e24e9b9ccd"
+        "contentHash": "d92a09350049"
       }
     },
     {
@@ -8128,7 +8149,7 @@
           "muted-foreground": "oklch(0.712 0 0)",
           "accent": "oklch(0.313 0 0)",
           "accent-foreground": "oklch(0.985 0 0)",
-          "destructive": "oklch(0.502 0.085 29.788)",
+          "destructive": "oklch(0.567 0.085 29.788)",
           "destructive-foreground": "oklch(0.182 0 0)",
           "destructive-text": "oklch(0.716 0.038 22.799)",
           "info": "oklch(0.707 0.165 254.624)",
@@ -8217,7 +8238,7 @@
             "offsetY": "1px"
           }
         },
-        "contentHash": "6f605d802eb6"
+        "contentHash": "89c0e6379f59"
       }
     },
     {
@@ -8248,7 +8269,7 @@
           "card-foreground": "oklch(0.376 0.022 64.343)",
           "popover": "oklch(0.991 0.01 87.47)",
           "popover-foreground": "oklch(0.376 0.022 64.343)",
-          "primary": "oklch(0.618 0.078 65.544)",
+          "primary": "oklch(0.578 0.078 65.544)",
           "primary-foreground": "oklch(1 0 0)",
           "primary-text": "oklch(0.497 0.05 65.28)",
           "muted": "oklch(0.924 0.019 83.064)",
@@ -8258,19 +8279,19 @@
           "destructive": "oklch(0.547 0.144 32.915)",
           "destructive-foreground": "oklch(0.958 0.015 90.236)",
           "destructive-text": "oklch(0.462 0.082 36.946)",
-          "info": "oklch(0.546 0.245 262.881)",
+          "info": "oklch(0.541 0.245 262.881)",
           "info-foreground": "oklch(0.958 0.015 90.236)",
           "info-text": "oklch(0.461 0.112 264.668)",
-          "success": "oklch(0.527 0.154 150.069)",
+          "success": "oklch(0.517 0.154 150.069)",
           "success-foreground": "oklch(0.958 0.015 90.236)",
           "success-text": "oklch(0.452 0.079 142.045)",
-          "warning": "oklch(0.555 0.163 48.998)",
+          "warning": "oklch(0.55 0.163 48.998)",
           "warning-foreground": "oklch(0.958 0.015 90.236)",
           "warning-text": "oklch(0.466 0.092 50.808)",
-          "brand": "oklch(0.618 0.078 65.544)",
+          "brand": "oklch(0.578 0.078 65.544)",
           "brand-foreground": "oklch(1 0 0)",
           "brand-text": "oklch(0.497 0.05 65.28)",
-          "neutral": "oklch(0.539 0.039 71.165)",
+          "neutral": "oklch(0.534 0.039 71.165)",
           "neutral-foreground": "oklch(0.958 0.015 90.236)",
           "neutral-text": "oklch(0.376 0.022 64.343)",
           "border": "oklch(0.861 0.032 84.588)",
@@ -8321,9 +8342,9 @@
           "muted-foreground": "oklch(0.798 0.024 82.108)",
           "accent": "oklch(0.419 0.028 56.34)",
           "accent-foreground": "oklch(0.924 0.019 83.064)",
-          "destructive": "oklch(0.562 0.144 32.915)",
+          "destructive": "oklch(0.612 0.144 32.915)",
           "destructive-foreground": "oklch(0.275 0.014 57.652)",
-          "destructive-text": "oklch(0.768 0.078 38.251)",
+          "destructive-text": "oklch(0.783 0.078 38.251)",
           "info": "oklch(0.707 0.165 254.624)",
           "info-foreground": "oklch(0.275 0.014 57.652)",
           "info-text": "oklch(0.816 0.073 253.531)",
@@ -8411,7 +8432,7 @@
             "offsetY": "3px"
           }
         },
-        "contentHash": "fd0ed42af88c"
+        "contentHash": "9a75078d9d5f"
       }
     },
     {
@@ -8449,7 +8470,7 @@
           "muted-foreground": "oklch(0.439 0 0)",
           "accent": "oklch(0.939 0.029 266.368)",
           "accent-foreground": "oklch(0.545 0.19 259.485)",
-          "destructive": "oklch(0.629 0.19 23.07)",
+          "destructive": "oklch(0.589 0.19 23.07)",
           "destructive-foreground": "oklch(0.994 0 0)",
           "destructive-text": "oklch(0.315 0.095 23.07)",
           "info": "oklch(0.546 0.245 262.881)",
@@ -8607,7 +8628,7 @@
             "offsetY": "2px"
           }
         },
-        "contentHash": "d9a56ff9601c"
+        "contentHash": "76f97a8b8048"
       }
     },
     {

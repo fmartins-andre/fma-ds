@@ -3,12 +3,12 @@
   "name": "spotlight",
   "title": "Spotlight",
   "author": "@fma-ds/ds",
-  "description": "CSS for the data-spotlight attribute: a surface gets a solid fill, a gradient and a texture when the theme asks for it (spotlight.fill and spotlight.texture); with the theme off nothing changes. The tone comes from tone.ts (a tone class on the element, otherwise primary).",
+  "description": "CSS for the data-spotlight attribute: a surface gets a flat fill or a gradient, and a texture, when the theme asks for it (spotlight.fill and spotlight.texture); with the theme off nothing changes. The tone comes from tone.ts (a tone class on the element, otherwise primary); the attribute's value picks the variant: data-spotlight=\"soft\" paints the tone's light tint with its in-tone text (it needs a tone class), data-spotlight=\"ghost\" keeps the element's own background with the in-tone text and the gradient ending on the light tint, any other value the full tone. The gradient ends toward the other variant (spotlight.gradientMix, 25% by default).",
   "dependencies": [],
   "files": [
     {
       "path": "src/styles/spotlight/spotlight-props.ts",
-      "content": "export type SpotlightProps = { spotlight?: boolean };\n\nexport const SPOTLIGHT_ATTR = \"data-spotlight\";\n",
+      "content": "export const SPOTLIGHT_VARIANTS = [\"solid\", \"soft\", \"ghost\"] as const;\n\n/**\n * `true` and `\"solid\"` are the same: the tone's full color. `\"soft\"` is its light tint. `\"ghost\"`\n * keeps the component's own background, with the gradient ending on the light tint.\n */\nexport type SpotlightProps = { spotlight?: boolean | (typeof SPOTLIGHT_VARIANTS)[number] };\n\nexport const SPOTLIGHT_ATTR = \"data-spotlight\";\n\n/** The `data-spotlight` value: `\"soft\"`, `\"ghost\"`, `\"\"` for solid, or no attribute. */\nexport function spotlightAttr(\n  value: SpotlightProps[\"spotlight\"],\n): \"soft\" | \"ghost\" | \"\" | undefined {\n  if (value === \"soft\" || value === \"ghost\") return value;\n  return value ? \"\" : undefined;\n}\n",
       "type": "registry:lib",
       "target": "lib/fma-ds/spotlight/spotlight-props.ts"
     }
@@ -21,9 +21,20 @@
         "--spotlight-tone": "var(--tone, var(--primary))",
         "--spotlight-tone-foreground": "var(--tone-foreground, var(--primary-foreground))",
         "--spotlight-shade": "black",
-        "--spotlight-solid": "color-mix(\n      in oklab,\n      var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),\n      transparent\n    )",
-        "background-image": "linear-gradient(\n        calc(\n          var(--spotlight-angle, 100deg) +\n          var(--spotlight-rotate, var(--spotlight-gradient-rotate, 0deg))\n        ),\n        color-mix(\n          in oklab,\n          \n          var(--spotlight-gradient-from, var(--spotlight-tone))\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        ),\n        color-mix(\n            in oklab,\n            var(--spotlight-gradient-mid, var(--spotlight-tone))\n              calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n            transparent\n          )\n          45%,\n        color-mix(\n          in oklab,\n          var(\n              --spotlight-gradient-to,\n              color-mix(\n                in oklab,\n                var(--spotlight-tone)\n                  calc(\n                    100% -\n                    20% *\n                    var(--spotlight-strength, var(--spotlight-gradient-strength, 1))\n                  ),\n                var(--spotlight-shade)\n              )\n            )\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        )\n      ),\n      linear-gradient(var(--spotlight-solid), var(--spotlight-solid))",
+        "--spotlight-pole": "var(--tone-soft, var(--spotlight-shade))",
+        "--spotlight-flat": "color-mix(\n      in oklab,\n      var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),\n      transparent\n    )",
+        "background-image": "linear-gradient(\n        calc(\n          var(--spotlight-angle, 100deg) +\n          var(--spotlight-rotate, var(--spotlight-gradient-rotate, 0deg))\n        ),\n        color-mix(\n          in oklab,\n          \n          var(--spotlight-gradient-from, var(--spotlight-tone))\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        ),\n        color-mix(\n            in oklab,\n            var(--spotlight-gradient-mid, var(--spotlight-tone))\n              calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n            transparent\n          )\n          45%,\n        color-mix(\n          in oklab,\n          var(\n              --spotlight-gradient-to,\n              color-mix(\n                in oklab,\n                var(--spotlight-tone)\n                  calc(100% - var(--spotlight-mix, var(--spotlight-gradient-mix, 25%))),\n                var(--spotlight-pole)\n              )\n            )\n            calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),\n          transparent\n        )\n      ),\n      linear-gradient(var(--spotlight-flat), var(--spotlight-flat))",
         "color": "color-mix(\n      in oklab,\n      var(--spotlight-tone-foreground) calc(var(--spotlight-on, 0) * 100%),\n      currentColor\n    )"
+      },
+      "[data-spotlight=\"soft\"]": {
+        "--spotlight-tone": "var(--tone-soft, var(--tone, var(--primary)))",
+        "--spotlight-tone-foreground": "var(\n      --tone-text,\n      var(--tone-foreground, var(--primary-foreground))\n    )",
+        "--spotlight-pole": "var(--tone, var(--spotlight-shade))"
+      },
+      "[data-spotlight=\"ghost\"]": {
+        "--spotlight-tone": "transparent",
+        "--spotlight-tone-foreground": "var(--tone-text, var(--primary-text))",
+        "--spotlight-gradient-to": "var(--tone-soft, var(--primary))"
       },
       "[data-spotlight]::after": {
         "content": "\"\"",
@@ -60,7 +71,7 @@
       "gradient",
       "theme"
     ],
-    "contentHash": "d5d89634591d"
+    "contentHash": "80cd013da0ce"
   },
   "categories": [
     "style"

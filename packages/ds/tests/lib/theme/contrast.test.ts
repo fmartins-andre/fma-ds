@@ -1,6 +1,15 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { checkContrast, iconMixOf, softMixOf, TONE_MIX } from "@/lib/theme/contrast";
+import {
+  checkContrast,
+  iconMixOf,
+  SPOTLIGHT_MIX_DEFAULT,
+  softMixOf,
+  spotlightMixOf,
+  TONE_MIX,
+} from "@/lib/theme/contrast";
 import type { Theme } from "@/lib/theme/schema";
 import { DEFAULT_THEME } from "@/themes/index";
 
@@ -109,5 +118,41 @@ describe("iconMixOf and softMixOf", () => {
     expect(iconMixOf(set)).toBeCloseTo(0.51);
     expect(softMixOf(set, "light")).toBeCloseTo(0.14);
     expect(softMixOf(set, "dark")).toBeCloseTo(0.22);
+  });
+});
+
+describe("spotlight end rows", () => {
+  it("adds the two spotlight end rows per gated tone, passing on the default theme", () => {
+    for (const mode of ["light", "dark"] as const) {
+      const rows = checkContrast(DEFAULT_THEME, mode).filter((r) =>
+        r.background.startsWith("spotlight-"),
+      );
+      expect(rows).toHaveLength(14);
+      expect(rows.every((r) => r.minimum === 3 && r.passes)).toBe(true);
+      expect(rows.find((r) => r.background === "spotlight-end(--info)")?.foreground).toBe(
+        "--info-foreground",
+      );
+      expect(rows.find((r) => r.background === "spotlight-soft-end(--info)")?.foreground).toBe(
+        "--info-text",
+      );
+    }
+  });
+
+  it("the rows follow the theme's own gradientMix", () => {
+    const at50: Theme = { ...DEFAULT_THEME, spotlight: { fill: "flat", gradientMix: "50%" } };
+    const end = (theme: Theme) =>
+      checkContrast(theme, "light").find((r) => r.background === "spotlight-end(--primary)")
+        ?.backgroundValue;
+    expect(end(at50)).not.toBe(end(DEFAULT_THEME));
+    expect(spotlightMixOf(at50)).toBe(0.5);
+    expect(spotlightMixOf(DEFAULT_THEME)).toBe(SPOTLIGHT_MIX_DEFAULT);
+  });
+
+  it("SPOTLIGHT_MIX_DEFAULT matches spotlight.css", () => {
+    const css = readFileSync(
+      join(__dirname, "../../../src/styles/spotlight/spotlight.css"),
+      "utf8",
+    );
+    expect(css).toContain(`var(--spotlight-gradient-mix, ${SPOTLIGHT_MIX_DEFAULT * 100}%)`);
   });
 });

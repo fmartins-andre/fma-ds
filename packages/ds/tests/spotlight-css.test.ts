@@ -43,6 +43,37 @@ describe("spotlight css", () => {
     expect(css).toMatch(/var\(--spotlight-texture, linear-gradient\(transparent, transparent\)\)/);
   });
 
+  it("the far end mixes by a percentage, 25% by default", () => {
+    expect(css).toContain("var(--spotlight-mix, var(--spotlight-gradient-mix, 25%))");
+    expect(css).not.toMatch(/--spotlight-(gradient-)?strength|--spotlight-solid\b/);
+    expect(css).toMatch(/--spotlight-flat\b/);
+  });
+
+  // Whitespace-insensitive: the formatter wraps long var() chains.
+  const softRule = (/\[data-spotlight="soft"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "")
+    .replace(/\(\s+/g, "(")
+    .replace(/,\s+/g, ", ")
+    .replace(/\s+\)/g, ")");
+
+  it("the soft rule reassigns the three locals and never reads --spotlight-tone", () => {
+    expect(softRule).toMatch(
+      /--spotlight-tone:\s*var\(--tone-soft, var\(--tone, var\(--primary\)\)\)/,
+    );
+    expect(softRule).toMatch(
+      /--spotlight-tone-foreground:\s*var\(--tone-text, var\(--tone-foreground, var\(--primary-foreground\)\)\)/,
+    );
+    expect(softRule).toMatch(/--spotlight-pole:\s*var\(--tone, var\(--spotlight-shade\)\)/);
+    // No cycle: the soft locals read the tone variables, never the local they replace.
+    expect(softRule).not.toMatch(/var\(--spotlight-tone\)/);
+    // Every tone variable has a fallback, so a surface without a tone class still paints.
+    for (const match of softRule.matchAll(/var\((--tone[\w-]*)(,?)/g)) expect(match[2]).toBe(",");
+  });
+
+  it("the far end mixes toward the pole", () => {
+    expect(css).toMatch(/--spotlight-pole:\s*var\(--tone-soft, var\(--spotlight-shade\)\)/);
+    expect(css).toMatch(/calc\(100% - var\(--spotlight-mix[^;]*var\(--spotlight-pole\)/s);
+  });
+
   it("the registry item carries the css and category style", () => {
     const style = discoverStyles(join(__dirname, ".."), "src/styles").find(
       (item) => item.id === "spotlight",
@@ -62,6 +93,8 @@ describe("spotlight css", () => {
     expect(Object.keys(supports ?? {})).toEqual(["[data-spotlight]", "[data-spotlight]::after"]);
     expect(Object.keys((item.css as Record<string, object>)["@layer components"])).toEqual([
       "[data-spotlight]",
+      '[data-spotlight="soft"]',
+      '[data-spotlight="ghost"]',
       "[data-spotlight]::after",
       "@supports (color: oklch(from red l c h))",
     ]);

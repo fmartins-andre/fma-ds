@@ -29,7 +29,7 @@ O Badge ghost é um ponto colorido antes do texto, e o IconTile ghost é só o �
 
 As cores vêm do seu tema: cada tom tem a sua cor, um `-foreground` para texto sobre a cor cheia e um `-text` para texto no tom. Veja [Temas](/docs/theming) para os tokens e como ajustá-los.
 
-As superfícies spotlight (um cabeçalho ou sidebar preenchido pelo tema) seguem o tom do componente que as marca; veja [Spotlight](/docs/theming#spotlight).
+As superfícies spotlight (um cabeçalho preenchido pelo tema) seguem o tom e a variante do componente que as marca: `spotlight` (ou `"solid"`, o mesmo valor) pinta o tom cheio, `spotlight="soft"` a tinta clara dele com o texto no tom, `spotlight="ghost"` mantém o fundo do componente, com o texto no tom e o gradiente terminando na tinta clara. Diferente do `soft` e do `ghost` do Button, o tom padrão é `primary` em todas as variantes, porque uma tinta neutra mal apareceria. A `Sidebar` é a exceção: ela mantém as próprias cores, e o `tone` dela (`sidebar-primary` ou `primary`) só escolhe onde o gradiente termina. Veja [Spotlight](/docs/theming#spotlight).
 
 ## Qual escolher
 
@@ -86,6 +86,8 @@ Os nomes antigos saíram, sem aliases. Atualizar um componente significa atualiz
 | IconTile `className="text-success"`, `bg-*` | `tone="success"` |
 | IconTile `elevated`, `frame` | `outline` ou `soft` |
 | Glance `tone="default"` | sem `tone` |
+| Stat, StatCard `tone="default"` | sem `tone` |
+| Stat, StatCard `tone="muted"` | `tone="neutral"` |
 | Bubble `secondary`, `muted` | `variant="soft" tone="neutral"` |
 | Bubble `tinted` | `variant="soft" tone="primary"` |
 | Bubble `destructive` | `variant="soft" tone="destructive"` |

@@ -111,9 +111,9 @@ export const themeEditorPtBR = {
   other: {
     spotlight: "Spotlight",
     spotlightNote:
-      "Preenche as superfícies que um componente marca como spotlight (cabeçalhos, sidebar), no tom que ele escolhe. A textura só aparece com um preenchimento.",
+      "Preenche as superfícies que um componente marca como spotlight (cabeçalhos, sidebar). O componente escolhe o tom e a variante (solid ou soft); o tema escolhe o preenchimento e a textura, que aparece com qualquer preenchimento menos nenhum.",
     spotlightFill: "Preenchimento",
-    spotlightFills: { none: "Nenhum", solid: "Sólido", gradient: "Gradiente" },
+    spotlightFills: { none: "Nenhum", flat: "Chapado", gradient: "Gradiente" },
     spotlightTexture: "Textura",
     spotlightNoTexture: "Nenhuma",
     spotlightTextureRotate: "Rotação da textura",
@@ -122,11 +122,11 @@ export const themeEditorPtBR = {
       dark: "Textura em superfícies escuras",
     },
     spotlightGradientRotate: "Rotação do gradiente",
-    spotlightGradientStrength: "Força do gradiente",
+    spotlightGradientMix: "Mistura do gradiente",
     spotlightSidebar: {
       customize: "Personalizar a barra lateral",
       gradientRotate: "Rotação do gradiente da barra lateral",
-      gradientStrength: "Força do gradiente da barra lateral",
+      gradientMix: "Mistura do gradiente da barra lateral",
       textureOpacity: "Textura da barra lateral",
     },
     spotlightImported: "SVG importado",

@@ -43,7 +43,7 @@
     "muted-foreground": "oklch(0.543 0.047 284.743)",
     "accent": "oklch(0.922 0.037 262.141)",
     "accent-foreground": "oklch(0.301 0.057 282.418)",
-    "destructive": "oklch(0.671 0.206 14.994)",
+    "destructive": "oklch(0.571 0.206 14.994)",
     "destructive-foreground": "oklch(0.973 0.013 286.15)",
     "destructive-text": "oklch(0.486 0.106 359.357)",
     "info": "oklch(0.546 0.245 262.881)",

@@ -85,7 +85,7 @@
       "muted-foreground": "oklch(0.624 0.041 262.037)",
       "accent": "oklch(0.847 0.052 264.775)",
       "accent-foreground": "oklch(0.22 0.02 275.844)",
-      "destructive": "oklch(0.528 0.12 357.113)",
+      "destructive": "oklch(0.578 0.12 357.113)",
       "destructive-foreground": "oklch(0.22 0.02 275.844)",
       "destructive-text": "oklch(0.733 0.06 350.925)",
       "info": "oklch(0.707 0.165 254.624)",
@@ -142,7 +142,7 @@
       "gold",
       "serif"
     ],
-    "contentHash": "d3e24e9b9ccd"
+    "contentHash": "d92a09350049"
   },
   "categories": [
     "theme"

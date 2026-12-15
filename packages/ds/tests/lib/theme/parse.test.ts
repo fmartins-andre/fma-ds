@@ -8,7 +8,11 @@ import { parseCssVars, parseThemeInput, themeFromCssVars } from "@/lib/theme/par
 import { themeRegistryItem } from "@/lib/theme/registry";
 import type { Theme } from "@/lib/theme/schema";
 import { deriveToneText } from "@/lib/theme/tone-text";
+import { ALL_TEXTURES, textureCatalog } from "@/textures/index";
 import { ALL_THEMES, DEFAULT_THEME, getTheme, THEMES } from "@/themes/index";
+
+// The build passes the texture catalog, so themes that name a texture resolve it.
+const TEXTURE_CATALOG = textureCatalog(ALL_TEXTURES);
 
 const identity = { name: "imported", title: "Imported" };
 
@@ -75,8 +79,8 @@ describe("themeFromCssVars", () => {
       identity,
     );
     expect(theme.light["destructive-foreground"]).toBe(toOklch("#ffffff")); // the source's, as it came
-    expect(theme.light["success-foreground"]).toBe(theme.light.background); // fallback default
-    expect(theme.dark["info-foreground"]).toBe(theme.dark.background);
+    expect(theme.light["success-foreground"]).toBe(DEFAULT_THEME.light["success-foreground"]); // the fallback pair
+    expect(theme.dark["info-foreground"]).toBe(DEFAULT_THEME.dark["info-foreground"]);
     expect(theme.light["success-text"]).toBe(deriveToneText(theme.light, "success", "light"));
     expect(theme.dark["primary-text"]).toBe(deriveToneText(theme.dark, "primary", "dark"));
     expect(theme.light.info).toBe(DEFAULT_THEME.light.info);
@@ -312,8 +316,18 @@ describe("parseThemeInput", () => {
   it.each(THEMES.map((theme) => [theme.name, theme] as const))(
     "round-trips the published registry item of %s exactly",
     (_name, theme) => {
-      const item = JSON.stringify(themeRegistryItem(theme));
-      expect(parseThemeInput(item, DEFAULT_THEME, identity)).toEqual(inOklch(theme));
+      const item = JSON.stringify(themeRegistryItem(theme, TEXTURE_CATALOG));
+      // The item carries a named texture as its SVG, without the name (only the editor's export
+      // keeps it), so the import gets the SVG back.
+      const texture = theme.spotlight?.texture;
+      const spotlight = theme.spotlight && {
+        ...theme.spotlight,
+        ...(typeof texture === "string" && { texture: TEXTURE_CATALOG[texture] }),
+      };
+      expect(parseThemeInput(item, DEFAULT_THEME, identity)).toEqual({
+        ...inOklch(theme),
+        spotlight,
+      });
     },
   );
 

@@ -1,19 +1,29 @@
 /*
- * data-spotlight: the theme (spotlight.fill / texture) decides, the tone comes from tone.ts.
- * Without --spotlight-on every value below equals "off": the fill is transparent over whatever
- * the element already paints and the texture layer is invisible. Read the spotlight variables
- * only with raw var() here, never through Tailwind utilities (shadcn also copies them into
- * @theme inline). Components override --spotlight-tone, --spotlight-tone-foreground,
- * --spotlight-angle, --spotlight-gradient-from/-mid/-to, --spotlight-texture-opacity and
- * --spotlight-fade; an overridden -from/-to should still scale by --spotlight-gradient-strength.
- * The theme sets --spotlight-texture-light/-dark, --spotlight-gradient-rotate and
- * --spotlight-gradient-strength, which apply on top of the component's values. A component with
- * settings of its own in the theme replaces those three with --spotlight-rotate,
- * --spotlight-strength and --spotlight-texture-scale (left unset or invalid, the theme's apply).
+ * data-spotlight: the component picks the tone (a tone.ts class) and the variant (the attribute's
+ * value: "soft", "ghost", anything else is solid); the theme picks the fill (spotlight.fill, through
+ * --spotlight-on and --spotlight-gradient) and the texture. Without --spotlight-on every value
+ * below equals "off": the fill is transparent over whatever the element already paints and the
+ * texture layer is invisible. Read the spotlight variables only with raw var() here, never through
+ * Tailwind utilities (shadcn also copies them into @theme inline).
  *
- * Both rules live in @layer components, so a same-element Tailwind utility (text-*, bg-linear-*,
- * fixed/absolute/sticky) beats them: with the fill off nothing changes, and with it on that utility
- * still wins, so components drop their own text color on a spotlight element.
+ * The variant only sets four locals, and the fill, gradient, texture and text only read them:
+ * --spotlight-tone (painted), --spotlight-tone-foreground (the ink), --spotlight-pole (what the
+ * gradient's far end moves toward: the other variant's color; the shade without a tone class) and
+ * the mix, var(--spotlight-mix, var(--spotlight-gradient-mix, 25%)). "soft" needs a tone class:
+ * without one it falls back to the solid look.
+ *
+ * Components may override --spotlight-tone, --spotlight-tone-foreground, --spotlight-pole,
+ * --spotlight-angle, --spotlight-gradient-from/-mid/-to (-to replaces the far end),
+ * --spotlight-texture-opacity and --spotlight-fade. The theme sets --spotlight-texture-light/-dark,
+ * --spotlight-gradient-rotate and --spotlight-gradient-mix, which apply on top of the component's
+ * values. A component with settings of its own in the theme replaces those three with
+ * --spotlight-rotate, --spotlight-mix and --spotlight-texture-scale (left unset or invalid, the
+ * theme's apply).
+ *
+ * Every rule lives in @layer components, so a same-element Tailwind utility (text-*, bg-linear-*,
+ * fixed/absolute/sticky, [--spotlight-pole:...]) beats them: with the fill off nothing changes, and
+ * with it on that utility still wins, so components drop their own text color on a spotlight
+ * element.
  */
 @layer components {
   [data-spotlight] {
@@ -21,9 +31,11 @@
     isolation: isolate;
     --spotlight-tone: var(--tone, var(--primary));
     --spotlight-tone-foreground: var(--tone-foreground, var(--primary-foreground));
-    /* What the gradient's far end mixes toward: black here, by surface lightness under @supports. */
+    /* Black here, by the ink's lightness under @supports: the pole without a tone class. */
     --spotlight-shade: black;
-    --spotlight-solid: color-mix(
+    /* A solid surface ends toward the tone's soft color. */
+    --spotlight-pole: var(--tone-soft, var(--spotlight-shade));
+    --spotlight-flat: color-mix(
       in oklab,
       var(--spotlight-tone) calc(var(--spotlight-on, 0) * 100%),
       transparent
@@ -37,7 +49,7 @@
         ),
         color-mix(
           in oklab,
-          /* The tone at the start, the shaded end at the end (right, or bottom when vertical). */
+          /* The surface color at the start, toward the pole at the end (right, or bottom when vertical). */
           var(--spotlight-gradient-from, var(--spotlight-tone))
             calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),
           transparent
@@ -56,24 +68,40 @@
               color-mix(
                 in oklab,
                 var(--spotlight-tone)
-                  calc(
-                    100% -
-                    20% *
-                    var(--spotlight-strength, var(--spotlight-gradient-strength, 1))
-                  ),
-                var(--spotlight-shade)
+                  calc(100% - var(--spotlight-mix, var(--spotlight-gradient-mix, 25%))),
+                var(--spotlight-pole)
               )
             )
             calc(var(--spotlight-on, 0) * var(--spotlight-gradient, 0) * 100%),
           transparent
         )
       ),
-      linear-gradient(var(--spotlight-solid), var(--spotlight-solid));
+      linear-gradient(var(--spotlight-flat), var(--spotlight-flat));
     color: color-mix(
       in oklab,
       var(--spotlight-tone-foreground) calc(var(--spotlight-on, 0) * 100%),
       currentColor
     );
+  }
+
+  /* Soft: the tone's soft color, its in-tone text, ending toward the full tone. */
+  [data-spotlight="soft"] {
+    --spotlight-tone: var(--tone-soft, var(--tone, var(--primary)));
+    --spotlight-tone-foreground: var(
+      --tone-text,
+      var(--tone-foreground, var(--primary-foreground))
+    );
+    --spotlight-pole: var(--tone, var(--spotlight-shade));
+  }
+
+  /*
+   * Ghost: the element's own background (a transparent surface), its in-tone text, the gradient
+   * ending on the tone's soft color. Without a tone class it ends on primary, never empty.
+   */
+  [data-spotlight="ghost"] {
+    --spotlight-tone: transparent;
+    --spotlight-tone-foreground: var(--tone-text, var(--primary-text));
+    --spotlight-gradient-to: var(--tone-soft, var(--primary));
   }
 
   [data-spotlight]::after {

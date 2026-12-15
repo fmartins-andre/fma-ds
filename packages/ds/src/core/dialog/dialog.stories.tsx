@@ -811,6 +811,40 @@ export const Spotlight: Story = {
   },
 };
 
+/**
+ * `spotlight="soft"` fills the header with the tone's light tint and its in-tone text; the close
+ * button follows that text.
+ */
+export const Soft: Story = {
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <DialogTrigger>
+      <Button variant="outline">Soft header</Button>
+      <Dialog {...args}>
+        <DialogHeader spotlight="soft" tone="info">
+          <DialogTitle>Invite your team</DialogTitle>
+          <DialogDescription>They get access to every project in this workspace.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose>Not now</DialogClose>
+          <Button>Send invites</Button>
+        </DialogFooter>
+      </Dialog>
+    </DialogTrigger>
+  ),
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Soft header" }));
+    const dialog = await within(document.body).findByRole("dialog");
+    const header = dialog.querySelector<HTMLElement>("[data-slot=dialog-header]");
+    if (!header) throw new Error();
+    await expect(header).toHaveAttribute("data-spotlight", "soft");
+    await expect(isTransparentImage(getComputedStyle(header).backgroundImage)).toBe(false);
+    await expect(
+      resolveColor(getComputedStyle(within(dialog).getByRole("button", { name: "Close" })).color),
+    ).toBe(resolveColor(getComputedStyle(header).color));
+  },
+};
+
 /** Without a spotlight fill in the theme, `spotlight` changes nothing about the header. */
 export const ShouldNotChangeWithoutFill: Story = {
   tags: ["!autodocs"],

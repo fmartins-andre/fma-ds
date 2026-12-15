@@ -108,9 +108,9 @@ export const themeEditor = {
   other: {
     spotlight: "Spotlight",
     spotlightNote:
-      "Fills the surfaces a component marks as spotlight (headers, sidebar), in the tone it picks. Textures only show with a fill.",
+      "Fills the surfaces a component marks as spotlight (headers, sidebar). The component picks the tone and the variant (solid or soft); the theme picks the fill and the texture, which shows with any fill but none.",
     spotlightFill: "Fill",
-    spotlightFills: { none: "None", solid: "Solid", gradient: "Gradient" },
+    spotlightFills: { none: "None", flat: "Flat", gradient: "Gradient" },
     spotlightTexture: "Texture",
     spotlightNoTexture: "No texture",
     spotlightTextureRotate: "Texture rotation",
@@ -119,11 +119,11 @@ export const themeEditor = {
       dark: "Texture on dark surfaces",
     },
     spotlightGradientRotate: "Gradient rotation",
-    spotlightGradientStrength: "Gradient strength",
+    spotlightGradientMix: "Gradient mix",
     spotlightSidebar: {
       customize: "Customize the sidebar",
       gradientRotate: "Sidebar gradient rotation",
-      gradientStrength: "Sidebar gradient strength",
+      gradientMix: "Sidebar gradient mix",
       textureOpacity: "Sidebar texture",
     },
     spotlightImported: "Imported SVG",

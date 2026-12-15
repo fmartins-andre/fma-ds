@@ -1576,5 +1576,15 @@
   "Clear": "Limpar",
   "selected": "selecionadas",
   "A note that comes and goes.": "Um aviso que aparece e some.",
-  "Content below": "Conteúdo abaixo"
+  "Content below": "Conteúdo abaixo",
+  "New release": "Nova versão",
+  "Version 2.4 is out": "A versão 2.4 saiu",
+  "Soft header": "Cabeçalho soft",
+  "Invite your team": "Convide sua equipe",
+  "They get access to every project in this workspace.": "Eles ganham acesso a todos os projetos deste espaço de trabalho.",
+  "Not now": "Agora não",
+  "Send invites": "Enviar convites",
+  "Bare solid": "Solid sem componente",
+  "Bare soft, no tone class": "Soft sem componente nem classe de tom",
+  "93% do total": "93% do total"
 }

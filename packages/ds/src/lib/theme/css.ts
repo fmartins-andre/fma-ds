@@ -39,9 +39,9 @@ export const THEME_VARS = [
   "--spotlight-texture-light",
   "--spotlight-texture-dark",
   "--spotlight-gradient-rotate",
-  "--spotlight-gradient-strength",
+  "--spotlight-gradient-mix",
   "--sidebar-spotlight-gradient-rotate",
-  "--sidebar-spotlight-gradient-strength",
+  "--sidebar-spotlight-gradient-mix",
   "--sidebar-spotlight-texture-opacity",
 ];
 
@@ -85,14 +85,14 @@ export function spotlightVars(
     ...(spotlight.gradientRotate !== undefined && {
       "--spotlight-gradient-rotate": `${spotlight.gradientRotate}deg`,
     }),
-    ...(spotlight.gradientStrength !== undefined && {
-      "--spotlight-gradient-strength": String(spotlight.gradientStrength),
+    ...(spotlight.gradientMix !== undefined && {
+      "--spotlight-gradient-mix": spotlight.gradientMix,
     }),
     ...(spotlight.sidebar?.gradientRotate !== undefined && {
       "--sidebar-spotlight-gradient-rotate": `${spotlight.sidebar.gradientRotate}deg`,
     }),
-    ...(spotlight.sidebar?.gradientStrength !== undefined && {
-      "--sidebar-spotlight-gradient-strength": String(spotlight.sidebar.gradientStrength),
+    ...(spotlight.sidebar?.gradientMix !== undefined && {
+      "--sidebar-spotlight-gradient-mix": spotlight.sidebar.gradientMix,
     }),
     ...(spotlight.sidebar?.textureOpacity !== undefined && {
       "--sidebar-spotlight-texture-opacity": String(spotlight.sidebar.textureOpacity),

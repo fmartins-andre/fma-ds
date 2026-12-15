@@ -11,8 +11,18 @@ import {
   Sparkles,
   TriangleAlert,
   Underline,
+  UsersRound,
 } from "lucide-react";
+import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import {
+  StatCard,
+  StatDescription,
+  StatGrid,
+  StatIcon,
+  StatLabel,
+  StatValue,
+} from "@/blocks/stat-cards/stat-cards";
 import {
   Accordion,
   AccordionContent,
@@ -33,6 +43,7 @@ import { Button } from "@/core/button/button";
 import { Calendar } from "@/core/calendar/calendar";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -120,7 +131,7 @@ import {
   brandSurface,
 } from "@/lib/brand";
 import { SHADOW_SIZES } from "@/lib/theme/index";
-import { TONES, type Variant } from "@/lib/tone";
+import { TONES, type Tone, type Variant } from "@/lib/tone";
 import { cn } from "@/lib/utils";
 
 const PAYMENTS = [
@@ -398,7 +409,8 @@ function ControlsCard() {
   );
 }
 
-// The theme's spotlight fill: a dialog header (static, outside an open dialog) and a card header.
+// The theme's spotlight fill: a dialog header (static, outside an open dialog), a card header and a
+// soft card header.
 function SpotlightCard() {
   const { t } = useTranslation("showcase");
   return (
@@ -417,7 +429,74 @@ function SpotlightCard() {
         </CardHeader>
         <CardContent className="text-muted-foreground">{t(($) => $.spotlight.body)}</CardContent>
       </Card>
+      <Card>
+        <CardHeader spotlight="soft" tone="info">
+          <CardTitle>{t(($) => $.spotlight.softTitle)}</CardTitle>
+          <CardDescription>{t(($) => $.spotlight.description)}</CardDescription>
+        </CardHeader>
+        <CardContent className="text-muted-foreground">{t(($) => $.spotlight.body)}</CardContent>
+      </Card>
     </div>
+  );
+}
+
+// Stat cards under the theme's spotlight fill, solid and soft, in a tone picked here.
+function StatSpotlightCard() {
+  const { t } = useTranslation("showcase");
+  const [tone, setTone] = useState<Tone>("success");
+  return (
+    <Card data-testid="stat-spotlight-preview">
+      <CardHeader>
+        <CardTitle>{t(($) => $.statSpotlight.title)}</CardTitle>
+        <CardDescription>{t(($) => $.statSpotlight.description)}</CardDescription>
+        <CardAction>
+          <Select
+            aria-label={t(($) => $.statSpotlight.tone)}
+            selectedKey={tone}
+            onSelectionChange={(key) => setTone(key as Tone)}
+          >
+            <SelectTrigger size="sm" className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {TONES.map((item) => (
+                <SelectItem key={item} id={item}>
+                  {item}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <StatGrid className="sm:grid-cols-1">
+          <StatCard tone={tone} spotlight>
+            <StatLabel>{t(($) => $.statSpotlight.solid)}</StatLabel>
+            <StatValue>1.197</StatValue>
+            <StatIcon>
+              <CircleCheck />
+            </StatIcon>
+            <StatDescription>{t(($) => $.statSpotlight.note)}</StatDescription>
+          </StatCard>
+          <StatCard tone={tone} spotlight="soft">
+            <StatLabel>{t(($) => $.statSpotlight.soft)}</StatLabel>
+            <StatValue>342</StatValue>
+            <StatIcon>
+              <UsersRound />
+            </StatIcon>
+            <StatDescription>{t(($) => $.statSpotlight.note)}</StatDescription>
+          </StatCard>
+          <StatCard tone={tone} spotlight="ghost">
+            <StatLabel>{t(($) => $.statSpotlight.ghost)}</StatLabel>
+            <StatValue>87</StatValue>
+            <StatIcon>
+              <CircleCheck />
+            </StatIcon>
+            <StatDescription>{t(($) => $.statSpotlight.note)}</StatDescription>
+          </StatCard>
+        </StatGrid>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -734,6 +813,7 @@ export function Showcase() {
         <BrandCard />
         <ChartCard />
         <SpotlightCard />
+        <StatSpotlightCard />
       </div>
       <div className="flex flex-col gap-4">
         <Card className="items-center">

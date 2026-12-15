@@ -16,7 +16,7 @@ import {
 import { Button } from "@/core/button/button";
 import { type DictionaryNamespace, useFmaMessages } from "@/lib/i18n/i18n";
 import { type Tone, toneVariants } from "@/lib/tone";
-import type { SpotlightProps } from "@/styles/spotlight/spotlight-props";
+import { type SpotlightProps, spotlightAttr } from "@/styles/spotlight/spotlight-props";
 
 type DialogConfig = {
   labels: {
@@ -129,7 +129,9 @@ function Dialog({
 
 /**
  * `spotlight` fills the header in `tone` (`primary` by default) when the theme asks for it, flush
- * with the dialog's top and sides when it is the first child. Without a fill, nothing changes.
+ * with the dialog's top and sides when it is the first child; `spotlight="soft"` uses the tone's
+ * light tint instead of its full color, and `spotlight="ghost"` keeps the dialog's background with
+ * the gradient ending on that tint. Without a fill, nothing changes.
  */
 function DialogHeader({
   className,
@@ -142,7 +144,7 @@ function DialogHeader({
   return (
     <div
       data-slot="dialog-header"
-      data-spotlight={spotlight ? "" : undefined}
+      data-spotlight={spotlightAttr(spotlight)}
       className={cn(
         "group/dialog-header flex flex-col gap-2",
         spotlight && [

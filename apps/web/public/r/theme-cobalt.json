@@ -26,16 +26,16 @@
       "muted-foreground": "oklch(0.495 0.033 244.27)",
       "accent": "oklch(0.941 0.02 244.17)",
       "accent-foreground": "oklch(0.25 0.019 242.359)",
-      "destructive": "oklch(0.66 0.195 23.586)",
+      "destructive": "oklch(0.58 0.195 23.586)",
       "destructive-foreground": "oklch(0.985 0.002 247.839)",
       "destructive-text": "oklch(0.44 0.09 19.594)",
-      "info": "oklch(0.585 0.161 249.24)",
+      "info": "oklch(0.555 0.161 249.24)",
       "info-foreground": "oklch(0.985 0.002 247.839)",
       "info-text": "oklch(0.402 0.09 248.48)",
-      "success": "oklch(0.6 0.13 170)",
+      "success": "oklch(0.54 0.13 170)",
       "success-foreground": "oklch(0.985 0.002 247.839)",
       "success-text": "oklch(0.41 0.069 177.973)",
-      "warning": "oklch(0.665 0.155 65.19)",
+      "warning": "oklch(0.565 0.155 65.19)",
       "warning-foreground": "oklch(0.985 0.002 247.839)",
       "warning-text": "oklch(0.443 0.068 65.611)",
       "brand": "oklch(0.769 0.218 133.208)",
@@ -70,7 +70,16 @@
       "neutral-shade": "oklch(0 0 0)",
       "input-mix": "10%",
       "radius": "0.5rem",
-      "tone-icon-mix": "51%"
+      "tone-icon-mix": "51%",
+      "spotlight-on": "1",
+      "spotlight-gradient": "1",
+      "spotlight-texture": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100%25'%20height%3D'100%25'%3E%3Cdefs%3E%3Cpattern%20id%3D't'%20width%3D'12'%20height%3D'12'%20patternUnits%3D'userSpaceOnUse'%20patternTransform%3D'rotate(25)'%3E%3Cimage%20href%3D'data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520width%253D%252712%2527%2520height%253D%252712%2527%253E%253Ccircle%2520cx%253D%25276%2527%2520cy%253D%25276%2527%2520r%253D%25271.2%2527%2520fill%253D%2527black%2527%252F%253E%253C%252Fsvg%253E'%20width%3D'12'%20height%3D'12'%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20fill%3D'url(%23t)'%2F%3E%3C%2Fsvg%3E\")",
+      "spotlight-texture-size": "100% 100%",
+      "spotlight-texture-light": "1.2",
+      "spotlight-texture-dark": "1.5",
+      "spotlight-gradient-mix": "20%",
+      "sidebar-spotlight-gradient-mix": "15%",
+      "sidebar-spotlight-texture-opacity": "0.9"
     },
     "dark": {
       "background": "oklch(0.327 0.033 244.5)",
@@ -145,7 +154,7 @@
       "green",
       "sans"
     ],
-    "contentHash": "2a9cb606f5af"
+    "contentHash": "8d6e0f195127"
   },
   "categories": [
     "theme"
