@@ -1,0 +1,55 @@
+name: Dependabot Registry Sync
+
+# Registry items ship npm ranges from packages/ds/package.json ("pkg@^x.y.z"), so every
+# Dependabot bump changes registry.json / public/r. Dependabot can't run the build, so this
+# regenerates them and pushes a commit onto its branch.
+#
+# The push uses DEPENDABOT_PUSH_TOKEN (a Dependabot secret: fine-grained PAT, this repo only,
+# Contents: read and write), not GITHUB_TOKEN: pushes made with GITHUB_TOKEN don't trigger
+# workflows, so the new commit would never get the required checks. The commit's actor is then
+# the token owner, so the `if` below keeps this from running again on it.
+on:
+  pull_request:
+
+env:
+  FMA_DS_SITE_URL: ${{ vars.FMA_DS_SITE_URL }}
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    name: Regenerate registry on Dependabot PRs
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.DEPENDABOT_PUSH_TOKEN }}
+
+      # version comes from "packageManager" in package.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build ui package (regenerates registry.json + public/r)
+        run: pnpm --filter @fma-ds/ds build
+
+      - name: Commit and push generated output
+        run: |
+          if git diff --quiet packages/ds/registry.json apps/web/public/r/; then
+            echo "Registry already in sync."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/ds/registry.json apps/web/public/r/
+          git commit -m "chore(deps): regenerate registry"
+          git push
