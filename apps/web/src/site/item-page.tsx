@@ -113,7 +113,7 @@ function Installation({ item }: { item: RegistryItem }) {
   let step = 0;
   return (
     <Tabs defaultSelectedKey="cli" className="mt-4 gap-4">
-      <TabsList variant="line" aria-label={t(($) => $.item.method)}>
+      <TabsList variant="ghost" aria-label={t(($) => $.item.method)}>
         <TabsTrigger id="cli">CLI</TabsTrigger>
         <TabsTrigger id="manual">{t(($) => $.item.manual)}</TabsTrigger>
       </TabsList>

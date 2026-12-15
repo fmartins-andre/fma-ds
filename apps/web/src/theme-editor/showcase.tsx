@@ -582,7 +582,7 @@ function NavigationCard() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <Tabs defaultSelectedKey="overview">
-          <TabsList variant="line">
+          <TabsList variant="ghost">
             <TabsTrigger id="overview">{t(($) => $.navigation.overview)}</TabsTrigger>
             <TabsTrigger id="activity">{t(($) => $.navigation.activity)}</TabsTrigger>
             <TabsTrigger id="settings">{t(($) => $.navigation.settings)}</TabsTrigger>

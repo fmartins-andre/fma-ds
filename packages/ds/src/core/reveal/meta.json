@@ -1,0 +1,8 @@
+{
+  "name": "reveal",
+  "category": "disclosure",
+  "status": "stable",
+  "source": "original",
+  "description": "Shows or hides its content with a height and fade transition, with no trigger: control it with `isOpen`.\n\n- Always mounted. Closed, the content is `inert` and `aria-hidden` (out of the focus order and the accessibility tree) and keeps the last content it showed, so it doesn't change while it fades out.\n- Animates `grid-template-rows`, opacity and margin in 200ms, and not at all with `prefers-reduced-motion`. It clips its children: leave room for focus rings.\n- The margin is part of the transition so a closed region can cancel the `gap` of a flex or grid parent: `className=\"-my-1.25 data-open:my-0\"` for a `gap-2.5` parent (see `RemovesParentGap`).\n\nFor a disclosure with a trigger, use `Collapsible`.",
+  "tags": ["disclosure", "animation", "fade", "collapse"]
+}

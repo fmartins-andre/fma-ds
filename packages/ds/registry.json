@@ -1107,7 +1107,7 @@
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context Menu",
-      "description": "A menu that opens on right-click (or long-press on touch) instead of a regular trigger click. Supports nested submenus, separators, and keyboard shortcut display.",
+      "description": "A menu that opens on right-click (or long-press on touch) instead of a regular trigger click. Supports nested submenus, separators, and keyboard shortcut display. The menu is as wide as its items, whatever the size of the trigger region.",
       "author": "@fma-ds/ds",
       "categories": [
         "overlay"
@@ -1139,7 +1139,7 @@
           "context-menu",
           "nova"
         ],
-        "contentHash": "f7858741efea"
+        "contentHash": "03e4732b342e"
       }
     },
     {
@@ -1252,7 +1252,7 @@
       "name": "data-grid",
       "type": "registry:ui",
       "title": "Data Grid",
-      "description": "A data grid driven by a TanStack Table v9 instance and rendered with react-aria's `Table`, which brings cell keyboard navigation, `aria-sort`, selection, column resizing, row drag and drop and virtualization.\n\n### Table\n\nCreate the table with `useTable({ features: dataGridFeatures, ... })`. The exported features cover sorting, filtering with facets, pagination, selection, row expanding (tree rows from `getSubRows`), row and column pinning, ordering, visibility and sizing, with client-side row models. For server-side data (or to show every row), set `manualSorting`/`manualFiltering`/`manualPagination`.\n\nColumn `meta` takes:\n\n- **`headerTitle`**, **`headerClassName`** and **`cellClassName`**.\n- **`skeleton`**: the cell shown in loading rows.\n- **`autoSize`**: the column takes the remaining width (not measured from content); give it a `minSize`. When the user grabs a resize handle it keeps the width it had, so resizing another column grows the table instead of shrinking it, and it can be resized too.\n- **`headerColSpan`**: the header spans the next visible columns on its pin side, e.g. \"Quantity\" over the amount and its unit. Covered headers take its accessible name and the last one keeps the resize handle.\n\n### Parts\n\nWrap them in `DataGrid table={table} recordCount={…}`:\n\n- **`DataGridTable`** and **`DataGridPagination`**.\n- **`DataGridColumnHeader`**: sort indicator, plus a menu for pinning, moving and visibility when `tableLayout` enables them.\n- **`DataGridColumnVisibility`**: a column visibility menu.\n- **`DataGridColumnFilter`**: faceted; use `filterFn: \"arrHas\"`.\n- **`DataGridRowSelect`**: a row checkbox, with `enableRowSelection`.\n- **`DataGridRowPin`**: pins to the top, or the bottom with `position=\"bottom\"`.\n- **`DataGridRowActions`**: a row's actions as `DropdownMenuItem`s behind a menu button, named from `rowLabel`. It doesn't trigger `onRowClick`, and with no items it shows a disabled \"no actions\" entry.\n- **`DataGridRowDragHandle`**: with `onRowsReorder`.\n- **`DataGridRowExpand`**: shows `getSubRows` children, indented by depth — or, with `getRowCanExpand` and `DataGridTable`'s `renderExpandedRow`, a full-width details row.\n- **`DataGridSelectionBar`**: shows while rows are selected — the count (announced, with how many are on other pages), your bulk actions as children and \"Clear selection\".\n\n### Rows\n\n- **`onRowClick`**: makes rows actionable (click or Enter).\n- **`onRowHover`**: fires when the pointer enters a row, e.g. to prefetch its details.\n- **`isLoading`**: shows skeleton rows (`meta.skeleton`) or a spinner.\n- **Footer**: `DataGridTable`'s `footerContent` takes footer rows (`DataGridTableFootRow` with `DataGridTableFootRowCell`, `colSpan` to span columns); `tableLayout.footerBackground` tints them.\n\n### Infinite scroll\n\n`DataGridTable`'s `onFetchMore` fires near the end of the loaded rows (`fetchMoreScrollOffset`, in viewport heights), `isFetchingMore` shows a loading row and `hasMore={false}` stops it with `allRowsLoadedMessage`. Works with `isVirtualized`.\n\n### Layout and styling\n\n- **`tableLayout.columnsDraggable`**: lets users drag headers to reorder columns; keyboard users use the header menu's move actions, and pinned columns stay put.\n- **Row height**: body rows are 42px, room for a default `Badge` beside the text, so rows with and without one line up. `dense` rows are 34px, room for a small `Badge` (`size=\"sm\"`).\n- **`tableLayout`**: also takes `rowRounded`, `headerBorder`, `pinnedDivider` (the border between pinned columns and the rest; `false` drops it) and `columnsResizeMode` (`\"onEnd\"` commits the width on release and draws a line at the pointer while dragging).\n- **`DataGridContainer flush`**: no side borders and no corners, for a grid framed by what's around it — e.g. in a `CardContent bleed`, where it spans the card's edges. It keeps the bottom border only when the pagination follows it, as the line between them.\n- **`tableClassNames`**: adds classes to parts of the table (`base`, `header`, `headerSticky`, `body`, `bodyRow`, `footer`, `edgeCell`).\n- **Surfaces**: pinned cells and sticky headers paint `--data-grid-surface` (else `--data-grid-card-surface`, set to `--card` inside a `Card`, else `--background`) and carry `data-pinned`/`data-last-col`. Pinned body cells repaint the row's hover, selection and stripes over that surface, with the row's transition.\n\n### i18n\n\nThe `i18n` prop on `DataGrid` replaces every built-in string (`{ labels: { sortAscending, rowsPerPage, paginationInfo: ({ from, to, count }) => …, goToPage: (page) => …, … } }`, defaults in `defaultDataGridI18n`). Specific props like `emptyMessage` or the pagination labels still win.",
+      "description": "A data grid driven by a TanStack Table v9 instance and rendered with react-aria's `Table`, which brings cell keyboard navigation, `aria-sort`, selection, column resizing, row drag and drop and virtualization.\n\n### Table\n\nCreate the table with `useTable({ features: dataGridFeatures, ... })`. The exported features cover sorting, filtering with facets, pagination, selection, row expanding (tree rows from `getSubRows`), row and column pinning, ordering, visibility and sizing, with client-side row models. For server-side data (or to show every row), set `manualSorting`/`manualFiltering`/`manualPagination`.\n\nColumn `meta` takes:\n\n- **`headerTitle`**, **`headerClassName`** and **`cellClassName`**.\n- **`skeleton`**: the cell shown in loading rows.\n- **`autoSize`**: the column takes the remaining width (not measured from content); give it a `minSize`. When the user grabs a resize handle it keeps the width it had, so resizing another column grows the table instead of shrinking it, and it can be resized too.\n- **`headerColSpan`**: the header spans the next visible columns on its pin side, e.g. \"Quantity\" over the amount and its unit. Covered headers take its accessible name and the last one keeps the resize handle.\n\n### Parts\n\nWrap them in `DataGrid table={table} recordCount={…}`:\n\n- **`DataGridTable`** and **`DataGridPagination`**.\n- **`DataGridColumnHeader`**: sort indicator, plus a menu for pinning, moving and visibility when `tableLayout` enables them.\n- **`DataGridColumnVisibility`**: a column visibility menu.\n- **`DataGridColumnFilter`**: faceted; use `filterFn: \"arrHas\"`.\n- **`DataGridRowSelect`**: a row checkbox, with `enableRowSelection`.\n- **`DataGridRowPin`**: pins to the top, or the bottom with `position=\"bottom\"`.\n- **`DataGridRowActions`**: a row's actions as `DropdownMenuItem`s behind a menu button, named from `rowLabel`. It doesn't trigger `onRowClick`, and with no items it shows a disabled \"no actions\" entry.\n- **`DataGridRowDragHandle`**: with `onRowsReorder`.\n- **`DataGridRowExpand`**: shows `getSubRows` children, indented by depth — or, with `getRowCanExpand` and `DataGridTable`'s `renderExpandedRow`, a full-width details row.\n- **`DataGridSelectionBar`**: shows while rows are selected — the count (announced, with how many are on other pages), your bulk actions as children and \"Clear selection\". It opens and closes with a transition; your actions mount with the first selection and stay mounted while it is closed.\n\n### Rows\n\n- **`onRowClick`**: makes rows actionable (click or Enter).\n- **`onRowHover`**: fires when the pointer enters a row, e.g. to prefetch its details.\n- **`isLoading`**: shows skeleton rows (`meta.skeleton`) or a spinner.\n- **Footer**: `DataGridTable`'s `footerContent` takes footer rows (`DataGridTableFootRow` with `DataGridTableFootRowCell`, `colSpan` to span columns); `tableLayout.footerBackground` tints them.\n\n### Infinite scroll\n\n`DataGridTable`'s `onFetchMore` fires near the end of the loaded rows (`fetchMoreScrollOffset`, in viewport heights), `isFetchingMore` shows a loading row and `hasMore={false}` stops it with `allRowsLoadedMessage`. Works with `isVirtualized`.\n\n### Layout and styling\n\n- **`tableLayout.columnsDraggable`**: lets users drag headers to reorder columns; keyboard users use the header menu's move actions, and pinned columns stay put.\n- **Row height**: body rows are 42px, room for a default `Badge` beside the text, so rows with and without one line up. `dense` rows are 34px, room for a small `Badge` (`size=\"sm\"`).\n- **`tableLayout`**: also takes `rowRounded`, `headerBorder`, `pinnedDivider` (the border between pinned columns and the rest; `false` drops it) and `columnsResizeMode` (`\"onEnd\"` commits the width on release and draws a line at the pointer while dragging).\n- **`DataGridContainer flush`**: no side borders and no corners, for a grid framed by what's around it — e.g. in a `CardContent bleed`, where it spans the card's edges. It keeps the bottom border only when the pagination follows it, as the line between them.\n- **`tableClassNames`**: adds classes to parts of the table (`base`, `header`, `headerSticky`, `body`, `bodyRow`, `footer`, `edgeCell`).\n- **Surfaces**: pinned cells and sticky headers paint `--data-grid-surface` (else `--data-grid-card-surface`, set to `--card` inside a `Card`, else `--background`) and carry `data-pinned`/`data-last-col`. Pinned body cells repaint the row's hover, selection and stripes over that surface, with the row's transition.\n\n### i18n\n\nThe `i18n` prop on `DataGrid` replaces every built-in string (`{ labels: { sortAscending, rowsPerPage, paginationInfo: ({ from, to, count }) => …, goToPage: (page) => …, … } }`, defaults in `defaultDataGridI18n`). Specific props like `emptyMessage` or the pagination labels still win.",
       "author": "@fma-ds/ds",
       "categories": [
         "data-display"
@@ -1271,6 +1271,7 @@
         "@fma-ds/dropdown-menu",
         "@fma-ds/input",
         "@fma-ds/popover",
+        "@fma-ds/reveal",
         "@fma-ds/select",
         "@fma-ds/skeleton",
         "@fma-ds/spinner",
@@ -1295,7 +1296,7 @@
           "tanstack",
           "react-aria"
         ],
-        "contentHash": "9a054a66934b"
+        "contentHash": "706b1105802b"
       }
     },
     {
@@ -1658,7 +1659,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
-      "description": "A menu of actions or options triggered by clicking a button. Supports nested submenus, separators, labels, and a shortcut-display slot for each item.",
+      "description": "A menu of actions or options triggered by clicking a button. Supports nested submenus, separators, labels, and a shortcut-display slot for each item. The menu is as wide as its items and never narrower than its trigger; a `className` width below the trigger's needs a `min-w-*` too.",
       "author": "@fma-ds/ds",
       "categories": [
         "overlay"
@@ -1688,7 +1689,7 @@
           "menu",
           "overlay"
         ],
-        "contentHash": "2ebdab173a76"
+        "contentHash": "817760c862ce"
       }
     },
     {
@@ -1734,7 +1735,7 @@
           "popover",
           "react-aria"
         ],
-        "contentHash": "e421f6875091"
+        "contentHash": "7bedd90ce00b"
       }
     },
     {
@@ -3854,6 +3855,38 @@
       }
     },
     {
+      "name": "reveal",
+      "type": "registry:ui",
+      "title": "Reveal",
+      "description": "Shows or hides its content with a height and fade transition, with no trigger: control it with `isOpen`.\n\n- Always mounted. Closed, the content is `inert` and `aria-hidden` (out of the focus order and the accessibility tree) and keeps the last content it showed, so it doesn't change while it fades out.\n- Animates `grid-template-rows`, opacity and margin in 200ms, and not at all with `prefers-reduced-motion`. It clips its children: leave room for focus rings.\n- The margin is part of the transition so a closed region can cancel the `gap` of a flex or grid parent: `className=\"-my-1.25 data-open:my-0\"` for a `gap-2.5` parent (see `RemovesParentGap`).\n\nFor a disclosure with a trigger, use `Collapsible`.",
+      "author": "@fma-ds/ds",
+      "categories": [
+        "disclosure"
+      ],
+      "files": [
+        {
+          "path": "src/core/reveal/reveal.tsx",
+          "target": "components/fma-ds/reveal.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "dependencies": [
+        "cn@^0.5.2"
+      ],
+      "meta": {
+        "status": "stable",
+        "source": "original",
+        "license": "MIT",
+        "tags": [
+          "disclosure",
+          "animation",
+          "fade",
+          "collapse"
+        ],
+        "contentHash": "04acc24674ec"
+      }
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll Area",
@@ -4313,7 +4346,7 @@
       "name": "stat-cards",
       "type": "registry:block",
       "title": "Stat Cards",
-      "description": "Totals above a list or on a dashboard: figures on their own or on cards that are static, pressable, links or filters.\n\n### `Stat`\n\nA label (`StatLabel`), a value (`StatValue`, formatted by the app, with `isLoading` and `isUnavailable` states), an optional `StatIcon` (a `soft` `IconTile`) and a `StatDescription`.\n\n- **`tone`**: `default`, `success`, `warning`, `info`, `destructive` or `muted`; tints the icon and the value. The tone's color is also in `--stat-icon`, for a stripe of your own (`border-s-4 border-s-(--stat-icon)`).\n- **`size=\"lg\"`**: enlarges the value.\n\nOn its own, `Stat` has no surface, for several figures inside one card.\n\n### Cards\n\n- **`StatCard`**: static.\n- **`StatCardButton`**: runs `onPress`, or opens a dialog as the child of a `DialogTrigger`.\n- **`StatCardLink`**: navigates, e.g. to the list already filtered.\n- **`StatCardToggle`**: the selectable cards of a `StatCardGroup`, a react-aria `ToggleButtonGroup` that filters a list. `selectionMode=\"single\"` behaves like radios and `\"multiple\"` like checkboxes, controlled by `selectedKeys`/`onSelectionChange` so it maps to a search param.\n\n`StatGrid` and `StatCardGroup` lay cards out in as many columns as fit, and their `i18n.labels` reach every value inside.",
+      "description": "Totals above a list or on a dashboard: figures on their own or on cards that are static, pressable, links or filters.\n\n### `Stat`\n\nA label (`StatLabel`), a value (`StatValue`, formatted by the app, with `isLoading` and `isUnavailable` states), an optional `StatIcon` (a `soft` `IconTile`) and a `StatDescription`.\n\n- **`tone`**: `default`, `success`, `warning`, `info`, `destructive` or `muted`; tints the icon and the value. The tone's color is also in `--stat-icon`, for a stripe of your own (`border-s-4 border-s-(--stat-icon)`).\n- **`size=\"lg\"`**: enlarges the value.\n- **`iconPlacement`**: `end` (default) or `start`; `start` puts the `StatIcon` before the label and lines the description up with it.\n\nOn its own, `Stat` has no surface, for several figures inside one card.\n\n### Cards\n\n- **`StatCard`**: static.\n- **`StatCardButton`**: runs `onPress`, or opens a dialog as the child of a `DialogTrigger`.\n- **`StatCardLink`**: navigates, e.g. to the list already filtered.\n- **`StatCardToggle`**: the selectable cards of a `StatCardGroup`, a react-aria `ToggleButtonGroup` that filters a list. `selectionMode=\"single\"` behaves like radios and `\"multiple\"` like checkboxes, controlled by `selectedKeys`/`onSelectionChange` so it maps to a search param.\n\n`StatGrid` and `StatCardGroup` lay cards out in as many columns as fit, and their `i18n.labels` reach every value inside.",
       "author": "@fma-ds/ds",
       "categories": [
         "blocks"
@@ -4346,7 +4379,7 @@
           "totals",
           "filters"
         ],
-        "contentHash": "e4bf0aab4272"
+        "contentHash": "9e9b1dba9312"
       }
     },
     {
@@ -4421,7 +4454,7 @@
       "name": "tab-nav",
       "type": "registry:ui",
       "title": "Tab Nav",
-      "description": "Navigation between the pages of an area that looks like tabs: a `<nav>` of react-aria links where the current page carries `aria-current=\"page\"`.\n\nUnlike `Tabs` there are no panels — each item is a route — so use it for sub-pages and `Tabs` for in-page views.\n\n- **`variant`**: matches the tab styles — `default` (segmented on `muted`, the current page raised), `line` (underlined) or `primary` (segmented on the primary color, for an area's main sections).\n- **Current item**: when `isCurrent` is set or its `href` matches `TabNav`'s `currentHref` (exactly, or with `matchPrefix` also on sub-paths).\n- **`TabNavItem`**: takes an icon before its label; **`TabNavSeparator`** divides groups.\n- **Overflow**: when items don't fit, the strip scrolls sideways and keeps the current page in view; the side that hides items fades out and shows an arrow that turns a page (pointer only, and not on small screens, where the strip is swiped).\n- **Full width**: `listClassName=\"min-w-full\"` spreads the items over the whole width while they fit, as in a card header.\n- **Motion**: the current page's segment or underline is one indicator (`data-slot=\"tab-nav-indicator\"`, styled from `className`) that slides to the new page; off under `prefers-reduced-motion`.\n\nWrap the app in react-aria's `RouterProvider` for client routing.",
+      "description": "Navigation between the pages of an area that looks like tabs: a `<nav>` of react-aria links where the current page carries `aria-current=\"page\"`.\n\nUnlike `Tabs` there are no panels — each item is a route — so use it for sub-pages and `Tabs` for in-page views.\n\n- **`variant` and `tone`**, as in `Tabs`: `soft` (default, segmented on a light tint, the current page raised), `solid` (segmented on the full tone, for an area's main sections) or `ghost` (underlined); the tone colors the current page and defaults to primary on `solid`, neutral otherwise.\n- **Shape**: set `--tabs-radius` and `--tabs-item-px` with `className` to round or square the strip, the selection and the items, or to change their side padding.\n- **Current item**: when `isCurrent` is set or its `href` matches `TabNav`'s `currentHref` (exactly, or with `matchPrefix` also on sub-paths).\n- **`TabNavItem`**: takes an icon before its label; **`TabNavSeparator`** divides groups.\n- **Overflow**: when items don't fit, the strip scrolls sideways and keeps the current page in view; the side that hides items fades out and shows an arrow that turns a page (pointer only, and not on small screens, where the strip is swiped).\n- **Full width**: `listClassName=\"min-w-full\"` spreads the items over the whole width while they fit, as in a card header.\n- **Motion**: the current page's segment or underline is one indicator that slides to the new page; off under `prefers-reduced-motion`.\n\nWrap the app in react-aria's `RouterProvider` for client routing.",
       "author": "@fma-ds/ds",
       "categories": [
         "navigation"
@@ -4435,7 +4468,8 @@
       ],
       "registryDependencies": [
         "@fma-ds/button",
-        "@fma-ds/use-scroll-overflow"
+        "@fma-ds/use-scroll-overflow",
+        "@fma-ds/tone"
       ],
       "dependencies": [
         "class-variance-authority@^0.7.1",
@@ -4453,7 +4487,7 @@
           "routing",
           "react-aria"
         ],
-        "contentHash": "ead1213f5bfe"
+        "contentHash": "2deb8264e5a8"
       }
     },
     {
@@ -4485,14 +4519,14 @@
           "table",
           "react-aria"
         ],
-        "contentHash": "d259b727adf3"
+        "contentHash": "196539578118"
       }
     },
     {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "A tab list and its panels for switching between related views, with default, line and primary visual variants, horizontal or vertical orientation.\n\n- **Overflow**: horizontal tabs that don't fit scroll sideways and keep the selected one in view; the side that hides tabs fades out and shows an arrow that turns a page (pointer only, and not on small screens, where the strip is swiped).\n- **Full width**: `min-w-full` on `TabsList` spreads the tabs over the whole width while they fit, as in a card header.\n- **Motion**: the selection (segment or underline) slides to the new tab and the incoming panel fades in; both are off under `prefers-reduced-motion`.",
+      "description": "A tab list and its panels for switching between related views, horizontal or vertical.\n\n- **`variant` and `tone`** on `TabsList`: `soft` (default, a segmented strip on a light tint), `solid` (the strip in the full tone) or `ghost` (an underline); the tone colors the current tab and defaults to primary on `solid`, neutral otherwise.\n- **Shape**: set `--tabs-radius` and `--tabs-item-px` on `<Tabs>` to round or square the strip, the selection and the tabs, or to change their side padding.\n- **Overflow**: horizontal tabs that don't fit scroll sideways and keep the selected one in view; the side that hides tabs fades out and shows an arrow that turns a page (pointer only, and not on small screens, where the strip is swiped).\n- **Full width**: `min-w-full` on `TabsList` spreads the tabs over the whole width while they fit, as in a card header.\n- **Motion**: the selection (segment or underline) slides to the new tab and the incoming panel fades in; both are off under `prefers-reduced-motion`.",
       "author": "@fma-ds/ds",
       "categories": [
         "navigation"
@@ -4506,7 +4540,8 @@
       ],
       "registryDependencies": [
         "@fma-ds/button",
-        "@fma-ds/use-scroll-overflow"
+        "@fma-ds/use-scroll-overflow",
+        "@fma-ds/tone"
       ],
       "dependencies": [
         "class-variance-authority@^0.7.1",
@@ -4523,7 +4558,7 @@
           "disclosure",
           "react-aria"
         ],
-        "contentHash": "28d8dccae2d6"
+        "contentHash": "03cf7503f7e5"
       }
     },
     {

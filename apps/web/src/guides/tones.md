@@ -21,6 +21,9 @@ The soft tint and the outline border keep the tone's hue: they mix the tone with
 | Alert | solid, soft, outline | outline / neutral |
 | Glance | solid, soft, outline | outline / neutral |
 | Bubble | solid, soft, outline | solid / primary |
+| Tabs, TabNav | soft, solid, ghost | soft / neutral |
+
+In `Tabs` and `TabNav` the variant styles the strip (`ghost` is an underline) and the current tab reads in the tone; see [Tabs and sub-pages](/docs/tabs).
 
 A ghost Badge is a colored dot before plain text, and a ghost IconTile is just the icon, at the tile's size. Switching variants never changes a component's size, so you can swap them on hover or selection without moving the layout.
 
@@ -62,7 +65,10 @@ The old variant names are gone, with no aliases. Updating a component means upda
 
 | Before | Now |
 | --- | --- |
-| `variant="default"` | `variant="solid"`, or leave it out |
+| `variant="default"` (except Tabs and TabNav) | `variant="solid"`, or leave it out |
+| Tabs, TabNav `default` | `variant="soft"`, or leave it out |
+| Tabs, TabNav `line` | `variant="ghost"` |
+| Tabs, TabNav `primary` | `variant="solid"` |
 | Button `secondary` | `variant="soft"`, with `tone="primary"` for an action of the same family |
 | Button `destructive` | `variant="solid" tone="destructive"` |
 | Button or Badge `link` | `variant="ghost" tone="primary"` |
@@ -83,6 +89,8 @@ The old variant names are gone, with no aliases. Updating a component means upda
 | Bubble `secondary`, `muted` | `variant="soft" tone="neutral"` |
 | Bubble `tinted` | `variant="soft" tone="primary"` |
 | Bubble `destructive` | `variant="soft" tone="destructive"` |
+
+Selectors on `data-variant` with the old Tabs and TabNav names, like `data-[variant=line]` or `group-data-[variant=primary]`, stop matching with no type error.
 
 Update your theme together with the components (see [Updating items](/docs/updating)): the new variants read tokens that older themes don't have. The neutral tone now has its own tokens (`--neutral`, `--neutral-foreground`, `--neutral-text`); its soft tint and hovers no longer use `--muted`.
 

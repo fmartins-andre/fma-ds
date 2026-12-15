@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reveal",
+  "title": "Reveal",
+  "author": "@fma-ds/ds",
+  "description": "Shows or hides its content with a height and fade transition, with no trigger: control it with `isOpen`.\n\n- Always mounted. Closed, the content is `inert` and `aria-hidden` (out of the focus order and the accessibility tree) and keeps the last content it showed, so it doesn't change while it fades out.\n- Animates `grid-template-rows`, opacity and margin in 200ms, and not at all with `prefers-reduced-motion`. It clips its children: leave room for focus rings.\n- The margin is part of the transition so a closed region can cancel the `gap` of a flex or grid parent: `className=\"-my-1.25 data-open:my-0\"` for a `gap-2.5` parent (see `RemovesParentGap`).\n\nFor a disclosure with a trigger, use `Collapsible`.",
+  "dependencies": [
+    "cn@^0.5.2"
+  ],
+  "files": [
+    {
+      "path": "src/core/reveal/reveal.tsx",
+      "content": "\"use client\";\n\nimport { cn } from \"cn\";\nimport * as React from \"react\";\n\ntype RevealProps = React.ComponentProps<\"div\"> & { isOpen: boolean };\n\n/**\n * Opens and closes its children with a height and fade transition, no trigger.\n * Always mounted: closed, it is `inert` and `aria-hidden`, and keeps the last\n * content it showed so that content doesn't change while it fades out.\n */\nfunction Reveal({ isOpen, className, children, ...props }: RevealProps) {\n  // shortcut: re-renders once per parent render while open; only the last open frame is kept.\n  const [shown, setShown] = React.useState(children);\n  if (isOpen && shown !== children) setShown(children);\n\n  return (\n    <div\n      data-slot=\"reveal\"\n      className={cn(\n        \"grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,margin] duration-200 ease-out motion-reduce:transition-none data-open:grid-rows-[1fr] data-open:opacity-100\",\n        className,\n      )}\n      {...props}\n      data-open={isOpen || undefined}\n      inert={!isOpen}\n      aria-hidden={!isOpen || undefined}\n    >\n      <div data-slot=\"reveal-content\" className=\"min-h-0 overflow-hidden\">\n        {isOpen ? children : shown}\n      </div>\n    </div>\n  );\n}\n\nexport { Reveal };\n",
+      "type": "registry:component",
+      "target": "components/fma-ds/reveal.tsx"
+    }
+  ],
+  "meta": {
+    "status": "stable",
+    "source": "original",
+    "license": "MIT",
+    "tags": [
+      "disclosure",
+      "animation",
+      "fade",
+      "collapse"
+    ],
+    "contentHash": "04acc24674ec"
+  },
+  "categories": [
+    "disclosure"
+  ],
+  "type": "registry:ui"
+}

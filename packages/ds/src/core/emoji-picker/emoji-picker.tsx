@@ -2304,7 +2304,7 @@ function EmojiPickerCategories({ className, ...props }: EmojiPickerCategoriesPro
         onSelectionChange={(key) => context.jumpTo(String(key))}
       >
         <TabsList
-          variant="line"
+          variant="ghost"
           aria-label={context.i18n.labels.categories}
           className="w-full justify-between"
         >

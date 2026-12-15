@@ -786,7 +786,7 @@ function BuyInvoicesPage() {
             </PageHeaderDescription>
           </PageHeaderHeading>
           <PageHeaderActions>
-            <TabNav aria-label="Seções de planos" currentHref="/planos/notas" variant="primary">
+            <TabNav aria-label="Seções de planos" currentHref="/planos/notas" variant="solid">
               <TabNavItem href="/planos">Meu plano</TabNavItem>
               <TabNavItem href="/planos/notas">Notas adicionais</TabNavItem>
             </TabNav>

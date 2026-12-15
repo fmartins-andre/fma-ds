@@ -52,7 +52,7 @@ function useMergedLabels(i18n?: StatI18n) {
  * `*-text`, which keeps text contrast on the card surface.
  */
 const statVariants = cva(
-  "group/stat grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-3 gap-y-1 text-left",
+  "group/stat grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start items-start gap-x-3 gap-y-1 text-left data-[icon-placement=start]:grid-cols-[auto_minmax(0,1fr)]",
   {
     variants: {
       tone: {
@@ -71,18 +71,34 @@ const statVariants = cva(
 type StatVariantProps = VariantProps<typeof statVariants> & {
   /** `lg` enlarges the value, for a card that highlights a single figure. */
   size?: "default" | "lg";
+  /**
+   * `start` puts the icon before the label and lines the description up with it. Use it with a
+   * `StatIcon`.
+   */
+  // shortcut: without a StatIcon the empty icon column still takes its gap, so the label is indented; trim it only if someone needs `start` with no icon.
+  iconPlacement?: "start" | "end";
 };
 
-function statAttributes({ tone, size }: StatVariantProps) {
-  return { "data-tone": tone ?? "default", "data-size": size ?? "default" };
+function statAttributes({ tone, size, iconPlacement }: StatVariantProps) {
+  return {
+    "data-tone": tone ?? "default",
+    "data-size": size ?? "default",
+    "data-icon-placement": iconPlacement ?? "end",
+  };
 }
 
 /** A label, a value and, optionally, an icon and a description. No surface of its own. */
-function Stat({ className, tone, size, ...props }: React.ComponentProps<"div"> & StatVariantProps) {
+function Stat({
+  className,
+  tone,
+  size,
+  iconPlacement,
+  ...props
+}: React.ComponentProps<"div"> & StatVariantProps) {
   return (
     <div
       data-slot="stat"
-      {...statAttributes({ tone, size })}
+      {...statAttributes({ tone, size, iconPlacement })}
       className={cn(statVariants({ tone }), className)}
       {...props}
     />
@@ -93,7 +109,10 @@ function StatLabel({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="stat-label"
-      className={cn("col-start-1 text-sm font-medium text-muted-foreground", className)}
+      className={cn(
+        "col-start-1 text-sm font-medium text-muted-foreground group-data-[icon-placement=start]/stat:col-start-2",
+        className,
+      )}
       {...props}
     />
   );
@@ -134,7 +153,7 @@ function StatValue({
       data-slot="stat-value"
       aria-busy={isLoading || undefined}
       className={cn(
-        "col-start-1 font-heading text-2xl leading-tight font-semibold text-(--stat-value) tabular-nums group-data-[size=lg]/stat:text-3xl",
+        "col-start-1 font-heading text-2xl leading-tight font-semibold text-(--stat-value) tabular-nums group-data-[icon-placement=start]/stat:col-start-2 group-data-[size=lg]/stat:text-3xl",
         isUnavailable && !isLoading && "text-muted-foreground",
         className,
       )}
@@ -149,7 +168,10 @@ function StatDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="stat-description"
-      className={cn("col-span-full text-xs text-muted-foreground", className)}
+      className={cn(
+        "col-span-full text-xs text-muted-foreground group-data-[icon-placement=start]/stat:col-span-1 group-data-[icon-placement=start]/stat:col-start-2",
+        className,
+      )}
       {...props}
     />
   );
@@ -171,7 +193,11 @@ function StatIcon({ className, ...props }: React.ComponentProps<typeof IconTile>
       aria-hidden="true"
       variant="soft"
       size="sm"
-      className={cn("col-start-2 row-span-2 row-start-1", statIconToneClassName, className)}
+      className={cn(
+        "col-start-2 row-span-2 row-start-1 group-data-[icon-placement=start]/stat:col-start-1",
+        statIconToneClassName,
+        className,
+      )}
       {...props}
     />
   );
@@ -214,12 +240,13 @@ function StatCard({
   className,
   tone,
   size,
+  iconPlacement,
   ...props
 }: React.ComponentProps<"div"> & StatVariantProps) {
   return (
     <div
       data-slot="stat-card"
-      {...statAttributes({ tone, size })}
+      {...statAttributes({ tone, size, iconPlacement })}
       className={cn(statVariants({ tone }), statCardClassName, className)}
       {...props}
     />
@@ -234,12 +261,13 @@ function StatCardButton({
   className,
   tone,
   size,
+  iconPlacement,
   ...props
 }: Omit<ButtonPrimitiveProps, "className"> & { className?: string } & StatVariantProps) {
   return (
     <ButtonPrimitive
       data-slot="stat-card"
-      {...statAttributes({ tone, size })}
+      {...statAttributes({ tone, size, iconPlacement })}
       className={cn(statVariants({ tone }), statCardClassName, interactiveCardClassName, className)}
       {...props}
     />
@@ -251,12 +279,13 @@ function StatCardLink({
   className,
   tone,
   size,
+  iconPlacement,
   ...props
 }: Omit<LinkPrimitiveProps, "className"> & { className?: string } & StatVariantProps) {
   return (
     <LinkPrimitive
       data-slot="stat-card"
-      {...statAttributes({ tone, size })}
+      {...statAttributes({ tone, size, iconPlacement })}
       className={cn(statVariants({ tone }), statCardClassName, interactiveCardClassName, className)}
       {...props}
     />
@@ -301,12 +330,13 @@ function StatCardToggle({
   className,
   tone,
   size,
+  iconPlacement,
   ...props
 }: Omit<ToggleButtonPrimitiveProps, "className"> & { className?: string } & StatVariantProps) {
   return (
     <ToggleButtonPrimitive
       data-slot="stat-card"
-      {...statAttributes({ tone, size })}
+      {...statAttributes({ tone, size, iconPlacement })}
       className={cn(
         statVariants({ tone }),
         statCardClassName,

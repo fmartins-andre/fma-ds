@@ -126,3 +126,27 @@ export const OpensOnRightClick: Story = {
     expect(items).toHaveLength(4);
   },
 };
+
+export const ShouldNotStretchToTheTriggerRegion: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <ContextMenuTrigger>
+      <Pressable>
+        <div role="button" className="h-24 w-96">
+          Region
+        </div>
+      </Pressable>
+      <ContextMenu>
+        <ContextMenuItem id="edit">Edit</ContextMenuItem>
+      </ContextMenu>
+    </ContextMenuTrigger>
+  ),
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("button", { name: "Region" });
+    fireEvent.contextMenu(region);
+    const menu = await within(canvasElement.ownerDocument.body).findByRole("menu");
+
+    const popover = menu.closest<HTMLElement>("[data-slot=context-menu-content]");
+    expect(popover?.offsetWidth).toBeLessThan(region.offsetWidth);
+  },
+};

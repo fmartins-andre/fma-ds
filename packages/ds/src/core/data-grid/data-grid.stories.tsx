@@ -390,10 +390,16 @@ export const SelectionBar: Story = {
     const status = canvasElement.querySelector("[data-slot=data-grid-selection-status]");
     await expect(status).toBeEmptyDOMElement();
     await expect(canvas.queryByRole("button", { name: "Export" })).toBeNull();
+    // The bar stays mounted and animates; closed, it is inert.
+    const region = canvasElement.querySelector("[data-slot=reveal]") as HTMLElement;
+    await expect(region).toHaveAttribute("inert");
+    // Your actions only mount with the first selection (they may read it).
+    await expect(canvasElement.querySelector("[data-slot=data-grid-selection-bar]")).toBeNull();
 
     await userEvent.click(within(bodyRows(canvas)[1] as HTMLElement).getByRole("checkbox"));
     await expect(status).toHaveTextContent("1 selected");
-    await expect(canvas.getByRole("button", { name: "Export" })).toBeVisible();
+    await canvas.findByRole("button", { name: "Export" });
+    await waitFor(() => expect(getComputedStyle(region).opacity).toBe("1"));
 
     await userEvent.click(canvas.getByRole("checkbox", { name: /select all/i }));
     await expect(status).toHaveTextContent("5 selected");
@@ -406,6 +412,12 @@ export const SelectionBar: Story = {
     await expect(status).toBeEmptyDOMElement();
     await expect(canvas.getByTestId("selection")).toBeEmptyDOMElement();
     await expect(canvas.queryByRole("button", { name: "Export" })).toBeNull();
+    await waitFor(() => expect(region).toHaveAttribute("inert"));
+    await expect(getComputedStyle(region).transitionProperty).toContain("grid-template-rows");
+    // It fades out showing the last count, not "0 selected".
+    await expect(
+      canvasElement.querySelector("[data-slot=data-grid-selection-bar]"),
+    ).toHaveTextContent("6 selected (5 on other pages)");
     await expect(canvas.getByRole("grid", { name: "Users" }).contains(document.activeElement)).toBe(
       true,
     );
@@ -1737,5 +1749,81 @@ export const ShouldKeepDenseRowsEvenWithSmallBadges: Story = {
     const rows = bodyRows(canvas) as HTMLElement[];
     const heights = new Set(rows.slice(0, -1).map((row) => row.getBoundingClientRect().height));
     await expect(heights.size).toBe(1);
+  },
+};
+
+/**
+ * A selected row keeps its color under the pointer, on a stripe and when pinned to the
+ * top, and its pinned cells always match it.
+ */
+export const ShouldKeepTheSelectedColorOnHover: Story = {
+  tags: ["!autodocs"],
+  args: {
+    selectable: true,
+    layout: { stripped: true },
+    initialPinning: { start: ["id"], end: [] },
+    columns: [
+      ...COLUMNS,
+      {
+        id: "pin",
+        size: 60,
+        header: "Pin",
+        enableSorting: false,
+        cell: ({ row }) => <DataGridRowPin row={row} />,
+      },
+    ],
+  },
+  render: (args) => <UsersDataGrid {...args} />,
+  play: async ({ canvas, canvasElement }) => {
+    const probe = canvasElement.appendChild(document.createElement("div"));
+    probe.style.backgroundColor = "var(--accent)";
+    const accent = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+
+    const color = (element: Element) => getComputedStyle(element).backgroundColor;
+    const pinnedCell = (row: Element) => row.querySelector("[data-pinned]") as HTMLElement;
+    // Waits for the row's color transition, so a color about to change isn't read.
+    const hover = async (row: HTMLElement) => {
+      await userEvent.hover(within(row).getAllByRole("gridcell")[2] as HTMLElement);
+      await waitFor(() => expect(row).toHaveAttribute("data-hovered"));
+      await Promise.all(row.getAnimations({ subtree: true }).map(({ finished }) => finished));
+    };
+    const expectSelectedColor = async (row: HTMLElement) => {
+      await expect(color(row)).toBe(accent);
+      await expect(color(pinnedCell(row))).toBe(accent);
+    };
+
+    const [odd, even, , unselected] = bodyRows(canvas) as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+    // The pinned cell of an unselected striped row follows the hover.
+    const stripe = color(pinnedCell(odd));
+    await expect(stripe).not.toBe(color(pinnedCell(even)));
+    await hover(odd);
+    await expect(color(pinnedCell(odd))).not.toBe(stripe);
+
+    for (const row of [odd, even]) {
+      await userEvent.click(within(row).getByRole("checkbox"));
+      await hover(row);
+      await expectSelectedColor(row);
+    }
+    await expectSelectedColor(odd);
+
+    await userEvent.click(within(odd).getByRole("button", { name: "Pin row" }));
+    const pinnedSelected = bodyRows(canvas)[0] as HTMLElement;
+    await hover(pinnedSelected);
+    await expectSelectedColor(pinnedSelected);
+
+    // An unselected pinned row keeps its own color under the pointer, cells included.
+    await userEvent.click(within(unselected).getByRole("button", { name: "Pin row" }));
+    const pinnedRow = bodyRows(canvas)[1] as HTMLElement;
+    await hover(pinnedSelected);
+    await Promise.all(pinnedRow.getAnimations({ subtree: true }).map(({ finished }) => finished));
+    const resting = color(pinnedCell(pinnedRow));
+    await hover(pinnedRow);
+    await expect(color(pinnedCell(pinnedRow))).toBe(resting);
   },
 };

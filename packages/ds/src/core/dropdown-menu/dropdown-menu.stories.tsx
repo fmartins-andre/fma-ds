@@ -81,3 +81,28 @@ export const OpensOnClick: Story = {
     expect(items).toHaveLength(3);
   },
 };
+
+export const ShouldFitItemsWiderThanTrigger: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <DropdownMenuTrigger>
+      <Button variant="outline" size="sm">
+        More
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuItem id="receive">Record a received payment</DropdownMenuItem>
+        <DropdownMenuItem id="edit">Edit</DropdownMenuItem>
+      </DropdownMenu>
+    </DropdownMenuTrigger>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button", { name: "More" });
+    await userEvent.click(trigger);
+    const menu = await within(canvasElement.ownerDocument.body).findByRole("menu");
+
+    const [long, short] = within(menu).getAllByRole("menuitem");
+    expect(long?.offsetHeight).toBe(short?.offsetHeight);
+    const popover = menu.closest<HTMLElement>("[data-slot=dropdown-menu-content]");
+    expect(popover?.offsetWidth).toBeGreaterThan(trigger.offsetWidth);
+  },
+};

@@ -15,6 +15,8 @@ import * as React from "react";
 import { RouterProvider } from "react-aria-components";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Card, CardContent, CardHeader } from "@/core/card/card";
+import { TONES } from "@/lib/tone";
+import { resolveColor } from "../../../.storybook/color-helpers";
 import meta from "./meta.json";
 import { TabNav, TabNavItem, TabNavSeparator } from "./tab-nav";
 
@@ -39,7 +41,8 @@ const componentMeta = {
     docs: { description: { component: meta.description } },
   },
   argTypes: {
-    variant: { control: "radio", options: ["default", "line", "primary"] },
+    variant: { control: "radio", options: ["soft", "solid", "ghost"] },
+    tone: { control: "select", options: TONES },
   },
   args: { "aria-label": "Contratos" },
   decorators: [withRouter("/contratos/comprar")],
@@ -68,44 +71,55 @@ export const Default: Story = {
   },
 };
 
-export const Line: Story = {
-  args: { variant: "line" },
+/** `soft` (the default) is a segmented strip on a light tint, `solid` the same on the full tone, for an area's main sections, and `ghost` an underline with no strip. */
+export const Variants: Story = {
   render: (args) => (
-    <TabNav {...args}>
-      <TabNavItem href="/contratos/comprar">Comprar contrato</TabNavItem>
-      <TabNavItem href="/contratos">Contratos adquiridos</TabNavItem>
-    </TabNav>
+    <div className="flex flex-col items-center gap-4">
+      {(["soft", "solid", "ghost"] as const).map((variant) => (
+        <TabNav {...args} key={variant} aria-label={`Contratos ${variant}`} variant={variant}>
+          <TabNavItem href="/contratos/comprar">Comprar contrato</TabNavItem>
+          <TabNavItem href="/contratos">Contratos adquiridos</TabNavItem>
+        </TabNav>
+      ))}
+    </div>
   ),
 };
 
-/** On the primary color, for the main sections of an area; the current page is a raised segment. */
-export const Primary: Story = {
-  args: { variant: "primary" },
+/**
+ * `tone` picks the color of any variant: the current item reads in it, `solid` fills the strip
+ * with it and `ghost` draws the underline in it. `tone="primary"` on `ghost` marks the current
+ * page in the theme color.
+ */
+export const Tones: Story = {
   render: (args) => (
-    <TabNav {...args}>
-      <TabNavItem href="/contratos/comprar">Comprar contrato</TabNavItem>
-      <TabNavItem href="/contratos">Contratos adquiridos</TabNavItem>
-    </TabNav>
+    <div className="flex flex-col gap-4">
+      {(["soft", "solid", "ghost"] as const).map((variant) => (
+        <div key={variant} className="flex flex-wrap gap-3">
+          {TONES.map((tone) => (
+            <TabNav
+              {...args}
+              key={tone}
+              aria-label={`${variant} ${tone}`}
+              variant={variant}
+              tone={tone}
+            >
+              <TabNavItem href="/contratos/comprar">{tone}</TabNavItem>
+              <TabNavItem href="/contratos">Adquiridos</TabNavItem>
+            </TabNav>
+          ))}
+        </div>
+      ))}
+    </div>
   ),
-  play: async ({ canvasElement }) => {
-    const nav = within(canvasElement).getByRole("navigation", { name: "Contratos" });
-    const current = within(nav).getByRole("link", { name: "Comprar contrato" });
-    const other = within(nav).getByRole("link", { name: "Contratos adquiridos" });
-    // the current page reads in the primary color over the background; the others over the primary
-    const list = current.closest("ul");
-    if (!list) throw new Error();
-    await expect(getComputedStyle(current).color).toBe(getComputedStyle(list).backgroundColor);
-    await expect(getComputedStyle(current).color).not.toBe(getComputedStyle(other).color);
-  },
 };
 
 /**
  * A separator between groups that are really apart (the module's pages, then
- * its setup); it reads best on `line`. Short navs don't need one: order the
+ * its setup); it reads best on `ghost`. Short navs don't need one: order the
  * items by group instead.
  */
 export const Grouped: Story = {
-  args: { "aria-label": "Análise de Vendas", variant: "line" },
+  args: { "aria-label": "Análise de Vendas", variant: "ghost" },
   decorators: [withRouter("/vendas/dashboard")],
   render: (args) => (
     <TabNav {...args}>
@@ -223,7 +237,7 @@ export const ShouldNotShowArrowsWhenItFits: Story = {
 };
 
 /**
- * Tabs in a card header: a `line` strip on the header's bottom border, its items sharing
+ * Tabs in a card header: a `ghost` strip on the header's bottom border, its items sharing
  * the width (`listClassName="min-w-full"`) while they fit, scrolling when they don't. A
  * `sticky` header keeps the tabs in view while the card scrolls; without its side, top
  * and bottom padding, the strip sits flush with the card's top, the label centered and
@@ -231,7 +245,7 @@ export const ShouldNotShowArrowsWhenItFits: Story = {
  */
 export const InCardHeader: Story = {
   parameters: { layout: "padded" },
-  args: { "aria-label": "Cliente", variant: "line" },
+  args: { "aria-label": "Cliente", variant: "ghost" },
   decorators: [withRouter("/clientes/42/info")],
   render: (args) => (
     <Card className="w-full max-w-3xl">
@@ -273,29 +287,6 @@ export const MatchPrefix: Story = {
       "aria-current",
       "page",
     );
-  },
-};
-
-/**
- * The current page's underline (or segment) is one indicator for the whole nav, styled
- * from `className`: here an underline and label in the primary color.
- */
-export const IndicatorColor: Story = {
-  args: {
-    variant: "line",
-    className: "[&_[aria-current=page]]:text-primary [&_[data-slot=tab-nav-indicator]]:bg-primary",
-  },
-  render: (args) => (
-    <TabNav {...args}>
-      <TabNavItem href="/contratos/comprar">Comprar contrato</TabNavItem>
-      <TabNavItem href="/contratos">Contratos adquiridos</TabNavItem>
-    </TabNav>
-  ),
-  play: async ({ canvasElement }) => {
-    const indicator = canvasElement.querySelector("[data-slot=tab-nav-indicator]");
-    const current = within(canvasElement).getByRole("link", { name: "Comprar contrato" });
-    if (!indicator) throw new Error("no indicator");
-    await expect(getComputedStyle(indicator).backgroundColor).toBe(getComputedStyle(current).color);
   },
 };
 
@@ -378,5 +369,156 @@ export const ShouldSlideAcrossRouteRemounts: Story = {
         0,
       ),
     );
+  },
+};
+
+/** One instance of the regression stories below, found by its test id. */
+function Sample({
+  withDisabled,
+  ...props
+}: React.ComponentProps<typeof TabNav> & { withDisabled?: boolean }) {
+  return (
+    <TabNav aria-label="Contratos" currentHref="/contratos/comprar" {...props}>
+      <TabNavItem href="/contratos/comprar">Comprar contrato</TabNavItem>
+      <TabNavItem href="/contratos">Contratos adquiridos</TabNavItem>
+      {withDisabled && (
+        <TabNavItem href="/contratos/adquiridos" isDisabled>
+          Contratos adquiridos
+        </TabNavItem>
+      )}
+    </TabNav>
+  );
+}
+
+/**
+ * What `css` resolves to inside `scope`, to compare with computed colors. It touches the DOM,
+ * so call it outside `waitFor`, which runs again on every mutation.
+ */
+function paint(scope: Element, css: string) {
+  const probe = scope.appendChild(document.createElement("span"));
+  probe.style.color = css;
+  const color = resolveColor(getComputedStyle(probe).color);
+  probe.remove();
+  return color;
+}
+const bg = (element: Element) => resolveColor(getComputedStyle(element).backgroundColor);
+const fg = (element: Element) => resolveColor(getComputedStyle(element).color);
+const radius = (element: Element) => getComputedStyle(element).borderTopLeftRadius;
+
+function parts(canvasElement: HTMLElement, testId: string) {
+  const root = within(canvasElement).getByTestId(testId);
+  const [current, idle, disabled] = within(root).getAllByRole("link") as [
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+  ];
+  const indicator = () => root.querySelector("[data-slot=tab-nav-indicator]") as Element;
+  return { list: within(root).getByRole("list"), current, idle, disabled, indicator };
+}
+
+export const ShouldPaintTheTones: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Sample data-testid="soft" />
+      <Sample data-testid="info" tone="info" />
+      <Sample data-testid="solid" variant="solid" withDisabled />
+      <Sample data-testid="ghost" variant="ghost" />
+      <div className="dark bg-background">
+        <Sample data-testid="dark" />
+        <Sample data-testid="dark-ghost" variant="ghost" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dimmed = "color-mix(in oklab, var(--foreground) 80%, transparent)";
+    const soft = parts(canvasElement, "soft");
+    await expect(bg(soft.list)).toBe(paint(soft.list, "var(--tone-soft)"));
+    await expect(fg(soft.idle)).toBe(paint(soft.list, dimmed));
+    await expect(fg(soft.current)).toBe(paint(soft.list, "var(--neutral-text)"));
+
+    // a tone on the soft strip only colors the current label
+    const info = parts(canvasElement, "info");
+    await expect(fg(info.idle)).toBe(paint(info.list, dimmed));
+    await expect(fg(info.current)).toBe(paint(info.list, "var(--info-text)"));
+
+    const dark = parts(canvasElement, "dark");
+    await expect(fg(dark.idle)).toBe(
+      paint(dark.list, "color-mix(in oklab, var(--foreground) 90%, transparent)"),
+    );
+    await expect(fg(dark.current)).toBe(paint(dark.list, "var(--neutral-text)"));
+
+    const solid = parts(canvasElement, "solid");
+    await expect(bg(solid.list)).toBe(paint(solid.list, "var(--primary)"));
+    await expect(fg(solid.idle)).toBe(paint(solid.list, "var(--primary-foreground)"));
+    await expect(fg(solid.current)).toBe(paint(solid.list, "var(--primary-text)"));
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const hovered = paint(
+      solid.list,
+      "color-mix(in oklab, var(--tone), var(--tone-shade, var(--tone-foreground)) 12%)",
+    );
+    await user.hover(solid.idle);
+    await waitFor(() => expect(bg(solid.idle)).toBe(hovered));
+    for (const item of [solid.current, solid.disabled]) {
+      await user.hover(item);
+      await expect(getComputedStyle(item).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    }
+
+    // an idle ghost item brightens under the pointer
+    for (const [testId, resting] of [
+      ["ghost", "color-mix(in oklab, var(--foreground) 60%, transparent)"],
+      ["dark-ghost", "var(--muted-foreground)"],
+    ] as const) {
+      const ghost = parts(canvasElement, testId);
+      await expect(fg(ghost.idle)).toBe(paint(ghost.list, resting));
+      const bright = paint(ghost.list, "var(--foreground)");
+      await user.hover(ghost.idle);
+      await waitFor(() => expect(fg(ghost.idle)).toBe(bright));
+    }
+  },
+};
+
+export const ShouldHighlightTheCurrentTabInPrimary: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Sample data-testid="primary" variant="ghost" tone="primary" />
+      <Sample data-testid="neutral" variant="ghost" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const primary = parts(canvasElement, "primary");
+    const themeColor = paint(primary.list, "var(--primary)");
+    await waitFor(() => expect(bg(primary.indicator())).toBe(themeColor));
+    await expect(fg(primary.current)).toBe(paint(primary.list, "var(--primary-text)"));
+    const neutral = parts(canvasElement, "neutral");
+    await expect(bg(neutral.indicator())).toBe(paint(neutral.list, "var(--foreground)"));
+    await expect(fg(neutral.current)).toBe(paint(neutral.list, "var(--neutral-text)"));
+  },
+};
+
+export const ShouldShapeTabsFromVariables: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Sample data-testid="plain" />
+      <Sample data-testid="pill" className="[--tabs-radius:9999px] [--tabs-item-px:--spacing(3)]" />
+      <Sample data-testid="square" className="[--tabs-radius:0]" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const cases = [
+      ["plain", "10px", "8px", "10px"],
+      ["pill", "9999px", "9996px", "12px"],
+      ["square", "0px", "0px", "10px"],
+    ] as const;
+    for (const [testId, strip, segment, padding] of cases) {
+      const { list, current, indicator } = parts(canvasElement, testId);
+      await waitFor(() => expect(indicator()).not.toBeNull());
+      await expect(radius(list)).toBe(strip);
+      await expect(radius(indicator())).toBe(segment);
+      await expect(radius(current)).toBe(segment);
+      await expect(getComputedStyle(current).paddingLeft).toBe(padding);
+    }
   },
 };

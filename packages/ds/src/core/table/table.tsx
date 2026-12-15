@@ -64,7 +64,8 @@ function TableRow<T>({ className, ...props }: RowProps<T>) {
     <RowPrimitive
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-accent/50 has-aria-expanded:bg-accent/50 data-[state=selected]:bg-accent data-[state=selected]:text-accent-foreground data-selected:bg-accent data-selected:text-accent-foreground",
+        // `data-selected` has no specificity (`:where()`): hover and expanded step aside for it.
+        "border-b transition-colors hover:not-data-selected:bg-accent/50 has-aria-expanded:not-data-selected:bg-accent/50 data-[state=selected]:bg-accent data-[state=selected]:text-accent-foreground data-selected:bg-accent data-selected:text-accent-foreground",
         className,
       )}
       {...props}

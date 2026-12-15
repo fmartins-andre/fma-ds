@@ -3,6 +3,8 @@
 // reads the `--tone-*` variables, and keeps the same box across variants.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { alertVariants, alertVariantsConfig } from "../src/core/alert/alert";
 import { badgeVariants, badgeVariantsConfig } from "../src/core/badge/badge";
@@ -10,7 +12,9 @@ import { bubbleVariants, bubbleVariantsConfig } from "../src/core/bubble/bubble"
 import { buttonVariants, buttonVariantsConfig } from "../src/core/button/button";
 import { glanceTriggerVariants, glanceTriggerVariantsConfig } from "../src/core/glance/glance";
 import { iconTileVariants, iconTileVariantsConfig } from "../src/core/icon-tile/icon-tile";
-import { SURFACES, TONES, toneSurface, toneVariants, VARIANTS } from "../src/lib/tone";
+import { TabNav, TabNavItem, tabNavListVariantsConfig } from "../src/core/tab-nav/tab-nav";
+import { Tabs, TabsList, TabsTrigger, tabsListVariantsConfig } from "../src/core/tabs/tabs";
+import { SURFACES, TONES, type Tone, toneSurface, toneVariants, VARIANTS } from "../src/lib/tone";
 
 // Tailwind only generates the classes it finds written out in the source: a class built at
 // runtime (a template literal per tone) produces no CSS and the tone silently disappears.
@@ -308,6 +312,76 @@ describe("Bubble", () => {
   it("applies the requested tone", () => {
     for (const tone of TONES) {
       expect(bubbleVariants({ variant: "soft", tone })).toContain(toneVariants[tone]);
+    }
+  });
+});
+
+// The tab strips are not in `recipes` below: they have no border (one would change their height).
+describe("Tabs", () => {
+  const render = (props: { variant?: "soft" | "solid" | "ghost"; tone?: Tone }) =>
+    renderToStaticMarkup(
+      createElement(
+        Tabs,
+        null,
+        createElement(
+          TabsList,
+          { "aria-label": "x", ...props },
+          createElement(TabsTrigger, { id: "a" }, "A"),
+        ),
+      ),
+    );
+
+  it("supports soft, solid and ghost, painting the strip from the tone", () => {
+    expect(tabsListVariantsConfig?.variant).toEqual({
+      soft: "bg-(--tone-soft)",
+      solid: "bg-(--tone)",
+      ghost: "bg-transparent",
+    });
+  });
+
+  it("applies the default tone: primary for solid, neutral otherwise", () => {
+    expect(render({ variant: "solid" })).toContain("[--tone:var(--primary)]");
+    for (const variant of [undefined, "soft", "ghost"] as const) {
+      expect(render({ variant })).toContain("[--tone:var(--neutral)]");
+    }
+  });
+
+  it("applies the requested tone", () => {
+    for (const tone of TONES) {
+      expect(render({ variant: "ghost", tone })).toContain(`[--tone:var(--${tone})]`);
+    }
+  });
+});
+
+describe("TabNav", () => {
+  const render = (props: { variant?: "soft" | "solid" | "ghost"; tone?: Tone }) =>
+    renderToStaticMarkup(
+      createElement(
+        TabNav,
+        { "aria-label": "x", ...props },
+        createElement(TabNavItem, { href: "/a" }, "A"),
+      ),
+    );
+
+  it("supports soft, solid and ghost, painting the strip from the tone", () => {
+    const strip = "h-8 rounded-[var(--tabs-radius,var(--radius-lg))] px-1 py-[3px]";
+    expect(tabNavListVariantsConfig?.variant).toEqual({
+      soft: `${strip} bg-(--tone-soft)`,
+      solid: `${strip} bg-(--tone)`,
+      ghost: "h-9",
+    });
+  });
+
+  it("applies the default tone: primary for solid, neutral otherwise", () => {
+    expect(render({ variant: "solid" })).toContain("[--tone:var(--primary)]");
+    for (const variant of [undefined, "soft", "ghost"] as const) {
+      expect(render({ variant })).toContain("[--tone:var(--neutral)]");
+    }
+  });
+
+  it("applies the requested tone", () => {
+    for (const tone of TONES) {
+      expect(render({ variant: "ghost", tone })).toContain(`[--tone:var(--${tone})]`);
     }
   });
 });

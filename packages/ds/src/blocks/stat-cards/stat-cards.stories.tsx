@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   BanIcon,
   CircleCheckIcon,
   CircleXIcon,
@@ -7,6 +9,7 @@ import {
   FileTextIcon,
   FileXIcon,
   GaugeIcon,
+  MinusIcon,
   UsersRoundIcon,
   WalletIcon,
 } from "lucide-react";
@@ -87,6 +90,89 @@ export const Default: Story = {
         <StatIcon>
           <CircleXIcon />
         </StatIcon>
+      </StatCard>
+    </StatGrid>
+  ),
+};
+
+/**
+ * `iconPlacement="start"` puts the icon before the label; the description lines up with the
+ * label, not under the icon. Use it with a `StatIcon`.
+ */
+export const IconStart: Story = {
+  render: () => (
+    <StatGrid i18n={ptBR} className="max-w-4xl">
+      <StatCard iconPlacement="start">
+        <StatLabel>Total de pedidos</StatLabel>
+        <StatValue>1.284</StatValue>
+        <StatIcon>
+          <FileTextIcon />
+        </StatIcon>
+        <StatDescription>Vendas de contratos</StatDescription>
+      </StatCard>
+      <StatCard tone="success" iconPlacement="start">
+        <StatLabel>Pedidos validados</StatLabel>
+        <StatValue>1.197</StatValue>
+        <StatIcon>
+          <CircleCheckIcon />
+        </StatIcon>
+        <StatDescription>Em produtos e serviços</StatDescription>
+      </StatCard>
+    </StatGrid>
+  ),
+  play: async ({ canvas }) => {
+    for (const name of ["Total de pedidos", "Pedidos validados"]) {
+      const card = canvas.getByText(name).closest("[data-slot=stat-card]") as HTMLElement;
+      const left = (slot: string) =>
+        (card.querySelector(`[data-slot=${slot}]`) as HTMLElement).getBoundingClientRect().left;
+      await expect(card).toHaveAttribute("data-icon-placement", "start");
+      await expect(left("stat-icon")).toBeLessThan(left("stat-label"));
+      await expect(left("stat-description")).toBe(left("stat-label"));
+    }
+  },
+};
+
+/**
+ * A trend is a `StatDescription` with an arrow, no part of its own: the text says the direction
+ * and the arrow only reinforces it (`aria-hidden`). The tone follows what the change means in
+ * context, not the direction: fewer cancellations are good (`text-success-text`), a rise that is
+ * bad would be `text-destructive-text`, and no tone at all when neither applies.
+ */
+export const Trend: Story = {
+  render: () => (
+    <StatGrid i18n={ptBR} className="max-w-4xl">
+      <StatCard>
+        <StatLabel>Total de pedidos</StatLabel>
+        <StatValue>1.284</StatValue>
+        <StatDescription className="flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 font-medium text-success-text">
+            <ArrowUpIcon aria-hidden="true" className="size-3.5" />
+            12%
+          </span>
+          a mais que no mês anterior
+        </StatDescription>
+      </StatCard>
+      <StatCard>
+        <StatLabel>Pedidos cancelados</StatLabel>
+        <StatValue>87</StatValue>
+        <StatDescription className="flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 font-medium text-success-text">
+            <ArrowDownIcon aria-hidden="true" className="size-3.5" />
+            8%
+          </span>
+          a menos que no mês anterior
+        </StatDescription>
+      </StatCard>
+      <StatCard>
+        <StatLabel>Pedidos validados</StatLabel>
+        <StatValue>1.197</StatValue>
+        <StatDescription className="flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 font-medium">
+            <MinusIcon aria-hidden="true" className="size-3.5" />
+            0%
+          </span>
+          igual ao mês anterior
+        </StatDescription>
       </StatCard>
     </StatGrid>
   ),

@@ -73,7 +73,7 @@ export function StoryPreview({
   return (
     <Tabs className={cn("gap-3", className)} defaultSelectedKey="preview">
       <div className="flex items-center justify-between gap-2">
-        <TabsList variant="line" aria-label={t(($) => $.story.example, { name: title })}>
+        <TabsList variant="ghost" aria-label={t(($) => $.story.example, { name: title })}>
           <TabsTrigger id="preview">{t(($) => $.story.preview)}</TabsTrigger>
           <TabsTrigger id="code">{t(($) => $.story.code)}</TabsTrigger>
         </TabsList>
