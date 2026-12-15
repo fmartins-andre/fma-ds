@@ -390,10 +390,16 @@ export const SelectionBar: Story = {
     const status = canvasElement.querySelector("[data-slot=data-grid-selection-status]");
     await expect(status).toBeEmptyDOMElement();
     await expect(canvas.queryByRole("button", { name: "Export" })).toBeNull();
+    // The bar stays mounted and animates; closed, it is inert.
+    const region = canvasElement.querySelector("[data-slot=reveal]") as HTMLElement;
+    await expect(region).toHaveAttribute("inert");
+    // Your actions only mount with the first selection (they may read it).
+    await expect(canvasElement.querySelector("[data-slot=data-grid-selection-bar]")).toBeNull();
 
     await userEvent.click(within(bodyRows(canvas)[1] as HTMLElement).getByRole("checkbox"));
     await expect(status).toHaveTextContent("1 selected");
-    await expect(canvas.getByRole("button", { name: "Export" })).toBeVisible();
+    await canvas.findByRole("button", { name: "Export" });
+    await waitFor(() => expect(getComputedStyle(region).opacity).toBe("1"));
 
     await userEvent.click(canvas.getByRole("checkbox", { name: /select all/i }));
     await expect(status).toHaveTextContent("5 selected");
@@ -406,6 +412,12 @@ export const SelectionBar: Story = {
     await expect(status).toBeEmptyDOMElement();
     await expect(canvas.getByTestId("selection")).toBeEmptyDOMElement();
     await expect(canvas.queryByRole("button", { name: "Export" })).toBeNull();
+    await waitFor(() => expect(region).toHaveAttribute("inert"));
+    await expect(getComputedStyle(region).transitionProperty).toContain("grid-template-rows");
+    // It fades out showing the last count, not "0 selected".
+    await expect(
+      canvasElement.querySelector("[data-slot=data-grid-selection-bar]"),
+    ).toHaveTextContent("6 selected (5 on other pages)");
     await expect(canvas.getByRole("grid", { name: "Users" }).contains(document.activeElement)).toBe(
       true,
     );
