@@ -97,36 +97,49 @@ const Percent = z
   .regex(/^\d+(\.\d+)?%$/, 'a percentage like "42%"')
   .refine((value) => Number.parseFloat(value) <= 100, "a percentage from 0% to 100%");
 
+// How far a spotlight gradient's far end moves toward the other variant; the contrast gate checks it.
+const SpotlightMix = Percent.refine(
+  (value) => Number.parseFloat(value) <= 50,
+  "a percentage from 0% to 50%",
+);
+
 /** Spotlight surfaces: the fill and a mask texture (catalog name, or an inline svg). The tone is never the theme's. */
-export const ThemeSpotlightSchema = z.object({
-  fill: z.enum(["none", "solid", "gradient"]),
-  texture: z
-    .union([
-      z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-      z.object({ svg: z.string().min(1), size: z.string().regex(/^\d+(\.\d+)?px \d+(\.\d+)?px$/) }),
-    ])
-    .optional(),
-  // Multiplies each surface's own texture opacity (1 = as the component sets it), on light and on
-  // dark surfaces; in between, the CSS blends them by the surface's text lightness.
-  textureOpacity: z
-    .object({ light: z.number().min(0).max(4), dark: z.number().min(0).max(4) })
-    .optional(),
-  // Turns the texture's pattern (degrees) everywhere; where it sits and fades stays the same.
-  textureRotate: z.number().min(-180).max(180).optional(),
-  // Degrees added to each surface's own gradient angle, so vertical and horizontal ones turn together.
-  gradientRotate: z.number().min(-180).max(180).optional(),
-  // How far the gradient ends move from the tone (1 = as the component sets it, 0 = flat).
-  gradientStrength: z.number().min(0).max(4).optional(),
-  // The sidebar's own rotation, strength and texture scale (one surface, so one scale); each unset
-  // value follows the general one.
-  sidebar: z
-    .object({
-      gradientRotate: z.number().min(-180).max(180).optional(),
-      gradientStrength: z.number().min(0).max(4).optional(),
-      textureOpacity: z.number().min(0).max(4).optional(),
-    })
-    .optional(),
-});
+export const ThemeSpotlightSchema = z
+  .object({
+    fill: z.enum(["none", "flat", "gradient"]),
+    texture: z
+      .union([
+        z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+        z.object({
+          svg: z.string().min(1),
+          size: z.string().regex(/^\d+(\.\d+)?px \d+(\.\d+)?px$/),
+        }),
+      ])
+      .optional(),
+    // Multiplies each surface's own texture opacity (1 = as the component sets it), on light and on
+    // dark surfaces; in between, the CSS blends them by the surface's text lightness.
+    textureOpacity: z
+      .object({ light: z.number().min(0).max(4), dark: z.number().min(0).max(4) })
+      .optional(),
+    // Turns the texture's pattern (degrees) everywhere; where it sits and fades stays the same.
+    textureRotate: z.number().min(-180).max(180).optional(),
+    // Degrees added to each surface's own gradient angle, so vertical and horizontal ones turn together.
+    gradientRotate: z.number().min(-180).max(180).optional(),
+    // How far the gradient's far end moves toward the other variant (solid toward soft, soft toward
+    // solid); unset = 25%.
+    gradientMix: SpotlightMix.optional(),
+    // The sidebar's own rotation, mix and texture scale (one surface, so one scale); each unset
+    // value follows the general one.
+    sidebar: z
+      .object({
+        gradientRotate: z.number().min(-180).max(180).optional(),
+        gradientMix: SpotlightMix.optional(),
+        textureOpacity: z.number().min(0).max(4).optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
 
 export type ThemeSpotlight = z.infer<typeof ThemeSpotlightSchema>;
 

@@ -256,6 +256,46 @@ export const Spotlight: Story = {
   },
 };
 
+// @ts-expect-error `spotlight="soft"` needs a `tone`: the sidebar's own colors have no soft tint.
+const softWithoutTone = () => <Sidebar spotlight="soft" />;
+void softWithoutTone;
+
+/**
+ * `spotlight="soft"` with a `tone` fills the panel with the tone's light tint, mixed over the
+ * sidebar's background; its gradient still ends toward black or white.
+ */
+export const Soft: Story = {
+  decorators: [withSpotlightTheme],
+  render: () => (
+    <SidebarProvider className="relative h-96 min-h-0 w-64 overflow-hidden">
+      <Sidebar spotlight="soft" tone="primary" className="absolute">
+        <SidebarHeader>fma-ds</SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton isActive>
+                    <HomeIcon />
+                    <span>Home</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  ),
+  play: async () => {
+    const inner = document.querySelector<HTMLElement>("[data-slot=sidebar-inner]");
+    if (!inner) throw new Error();
+    await expect(inner).toHaveAttribute("data-spotlight", "soft");
+    await expect(isTransparentImage(getComputedStyle(inner).backgroundImage)).toBe(false);
+  },
+};
+
 /** Without a spotlight fill in the theme, `spotlight` changes nothing about the panel. */
 export const ShouldNotChangeWithoutFill: Story = {
   tags: ["!autodocs"],

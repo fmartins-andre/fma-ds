@@ -30,7 +30,7 @@
       "muted-foreground": "oklch(0.551 0.023 264.364)",
       "accent": "oklch(0.987 0.021 95.277)",
       "accent-foreground": "oklch(0.473 0.125 46.201)",
-      "destructive": "oklch(0.637 0.208 25.331)",
+      "destructive": "oklch(0.597 0.208 25.331)",
       "destructive-foreground": "oklch(1 0 0)",
       "destructive-text": "oklch(0.453 0.104 25.331)",
       "info": "oklch(0.546 0.245 262.881)",
@@ -188,7 +188,7 @@
         "offsetY": "4px"
       }
     },
-    "contentHash": "ade5bdd31f1c"
+    "contentHash": "fb938d7b2e12"
   },
   "categories": [
     "theme"

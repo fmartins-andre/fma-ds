@@ -75,8 +75,8 @@ describe("themeFromCssVars", () => {
       identity,
     );
     expect(theme.light["destructive-foreground"]).toBe(toOklch("#ffffff")); // the source's, as it came
-    expect(theme.light["success-foreground"]).toBe(theme.light.background); // fallback default
-    expect(theme.dark["info-foreground"]).toBe(theme.dark.background);
+    expect(theme.light["success-foreground"]).toBe(DEFAULT_THEME.light["success-foreground"]); // the fallback pair
+    expect(theme.dark["info-foreground"]).toBe(DEFAULT_THEME.dark["info-foreground"]);
     expect(theme.light["success-text"]).toBe(deriveToneText(theme.light, "success", "light"));
     expect(theme.dark["primary-text"]).toBe(deriveToneText(theme.dark, "primary", "dark"));
     expect(theme.light.info).toBe(DEFAULT_THEME.light.info);

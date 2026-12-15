@@ -79,6 +79,7 @@ export const showcasePtBR = {
   spotlight: {
     dialogTitle: "Cabeçalho de diálogo spotlight",
     cardTitle: "Cabeçalho de card spotlight",
+    softTitle: "Cabeçalho de card spotlight soft",
     description: "O tema preenche estes cabeçalhos; cada um escolhe o próprio tom.",
     body: "Conteúdo abaixo do cabeçalho.",
   },

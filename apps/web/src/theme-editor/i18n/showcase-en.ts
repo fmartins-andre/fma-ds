@@ -77,6 +77,7 @@ export const showcase = {
   spotlight: {
     dialogTitle: "Spotlight dialog header",
     cardTitle: "Spotlight card header",
+    softTitle: "Soft spotlight card header",
     description: "The theme fills these headers; each picks its own tone.",
     body: "Content below the header.",
   },

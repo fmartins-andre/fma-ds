@@ -14,7 +14,7 @@ describe("parseTextureSvg", () => {
     const svg = `<svg viewBox="0 0 23.6 23.6" width="10.5">${PATH}</svg>`;
     const parsed = parseTextureSvg(svg);
     expect(parsed).toEqual({ svg, size: "10.5px 23.6px" });
-    expect(ThemeSpotlightSchema.safeParse({ fill: "solid", texture: parsed }).success).toBe(true);
+    expect(ThemeSpotlightSchema.safeParse({ fill: "flat", texture: parsed }).success).toBe(true);
   });
 
   it("rejects non-svg", () => {

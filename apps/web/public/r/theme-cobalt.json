@@ -26,16 +26,16 @@
       "muted-foreground": "oklch(0.495 0.033 244.27)",
       "accent": "oklch(0.941 0.02 244.17)",
       "accent-foreground": "oklch(0.25 0.019 242.359)",
-      "destructive": "oklch(0.66 0.195 23.586)",
+      "destructive": "oklch(0.58 0.195 23.586)",
       "destructive-foreground": "oklch(0.985 0.002 247.839)",
       "destructive-text": "oklch(0.44 0.09 19.594)",
-      "info": "oklch(0.585 0.161 249.24)",
+      "info": "oklch(0.555 0.161 249.24)",
       "info-foreground": "oklch(0.985 0.002 247.839)",
       "info-text": "oklch(0.402 0.09 248.48)",
-      "success": "oklch(0.6 0.13 170)",
+      "success": "oklch(0.54 0.13 170)",
       "success-foreground": "oklch(0.985 0.002 247.839)",
       "success-text": "oklch(0.41 0.069 177.973)",
-      "warning": "oklch(0.665 0.155 65.19)",
+      "warning": "oklch(0.565 0.155 65.19)",
       "warning-foreground": "oklch(0.985 0.002 247.839)",
       "warning-text": "oklch(0.443 0.068 65.611)",
       "brand": "oklch(0.769 0.218 133.208)",
@@ -145,7 +145,7 @@
       "green",
       "sans"
     ],
-    "contentHash": "2a9cb606f5af"
+    "contentHash": "9b0bbe90e7e7"
   },
   "categories": [
     "theme"

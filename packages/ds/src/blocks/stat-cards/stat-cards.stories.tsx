@@ -27,7 +27,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/core/dialog/dialog";
-import { toneVariants } from "@/lib/tone";
 import { resolveColor } from "../../../.storybook/color-helpers";
 import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import meta from "./meta.json";
@@ -178,10 +177,19 @@ export const Trend: Story = {
   ),
 };
 
+/** Reads a CSS color expression as rendered pixels, to compare with a computed color. */
+function colorOf(value: string) {
+  const probe = document.createElement("div");
+  probe.style.color = value;
+  document.body.append(probe);
+  const color = resolveColor(getComputedStyle(probe).color);
+  probe.remove();
+  return color;
+}
+
 /**
- * `data-spotlight` on any surface fills it in the tone of its class (`primary` by default) when the
- * theme asks for it (`spotlight.fill`); the card's text follows the tone's foreground. The label
- * and value inherit that color (`text-current`) instead of their muted/tone colors.
+ * `spotlight` fills the card in its tone when the theme asks for it (`spotlight.fill`); the label,
+ * value and icon follow the tone's foreground.
  */
 export const Spotlight: Story = {
   decorators: [withSpotlightTheme],
@@ -191,22 +199,120 @@ export const Spotlight: Story = {
         <StatLabel>Total de pedidos</StatLabel>
         <StatValue>1.284</StatValue>
       </StatCard>
-      <StatCard data-spotlight className={toneVariants.success}>
-        <StatLabel className="text-current">Pedidos validados</StatLabel>
-        <StatValue className="text-current">1.197</StatValue>
+      <StatCard tone="success" spotlight>
+        <StatLabel>Pedidos validados</StatLabel>
+        <StatValue>1.197</StatValue>
+        <StatIcon>
+          <CircleCheckIcon />
+        </StatIcon>
+        <StatDescription>93% do total</StatDescription>
       </StatCard>
     </StatGrid>
   ),
   play: async ({ canvas }) => {
     const card = canvas.getByText("Pedidos validados").closest("[data-spotlight]");
-    await expect(card).not.toBeNull();
-    const style = getComputedStyle(card as HTMLElement);
+    if (!card) throw new Error();
+    const style = getComputedStyle(card);
     await expect(style.backgroundImage).not.toBe("none");
-    const probe = document.createElement("div");
-    probe.style.color = "var(--success-foreground)";
-    document.body.append(probe);
-    await expect(resolveColor(style.color)).toBe(resolveColor(getComputedStyle(probe).color));
-    probe.remove();
+    await expect(resolveColor(style.color)).toBe(colorOf("var(--success-foreground)"));
+    for (const text of ["Pedidos validados", "1.197"])
+      await expect(resolveColor(getComputedStyle(canvas.getByText(text)).color)).toBe(
+        resolveColor(style.color),
+      );
+    // The icon takes the ink too, on a shaded tile, so it never sits tone-on-tone.
+    const tile = card.querySelector("[data-slot=stat-icon]");
+    if (!tile) throw new Error();
+    await expect(resolveColor(getComputedStyle(tile).color)).toBe(resolveColor(style.color));
+    // A shade of the card's own tone (the tone lib's solid surface), not the tile's neutral.
+    await expect(resolveColor(getComputedStyle(tile).backgroundColor)).toBe(
+      colorOf("color-mix(in oklab, var(--success), var(--success-shade) 15%)"),
+    );
+    // The description reads on the fill instead of staying muted gray.
+    await expect(resolveColor(getComputedStyle(canvas.getByText("93% do total")).color)).not.toBe(
+      colorOf("var(--muted-foreground)"),
+    );
+  },
+};
+
+/** In dark mode each icon tile keeps its stat's tint, with or without a spotlight. */
+export const ShouldTintIconTilesInDarkMode: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div className="dark bg-background p-4 text-foreground">
+      <StatGrid i18n={ptBR}>
+        {(["success", "destructive"] as const).map((tone) => (
+          <StatCard key={tone} tone={tone}>
+            <StatLabel>{tone}</StatLabel>
+            <StatValue>1</StatValue>
+            <StatIcon data-testid={`tile-${tone}`}>
+              <CircleCheckIcon />
+            </StatIcon>
+          </StatCard>
+        ))}
+      </StatGrid>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const bg = (id: string) =>
+      resolveColor(getComputedStyle(canvas.getByTestId(id)).backgroundColor);
+    await expect(bg("tile-success")).not.toBe(bg("tile-destructive"));
+  },
+};
+
+/**
+ * `spotlight="soft"`: a normal-looking card with a light tint of its tone, the theme's gradient
+ * and texture. Hover, press and selection stay visible over the fill.
+ */
+export const SoftSpotlight: Story = {
+  decorators: [withSpotlightTheme],
+  render: () => (
+    <StatCardGroup
+      aria-label="Filtrar por situação"
+      selectionMode="single"
+      defaultSelectedKeys={["ativo"]}
+      i18n={ptBR}
+      className="max-w-4xl"
+    >
+      <StatCardToggle id="todos" spotlight="soft">
+        <StatLabel>Todos</StatLabel>
+        <StatValue>{CLIENTS.length}</StatValue>
+        <StatIcon>
+          <UsersRoundIcon />
+        </StatIcon>
+      </StatCardToggle>
+      <StatCardToggle id="ativo" tone="success" spotlight="soft">
+        <StatLabel>Ativos</StatLabel>
+        <StatValue>{count("ativo")}</StatValue>
+        <StatIcon>
+          <CircleCheckIcon />
+        </StatIcon>
+      </StatCardToggle>
+      <StatCardToggle id="bloqueado" tone="destructive" spotlight="soft">
+        <StatLabel>Bloqueados</StatLabel>
+        <StatValue>{count("bloqueado")}</StatValue>
+        <StatIcon>
+          <BanIcon />
+        </StatIcon>
+      </StatCardToggle>
+      <StatCardToggle id="cancelado" tone="muted" spotlight="soft">
+        <StatLabel>Cancelados</StatLabel>
+        <StatValue>{count("cancelado")}</StatValue>
+        <StatIcon>
+          <CircleXIcon />
+        </StatIcon>
+      </StatCardToggle>
+    </StatCardGroup>
+  ),
+  play: async ({ canvas }) => {
+    const selected = canvas.getByRole("radio", { name: /Ativos/, checked: true });
+    await expect(selected).toHaveAttribute("data-spotlight", "soft");
+    await expect(getComputedStyle(selected).backgroundImage).not.toBe("none");
+    // The selection paints over the fill's images, so it doesn't rely on the ring alone.
+    await expect(getComputedStyle(selected).boxShadow).toContain("inset");
+    // The label follows the soft ink (the tone's -text), not the muted color.
+    await expect(resolveColor(getComputedStyle(canvas.getByText("Ativos")).color)).toBe(
+      colorOf("var(--success-text)"),
+    );
   },
 };
 

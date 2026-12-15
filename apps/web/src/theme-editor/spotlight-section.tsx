@@ -13,7 +13,10 @@ import { parseTextureSvg, textureLayer } from "@/lib/theme/texture";
 import { TEXTURES } from "@/textures/index";
 import { Section, SliderField, Toggle } from "./fields";
 
-const FILLS = ["none", "solid", "gradient"] as const;
+const FILLS = ["none", "flat", "gradient"] as const;
+// The CSS default of --spotlight-gradient-mix; the schema caps the mix at 50%.
+const MIX_DEFAULT = "25%";
+const mixPercent = (value: number) => `${Math.min(50, Math.max(0, value))}%`;
 const NO_TEXTURE = "none";
 const IMPORTED = "imported";
 
@@ -86,13 +89,13 @@ export function SpotlightSection({
             onChange={(value) => set({ gradientRotate: Math.min(180, Math.max(-180, value)) })}
           />
           <SliderField
-            label={t(($) => $.other.spotlightGradientStrength)}
-            value={Math.round((spotlight.gradientStrength ?? 1) * 100)}
+            label={t(($) => $.other.spotlightGradientMix)}
+            value={Number.parseFloat(spotlight.gradientMix ?? MIX_DEFAULT)}
             min={0}
-            max={400}
-            step={5}
+            max={50}
+            step={1}
             unit="%"
-            onChange={(value) => set({ gradientStrength: Math.min(4, Math.max(0, value / 100)) })}
+            onChange={(value) => set({ gradientMix: mixPercent(value) })}
           />
         </>
       )}
@@ -184,17 +187,15 @@ export function SpotlightSection({
                 }
               />
               <SliderField
-                label={t(($) => $.other.spotlightSidebar.gradientStrength)}
-                value={Math.round(
-                  (spotlight.sidebar.gradientStrength ?? spotlight.gradientStrength ?? 1) * 100,
+                label={t(($) => $.other.spotlightSidebar.gradientMix)}
+                value={Number.parseFloat(
+                  spotlight.sidebar.gradientMix ?? spotlight.gradientMix ?? MIX_DEFAULT,
                 )}
                 min={0}
-                max={400}
-                step={5}
+                max={50}
+                step={1}
                 unit="%"
-                onChange={(value) =>
-                  setSidebar({ gradientStrength: Math.min(4, Math.max(0, value / 100)) })
-                }
+                onChange={(value) => setSidebar({ gradientMix: mixPercent(value) })}
               />
             </>
           )}

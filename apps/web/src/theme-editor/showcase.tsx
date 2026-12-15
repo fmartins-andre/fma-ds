@@ -398,7 +398,8 @@ function ControlsCard() {
   );
 }
 
-// The theme's spotlight fill: a dialog header (static, outside an open dialog) and a card header.
+// The theme's spotlight fill: a dialog header (static, outside an open dialog), a card header and a
+// soft card header.
 function SpotlightCard() {
   const { t } = useTranslation("showcase");
   return (
@@ -413,6 +414,13 @@ function SpotlightCard() {
       <Card>
         <CardHeader spotlight tone="success">
           <CardTitle>{t(($) => $.spotlight.cardTitle)}</CardTitle>
+          <CardDescription>{t(($) => $.spotlight.description)}</CardDescription>
+        </CardHeader>
+        <CardContent className="text-muted-foreground">{t(($) => $.spotlight.body)}</CardContent>
+      </Card>
+      <Card>
+        <CardHeader spotlight="soft" tone="info">
+          <CardTitle>{t(($) => $.spotlight.softTitle)}</CardTitle>
           <CardDescription>{t(($) => $.spotlight.description)}</CardDescription>
         </CardHeader>
         <CardContent className="text-muted-foreground">{t(($) => $.spotlight.body)}</CardContent>

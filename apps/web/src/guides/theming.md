@@ -79,31 +79,34 @@ Keep these contrast minimums, which the curated themes meet:
 
 ## Spotlight
 
-A theme can fill the surfaces a component marks as spotlight (dialog and card headers, the sidebar), with a solid color or a gradient and an optional texture. In the theme JSON:
+A theme can fill the surfaces a component marks as spotlight (dialog and card headers, the sidebar), with a flat color or a gradient and an optional texture. In the theme JSON:
 
 ```json
 { "spotlight": { "fill": "gradient", "texture": "waves" } }
 ```
 
-- `fill` is `none` (the default), `solid` or `gradient`. With `none` nothing changes: no color, padding, margin, border or radius. Textures only show with a fill.
+- `fill` is `none` (the default), `flat` or `gradient`. With `none` nothing changes: no color, padding, margin, border or radius. Textures only show with a fill.
 - `texture` is the name of a catalog texture, or `{ "svg": "...", "size": "16px 16px" }` for your own (the editor's **Import SVG** builds it).
 - `textureOpacity` (optional, `{ "light": 1, "dark": 1 }`, each `0` to `4`) multiplies the texture opacity each surface sets, on light and on dark surfaces: a dark texture on a light sidebar stands out more than a light one on a dark header, so the two are tuned apart. Surfaces in between blend the two by their text lightness (browsers without relative colors use the average).
 - `textureRotate` (optional, `-180` to `180` degrees) turns the texture's pattern on every spotlight surface, sidebar included, without moving where it sits or fades. Turned, the texture becomes an SVG pattern covering the whole surface (`--spotlight-texture-size: 100% 100%`), so any angle tiles without seams.
-- `gradientRotate` (optional, `-180` to `180` degrees) turns every surface's gradient by that much, on top of its own angle. Every gradient starts at the tone and ends shaded: headers end on the right, the sidebar at the bottom.
-- `gradientStrength` (optional, `0` to `4`) multiplies how far the gradient moves from the tone, which stays at one end: darker on light surfaces, lighter on dark ones (by the same text lightness as `textureOpacity`; browsers without relative colors always darken). `0` is flat, `2` twice as far.
-- `sidebar` (optional) gives the sidebar its own `gradientRotate`, `gradientStrength` and `textureOpacity` (here one number, `0` to `4`, since the sidebar is one surface). Each one left out follows the general setting. In the CSS they are `--sidebar-spotlight-gradient-rotate`, `--sidebar-spotlight-gradient-strength` and `--sidebar-spotlight-texture-opacity`.
-- The theme never picks the tone or the intent. The component, or whoever composes it, does.
+- `gradientRotate` (optional, `-180` to `180` degrees) turns every surface's gradient by that much, on top of its own angle. Every gradient starts at the surface color: headers end on the right, the sidebar at the bottom.
+- `gradientMix` (optional, `"0%"` to `"50%"`, default `"25%"`) is how far the gradient's far end moves toward the component's other variant: a `solid` surface (the full tone) ends toward the tone's soft color, a `soft` surface ends toward the full tone. The sidebar, and any surface without a tone class, end toward black or white instead (darker on light surfaces, lighter on dark ones). The contrast check tests the text at the far end, at 3:1, at the theme's own mix.
+- `sidebar` (optional) gives the sidebar its own `gradientRotate`, `gradientMix` and `textureOpacity` (here one number, `0` to `4`, since the sidebar is one surface). Each one left out follows the general setting. In the CSS they are `--sidebar-spotlight-gradient-rotate`, `--sidebar-spotlight-gradient-mix` and `--sidebar-spotlight-texture-opacity`.
+- The theme never picks the tone or the variant. The component, or whoever composes it, does.
+
+What changed: the fill `solid` is now `flat`, and `gradientStrength` (a multiplier) is now `gradientMix` (a percentage, `--spotlight-gradient-mix` in the CSS). Theme JSON with the old values no longer parses. A `solid` surface's gradient now ends toward the tone's soft color instead of toward black or white, and the tones of 20 curated themes got a little darker (or lighter in dark mode) so the text keeps 3:1 at that end.
 
 Mark a surface with the `spotlight` prop on `DialogHeader`, `CardHeader` and `Sidebar` (plus `tone`), or with `data-spotlight` and a tone class on anything else:
 
 ```tsx
 <CardHeader spotlight tone="success" />
-<div data-spotlight className={toneVariants.info}>...</div>
+<CardHeader spotlight="soft" tone="info" />
+<div data-spotlight="soft" className={toneVariants.info}>...</div>
 ```
 
 The spotlight CSS comes with `DialogHeader`, `CardHeader` and `Sidebar` when you install them; for a bare `data-spotlight`, install it with `npx shadcn@latest add @fma-ds/spotlight`.
 
-Without a tone it is `primary`; a `Sidebar` without `tone` uses the sidebar colors. The spotlight CSS lives in `@layer components`, so a utility on the same element wins over it: don't give a spotlight element its own `text-*`. `Card` and `StatCard` set their own text color; for other components with a text color of their own, override it yourself.
+The component picks the variant: `spotlight` (or `"solid"`) paints the full tone with its `-foreground`, `spotlight="soft"` the tone's soft tint with its `-text`. `soft` needs a tone class: a bare `data-spotlight="soft"` without one looks like `solid`. Without a tone it is `primary`; a `Sidebar` without `tone` uses the sidebar colors, and takes `soft` only with a `tone`. The spotlight CSS lives in `@layer components`, so a utility on the same element wins over it: don't give a spotlight element its own `text-*`. `Card` and `StatCard` set their own text color; for other components with a text color of their own, override it yourself.
 
 Override locally with CSS variables on the element or a parent: `--spotlight-angle`, `--spotlight-gradient-from`, `--spotlight-gradient-mid`, `--spotlight-gradient-to`, `--spotlight-texture-opacity` and `--spotlight-fade`.
 

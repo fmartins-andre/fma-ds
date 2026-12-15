@@ -16,6 +16,8 @@ import {
 import { IconTile } from "@/core/icon-tile/icon-tile";
 import { Skeleton } from "@/core/skeleton/skeleton";
 import { type DictionaryNamespace, useFmaMessages } from "@/lib/i18n/i18n";
+import { type Tone, toneVariants } from "@/lib/tone";
+import { type SpotlightProps, spotlightAttr } from "@/styles/spotlight/spotlight-props";
 
 type StatLabels = {
   /** Read by screen readers while a value loads. */
@@ -79,6 +81,33 @@ type StatVariantProps = VariantProps<typeof statVariants> & {
   iconPlacement?: "start" | "end";
 };
 
+type StatTone = NonNullable<StatVariantProps["tone"]>;
+
+/** The stat's tone as a tone.ts tone, for a spotlight card; a new stat tone fails here until mapped. */
+const STAT_TONE: Record<StatTone, Tone> = {
+  default: "primary",
+  success: "success",
+  warning: "warning",
+  info: "info",
+  destructive: "destructive",
+  muted: "neutral",
+};
+
+/** A spotlight card's tone variables (nothing without `spotlight`). */
+function statSpotlightClassName(
+  tone: StatVariantProps["tone"],
+  spotlight: SpotlightProps["spotlight"],
+) {
+  return spotlight
+    ? cn(
+        toneVariants[STAT_TONE[tone ?? "default"]],
+        // The icon tile's surface, computed here where --tone-* are the card's (see StatIcon).
+        "[--stat-spotlight-tile:color-mix(in_oklab,var(--tone),var(--tone-shade,var(--tone-foreground))_15%)]",
+        "data-[spotlight=soft]:[--stat-spotlight-tile:var(--tone-base,var(--background))]",
+      )
+    : undefined;
+}
+
 function statAttributes({ tone, size, iconPlacement }: StatVariantProps) {
   return {
     "data-tone": tone ?? "default",
@@ -111,6 +140,7 @@ function StatLabel({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="stat-label"
       className={cn(
         "col-start-1 text-sm font-medium text-muted-foreground group-data-[icon-placement=start]/stat:col-start-2",
+        "group-data-spotlight/stat:text-[color-mix(in_oklab,var(--spotlight-tone-foreground)_calc(var(--spotlight-on,0)*100%),var(--muted-foreground))]",
         className,
       )}
       {...props}
@@ -154,6 +184,7 @@ function StatValue({
       aria-busy={isLoading || undefined}
       className={cn(
         "col-start-1 font-heading text-2xl leading-tight font-semibold text-(--stat-value) tabular-nums group-data-[icon-placement=start]/stat:col-start-2 group-data-[size=lg]/stat:text-3xl",
+        "group-data-spotlight/stat:text-[color-mix(in_oklab,var(--spotlight-tone-foreground)_calc(var(--spotlight-on,0)*100%),var(--stat-value))]",
         isUnavailable && !isLoading && "text-muted-foreground",
         className,
       )}
@@ -170,6 +201,7 @@ function StatDescription({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="stat-description"
       className={cn(
         "col-span-full text-xs text-muted-foreground group-data-[icon-placement=start]/stat:col-span-1 group-data-[icon-placement=start]/stat:col-start-2",
+        "group-data-spotlight/stat:text-[color-mix(in_oklab,var(--spotlight-tone-foreground)_calc(var(--spotlight-on,0)*80%),var(--muted-foreground))]",
         className,
       )}
       {...props}
@@ -179,10 +211,18 @@ function StatDescription({ className, ...props }: React.ComponentProps<"div">) {
 
 // The stat's tone lives in `--stat-icon`; the tile reads it through its own --tone-* variables
 // (the soft surface mixes it like the tone lib does).
+// IconTile sets the neutral tone on itself (light and dark), so the tile overrides both --tone-soft
+// classes and reads the card's colors through variables the card computes (StatCard root). On a
+// spotlight card the tile takes the tone lib's surface for the card's variant (solid: the tone
+// shaded, with the ink for the icon; soft: the soft backdrop); with the fill off, today's tile.
 const statIconToneClassName = [
   "[--tone-icon:var(--stat-icon)]",
-  "[--tone-soft:color-mix(in_oklab,var(--stat-icon)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
-  "dark:[--tone-soft:color-mix(in_oklab,var(--stat-icon)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
+  "[--stat-tile-base:color-mix(in_oklab,var(--stat-icon)_var(--tone-soft-mix,10%),var(--tone-base,var(--background)))]",
+  "dark:[--stat-tile-base:color-mix(in_oklab,var(--stat-icon)_var(--tone-soft-mix,28%),var(--tone-base,var(--background)))]",
+  "[--stat-tile:var(--stat-tile-base)]",
+  "group-data-spotlight/stat:[--stat-tile:color-mix(in_oklab,var(--stat-spotlight-tile)_calc(var(--spotlight-on,0)*100%),var(--stat-tile-base))]",
+  "[--tone-soft:var(--stat-tile)] dark:[--tone-soft:var(--stat-tile)]",
+  'group-data-[spotlight=""]/stat:[--tone-icon:color-mix(in_oklab,var(--spotlight-tone-foreground)_calc(var(--spotlight-on,0)*100%),var(--stat-icon))]',
 ].join(" ");
 
 /** The icon, in a `soft` `IconTile` tinted by the stat's tone. */
@@ -231,6 +271,10 @@ const statCardClassName =
 const interactiveCardClassName = [
   "cursor-default outline-none transition-[background-color,box-shadow]",
   "data-hovered:bg-accent/50 data-pressed:bg-accent",
+  // A spotlight fill is painted as images over the background color, so its states add an inset
+  // shadow (above the images, composed with the ring); transparent with the fill off.
+  "data-spotlight:data-hovered:inset-shadow-[0_0_0_999px_color-mix(in_oklab,currentColor_calc(var(--spotlight-on,0)*8%),transparent)]",
+  "data-spotlight:data-pressed:inset-shadow-[0_0_0_999px_color-mix(in_oklab,currentColor_calc(var(--spotlight-on,0)*14%),transparent)]",
   "data-focus-visible:ring-3 data-focus-visible:ring-ring/50",
   "data-disabled:cursor-not-allowed data-disabled:opacity-50",
 ];
@@ -241,13 +285,20 @@ function StatCard({
   tone,
   size,
   iconPlacement,
+  spotlight,
   ...props
-}: React.ComponentProps<"div"> & StatVariantProps) {
+}: React.ComponentProps<"div"> & StatVariantProps & SpotlightProps) {
   return (
     <div
       data-slot="stat-card"
       {...statAttributes({ tone, size, iconPlacement })}
-      className={cn(statVariants({ tone }), statCardClassName, className)}
+      data-spotlight={spotlightAttr(spotlight)}
+      className={cn(
+        statVariants({ tone }),
+        statSpotlightClassName(tone, spotlight),
+        statCardClassName,
+        className,
+      )}
       {...props}
     />
   );
@@ -262,13 +313,22 @@ function StatCardButton({
   tone,
   size,
   iconPlacement,
+  spotlight,
   ...props
-}: Omit<ButtonPrimitiveProps, "className"> & { className?: string } & StatVariantProps) {
+}: Omit<ButtonPrimitiveProps, "className"> & { className?: string } & StatVariantProps &
+  SpotlightProps) {
   return (
     <ButtonPrimitive
       data-slot="stat-card"
       {...statAttributes({ tone, size, iconPlacement })}
-      className={cn(statVariants({ tone }), statCardClassName, interactiveCardClassName, className)}
+      data-spotlight={spotlightAttr(spotlight)}
+      className={cn(
+        statVariants({ tone }),
+        statSpotlightClassName(tone, spotlight),
+        statCardClassName,
+        interactiveCardClassName,
+        className,
+      )}
       {...props}
     />
   );
@@ -280,13 +340,22 @@ function StatCardLink({
   tone,
   size,
   iconPlacement,
+  spotlight,
   ...props
-}: Omit<LinkPrimitiveProps, "className"> & { className?: string } & StatVariantProps) {
+}: Omit<LinkPrimitiveProps, "className"> & { className?: string } & StatVariantProps &
+  SpotlightProps) {
   return (
     <LinkPrimitive
       data-slot="stat-card"
       {...statAttributes({ tone, size, iconPlacement })}
-      className={cn(statVariants({ tone }), statCardClassName, interactiveCardClassName, className)}
+      data-spotlight={spotlightAttr(spotlight)}
+      className={cn(
+        statVariants({ tone }),
+        statSpotlightClassName(tone, spotlight),
+        statCardClassName,
+        interactiveCardClassName,
+        className,
+      )}
       {...props}
     />
   );
@@ -331,17 +400,22 @@ function StatCardToggle({
   tone,
   size,
   iconPlacement,
+  spotlight,
   ...props
-}: Omit<ToggleButtonPrimitiveProps, "className"> & { className?: string } & StatVariantProps) {
+}: Omit<ToggleButtonPrimitiveProps, "className"> & { className?: string } & StatVariantProps &
+  SpotlightProps) {
   return (
     <ToggleButtonPrimitive
       data-slot="stat-card"
       {...statAttributes({ tone, size, iconPlacement })}
+      data-spotlight={spotlightAttr(spotlight)}
       className={cn(
         statVariants({ tone }),
+        statSpotlightClassName(tone, spotlight),
         statCardClassName,
         interactiveCardClassName,
         "data-selected:bg-accent data-selected:ring-2 data-selected:ring-primary",
+        "data-spotlight:data-selected:inset-shadow-[0_0_0_999px_color-mix(in_oklab,currentColor_calc(var(--spotlight-on,0)*14%),transparent)]",
         "data-selected:data-focus-visible:ring-3 data-selected:data-focus-visible:ring-primary",
         className,
       )}

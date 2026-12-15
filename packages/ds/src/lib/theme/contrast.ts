@@ -94,6 +94,15 @@ export function softMixOf(theme: Theme, mode: ThemeMode): number {
   return theme.softMix === undefined ? TONE_MIX.soft[mode] : share(theme.softMix[mode]);
 }
 
+/** How far a spotlight gradient's far end moves toward the other variant (spotlight.css' 25%). */
+export const SPOTLIGHT_MIX_DEFAULT = 0.25;
+
+/** Share (0–1) of the spotlight's mix: the theme's `spotlight.gradientMix`, or the default. */
+export function spotlightMixOf(theme: Theme): number {
+  const mix = theme.spotlight?.gradientMix;
+  return mix === undefined ? SPOTLIGHT_MIX_DEFAULT : share(mix);
+}
+
 export interface ContrastPair {
   background: ColorToken;
   foreground: ColorToken;
@@ -198,5 +207,27 @@ export function checkContrast(theme: Theme, mode: ThemeMode): ContrastResult[] {
       .filter((surface) => !surface.label.startsWith("soft-hover("))
       .map((surface) => result(surface.label, `icon(--${tone})`, surface.value, icon, 3));
   });
-  return [...pairs, ...toneText, ...icons];
+  // The spotlight gradient's far end, for every theme whatever its fill: solid moves toward the
+  // soft color under -foreground, soft toward the full tone under -text.
+  const mix = spotlightMixOf(theme);
+  const spotlight = GATED_TONES.flatMap((tone) => {
+    const tint = mixColors(softBase(colors), colors[tone], soft, 6);
+    return [
+      result(
+        `spotlight-end(--${tone})`,
+        `--${tone}-foreground`,
+        mixColors(colors[tone], tint, mix, 6),
+        colors[`${tone}-foreground`],
+        3,
+      ),
+      result(
+        `spotlight-soft-end(--${tone})`,
+        `--${tone}-text`,
+        mixColors(tint, colors[tone], mix, 6),
+        colors[`${tone}-text`],
+        3,
+      ),
+    ];
+  });
+  return [...pairs, ...toneText, ...icons, ...spotlight];
 }

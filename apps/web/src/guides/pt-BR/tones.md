@@ -29,7 +29,7 @@ O Badge ghost é um ponto colorido antes do texto, e o IconTile ghost é só o �
 
 As cores vêm do seu tema: cada tom tem a sua cor, um `-foreground` para texto sobre a cor cheia e um `-text` para texto no tom. Veja [Temas](/docs/theming) para os tokens e como ajustá-los.
 
-As superfícies spotlight (um cabeçalho ou sidebar preenchido pelo tema) seguem o tom do componente que as marca; veja [Spotlight](/docs/theming#spotlight).
+As superfícies spotlight (um cabeçalho ou sidebar preenchido pelo tema) seguem o tom e a variante do componente que as marca: `spotlight` (ou `"solid"`, o mesmo valor) pinta o tom cheio, `spotlight="soft"` a tinta clara dele com o texto no tom. Diferente do `soft` do Button, o tom padrão é `primary` nas duas variantes, porque uma tinta neutra mal apareceria. Veja [Spotlight](/docs/theming#spotlight).
 
 ## Qual escolher
 

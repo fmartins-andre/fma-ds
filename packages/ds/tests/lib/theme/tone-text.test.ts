@@ -22,7 +22,7 @@ describe("deriveToneText", () => {
   it("moves only L when the mix fails", () => {
     const kodama = ALL_THEMES.find((theme) => theme.name === "kodama-grove");
     if (!kodama) throw new Error("kodama-grove missing");
-    expect(deriveToneText(kodama.light, "primary", "light")).toBe("oklch(0.471 0.062 106.4)");
+    expect(deriveToneText(kodama.light, "primary", "light")).toBe("oklch(0.466 0.062 106.4)");
   });
 
   it("moves lighter on a dark page when the plain mix fails", () => {

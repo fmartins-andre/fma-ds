@@ -59,7 +59,8 @@ function collect(selector: string | undefined, declaration: string, result: CssV
 }
 
 // `-foreground` is text on the solid color in every tone. Sources without our status tokens get
-// info/success/warning from the fallback with `-foreground` = the mode's background; their own
+// info/success/warning from the fallback with its own `-foreground` (the pair the contrast gate,
+// spotlight end included, already checked there); their own
 // `destructive-foreground` (already text on the solid color) is kept. The `-text` tokens are
 // derived once the colors are complete.
 const STATUS_TOKENS = ["info", "success", "warning"] as const;
@@ -78,7 +79,7 @@ function colorsFrom(
   if (!ours) {
     for (const token of STATUS_TOKENS) {
       colors[token] = fallback[token];
-      colors[`${token}-foreground`] = colors.background;
+      colors[`${token}-foreground`] = fallback[`${token}-foreground`];
     }
     if (vars["destructive-foreground"] === undefined) {
       colors["destructive-foreground"] = colors.background;
@@ -133,7 +134,7 @@ function spotlightFrom(vars: Record<string, string>): ThemeSpotlight | undefined
       ? "none"
       : vars["spotlight-gradient"] === "1"
         ? "gradient"
-        : "solid";
+        : "flat";
   // parseFloat reads "45deg" as 45; out-of-range values are clamped, not rejected.
   const num = (name: string, min: number, max: number) => {
     const value = Number.parseFloat(vars[name] ?? "");
@@ -143,10 +144,14 @@ function spotlightFrom(vars: Record<string, string>): ThemeSpotlight | undefined
   const dark = num("spotlight-texture-dark", 0, 4);
   const textureOpacity = { light: light ?? 1, dark: dark ?? 1 };
   const gradientRotate = num("spotlight-gradient-rotate", -180, 180);
-  const gradientStrength = num("spotlight-gradient-strength", 0, 4);
+  const percent = (name: string) => {
+    const value = num(name, 0, 50);
+    return value === undefined ? undefined : `${value}%`;
+  };
+  const gradientMix = percent("spotlight-gradient-mix");
   const sidebar = {
     gradientRotate: num("sidebar-spotlight-gradient-rotate", -180, 180),
-    gradientStrength: num("sidebar-spotlight-gradient-strength", 0, 4),
+    gradientMix: percent("sidebar-spotlight-gradient-mix"),
     textureOpacity: num("sidebar-spotlight-texture-opacity", 0, 4),
   };
   const sidebarSet = Object.fromEntries(
@@ -156,7 +161,7 @@ function spotlightFrom(vars: Record<string, string>): ThemeSpotlight | undefined
     fill,
     ...((light !== undefined || dark !== undefined) && { textureOpacity }),
     ...(gradientRotate !== undefined && { gradientRotate }),
-    ...(gradientStrength !== undefined && { gradientStrength }),
+    ...(gradientMix !== undefined && { gradientMix }),
     ...(Object.keys(sidebarSet).length > 0 && { sidebar: sidebarSet }),
   };
   const uri = /^url\("data:image\/svg\+xml,([^"]*)"\)$/.exec(vars["spotlight-texture"] ?? "");

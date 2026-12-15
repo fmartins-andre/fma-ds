@@ -29,13 +29,13 @@
       "destructive": "oklch(0.55 0.2 27)",
       "destructive-foreground": "oklch(0.985 0.002 296.657)",
       "destructive-text": "oklch(0.385 0.105 22.294)",
-      "info": "oklch(0.585 0.161 249.24)",
+      "info": "oklch(0.555 0.161 249.24)",
       "info-foreground": "oklch(0.985 0.002 296.657)",
       "info-text": "oklch(0.402 0.083 255.992)",
-      "success": "oklch(0.639 0.175 146.88)",
+      "success": "oklch(0.539 0.175 146.88)",
       "success-foreground": "oklch(0.985 0.002 296.657)",
       "success-text": "oklch(0.429 0.078 146.843)",
-      "warning": "oklch(0.665 0.155 65.19)",
+      "warning": "oklch(0.565 0.155 65.19)",
       "warning-foreground": "oklch(0.985 0.002 296.657)",
       "warning-text": "oklch(0.443 0.077 57.777)",
       "brand": "oklch(0.582 0.143 36.044)",
@@ -85,9 +85,9 @@
       "muted-foreground": "oklch(0.77 0.022 327.218)",
       "accent": "oklch(0.43 0.075 330.118)",
       "accent-foreground": "oklch(0.95 0.008 327.118)",
-      "destructive": "oklch(0.62 0.19 29)",
+      "destructive": "oklch(0.625 0.19 29)",
       "destructive-foreground": "oklch(0.29 0.022 329.318)",
-      "destructive-text": "oklch(0.805 0.097 26.915)",
+      "destructive-text": "oklch(0.81 0.097 26.915)",
       "info": "oklch(0.66 0.14 249.24)",
       "info-foreground": "oklch(0.29 0.022 329.318)",
       "info-text": "oklch(0.815 0.071 252.4)",
@@ -143,7 +143,7 @@
       "pink",
       "sans"
     ],
-    "contentHash": "5972b41257ee"
+    "contentHash": "327a28dd3a48"
   },
   "categories": [
     "theme"
