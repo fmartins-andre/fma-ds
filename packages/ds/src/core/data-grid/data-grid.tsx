@@ -91,6 +91,7 @@ import {
 } from "@/core/dropdown-menu/dropdown-menu";
 import { Input } from "@/core/input/input";
 import { Popover } from "@/core/popover/popover";
+import { Reveal } from "@/core/reveal/reveal";
 import {
   Select,
   SelectContent,
@@ -1460,7 +1461,7 @@ function DataGridRowActions({
 }
 
 /**
- * What is selected and what to do with it. Shows while rows are selected:
+ * What is selected and what to do with it. Opens while rows are selected:
  * the count ("3 selected", plus "(1 on other pages)" when part of the
  * selection isn't on screen), your actions as children and "Clear selection".
  * The count is announced from a status region that stays mounted, so the
@@ -1490,7 +1491,7 @@ function DataGridSelectionBar({
       : "";
 
   const clear = () => {
-    // The bar unmounts with the selection; focus goes back to the grid.
+    // The bar closes (inert) with the selection; focus goes back to the grid.
     barRef.current
       ?.closest("[data-slot=data-grid]")
       ?.querySelector<HTMLElement>("[role=grid]")
@@ -1503,25 +1504,29 @@ function DataGridSelectionBar({
       <span role="status" data-slot="data-grid-selection-status" className="sr-only">
         {summary}
       </span>
-      {selected.length > 0 && (
-        <div
-          ref={barRef}
-          data-slot="data-grid-selection-bar"
-          className={cn(
-            "flex flex-wrap items-center gap-2 rounded-lg bg-muted px-3 py-1.5 text-sm",
-            className,
-          )}
-        >
-          {/* Read from the status region; hidden here so it isn't read twice. */}
-          <span aria-hidden="true" className="me-auto font-medium tabular-nums">
-            {summary}
-          </span>
-          {children}
-          <Button variant="ghost" size="sm" onPress={clear}>
-            {labels.clearSelection}
-          </Button>
-        </div>
-      )}
+      {/* -my-1.25 cancels the root's gap-2.5 (2 × 5px) while the bar is closed. */}
+      <Reveal isOpen={selected.length > 0} className="-my-1.25 data-open:my-0">
+        {/* Mounted with the first selection (your actions may read it); Reveal keeps the last one while closed. */}
+        {selected.length > 0 && (
+          <div
+            ref={barRef}
+            data-slot="data-grid-selection-bar"
+            className={cn(
+              "flex flex-wrap items-center gap-2 rounded-lg bg-muted px-3 py-1.5 text-sm",
+              className,
+            )}
+          >
+            {/* Read from the status region; hidden here so it isn't read twice. */}
+            <span aria-hidden="true" className="me-auto font-medium tabular-nums">
+              {summary}
+            </span>
+            {children}
+            <Button variant="ghost" size="sm" onPress={clear}>
+              {labels.clearSelection}
+            </Button>
+          </div>
+        )}
+      </Reveal>
     </>
   );
 }
