@@ -68,7 +68,7 @@
     "@babel/types": "^8.1.5",
     "@date-fns/tz": "^1.5.0",
     "@hookform/resolvers": "^7.0.12",
-    "@storybook/addon-a11y": "^10.6.8",
+    "@storybook/addon-a11y": "^11.0.3",
     "@storybook/addon-docs": "^10.6.8",
     "@storybook/addon-vitest": "^10.6.8",
     "@storybook/react-vite": "^10.6.8",
