@@ -21,10 +21,10 @@
     "add:registry": "pnpm --filter @fma-ds/ds add:registry"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "lefthook": "^2.3.1",
+    "@biomejs/biome": "^2.6.11",
+    "lefthook": "^2.3.3",
     "shadcn": "^4.24.1",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.17",
     "typescript": "catalog:"
   },
   "packageManager": "pnpm@12.8.1",
