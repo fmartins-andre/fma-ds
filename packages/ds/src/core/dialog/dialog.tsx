@@ -150,7 +150,9 @@ function DialogHeader({
         spotlight && [
           "relative",
           toneVariants[tone ?? "primary"],
-          "first:rounded-t-[calc(var(--radius-xl)*var(--spotlight-on,0))] first:-mx-[calc(var(--spacing)*4*var(--spotlight-on,0))] first:-mt-[calc(var(--spacing)*4*var(--spotlight-on,0))] first:p-[calc(var(--spacing)*4*var(--spotlight-on,0))] first:pr-[calc(var(--spacing)*12*var(--spotlight-on,0))] [&_[data-slot=dialog-description]]:text-[color-mix(in_oklab,currentColor_calc(var(--spotlight-on,0)*80%),var(--muted-foreground))]",
+          "first:rounded-t-[calc(var(--radius-xl)*var(--spotlight-on,0))] first:-mx-[calc(var(--spacing)*4*var(--spotlight-on,0))] first:-mt-[calc(var(--spacing)*4*var(--spotlight-on,0))] first:p-[calc(var(--spacing)*4*var(--spotlight-on,0))] [&_[data-slot=dialog-description]]:text-[color-mix(in_oklab,currentColor_calc(var(--spotlight-on,0)*80%),var(--muted-foreground))]",
+          // Room for the close button, which sits on the header's corner with or without fill (after first:p-, which cn would let win).
+          showCloseButton && "first:pr-[calc(var(--spacing)*(8+4*var(--spotlight-on,0)))]",
         ],
         className,
       )}
@@ -163,7 +165,7 @@ function DialogHeader({
         <DialogClose
           variant="ghost"
           size="icon-sm"
-          className="absolute right-[calc(var(--spacing)*(2-4*(1-var(--spotlight-on,0))))] top-[calc(var(--spacing)*(2-4*(1-var(--spotlight-on,0))))] hidden text-[color:color-mix(in_oklab,var(--spotlight-tone-foreground)_calc(var(--spotlight-on,0)*100%),var(--tone-text))] group-first/dialog-header:inline-flex"
+          className="absolute right-[calc(var(--spacing)*(2-4*(1-var(--spotlight-on,0))))] top-[calc(var(--spacing)*(2-4*(1-var(--spotlight-on,0))))] hidden text-[color:color-mix(in_oklab,var(--spotlight-tone-foreground)_calc(var(--spotlight-on,0)*100%),var(--tone-text))] hover:text-(color:--tone-text) aria-expanded:text-(color:--tone-text) group-first/dialog-header:inline-flex"
         >
           <XIcon />
           <span className="sr-only">{labels.close}</span>

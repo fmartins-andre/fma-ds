@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Alert, AlertDescription, AlertTitle } from "@/core/alert/alert";
-import { SURFACES, TONES, VARIANTS } from "@/lib/tone";
+import { SURFACES, TONES, toneVariants, VARIANTS } from "@/lib/tone";
+import { colorVar, resolveColor } from "../../../.storybook/color-helpers";
+import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import { Button, LinkButton } from "./button";
 import meta from "./meta.json";
 
@@ -250,5 +252,69 @@ export const AsLink: Story = {
     const canvas = within(canvasElement);
     const link = canvas.getByRole("link", { name: "Visit site" });
     expect(link).toHaveAttribute("href", "https://example.com");
+  },
+};
+
+function GhostOnSpotlight() {
+  return (
+    <div data-spotlight data-testid="band" className={`${toneVariants.primary} grid gap-3 p-4`}>
+      <Button variant="ghost">On the band</Button>
+      <div className="bg-card p-2">
+        <Button variant="ghost">On a card</Button>
+      </div>
+      <div data-spotlight="soft" className={`${toneVariants.info} p-2`}>
+        <Button variant="ghost">On a soft band</Button>
+      </div>
+    </div>
+  );
+}
+
+const restColor = (button: HTMLElement) => resolveColor(getComputedStyle(button).color);
+const toneText = (button: HTMLElement) => resolveColor(colorVar(button, "--tone-text"));
+
+/**
+ * On a solid spotlight a ghost rests in the band's ink; a surface with its own background or a
+ * soft spotlight inside it switches the ink off.
+ */
+export const ShouldResetInkOnNestedSurfaces: Story = {
+  tags: ["!autodocs"],
+  decorators: [withSpotlightTheme],
+  render: () => <GhostOnSpotlight />,
+  play: async ({ canvas }) => {
+    const band = canvas.getByTestId("band");
+    const onBand = canvas.getByRole("button", { name: "On the band" });
+    await expect(restColor(onBand)).toBe(resolveColor(getComputedStyle(band).color));
+    await expect(restColor(onBand)).not.toBe(toneText(onBand));
+    for (const name of ["On a card", "On a soft band"]) {
+      const button = canvas.getByRole("button", { name });
+      await expect(restColor(button)).toBe(toneText(button));
+    }
+  },
+};
+
+/** Without a spotlight fill in the theme, a ghost on a spotlight looks as anywhere else. */
+export const ShouldKeepGhostWithoutFill: Story = {
+  tags: ["!autodocs"],
+  render: () => <GhostOnSpotlight />,
+  play: async ({ canvas }) => {
+    const onBand = canvas.getByRole("button", { name: "On the band" });
+    await expect(restColor(onBand)).toBe(toneText(onBand));
+  },
+};
+
+/** A ghost with a color of its own in `className` keeps it when pressed open (and on hover). */
+export const ShouldKeepClassNameColorWhenOpen: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <Button variant="ghost" className="text-muted-foreground">
+      Muted
+    </Button>
+  ),
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Muted" });
+    // `userEvent.hover` doesn't reach CSS `:hover`; `aria-expanded` gets the same recipe.
+    button.style.transition = "none";
+    button.setAttribute("aria-expanded", "true");
+    await expect(restColor(button)).toBe(resolveColor(colorVar(button, "--muted-foreground")));
   },
 };

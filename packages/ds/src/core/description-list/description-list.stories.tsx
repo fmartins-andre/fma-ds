@@ -3,6 +3,9 @@ import { BuildingIcon, CalendarClockIcon, HashIcon, MapPinIcon } from "lucide-re
 import { expect } from "storybook/test";
 import { Badge } from "@/core/badge/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/core/card/card";
+import { toneVariants } from "@/lib/tone";
+import { colorVar, contrastRatio, resolveColor } from "../../../.storybook/color-helpers";
+import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import {
   DescriptionDetails,
   DescriptionItem,
@@ -120,5 +123,50 @@ export const Stacked: Story = {
     const details = canvas.getAllByRole("definition");
     await expect(terms).toHaveLength(4);
     await expect(details[0]).toHaveTextContent("14/03/2027");
+  },
+};
+
+function Facts({ label }: { label: string }) {
+  return (
+    <DescriptionList aria-label={label}>
+      <DescriptionItem>
+        <DescriptionTerm>Due</DescriptionTerm>
+        <DescriptionDetails>Jan 10</DescriptionDetails>
+      </DescriptionItem>
+    </DescriptionList>
+  );
+}
+
+/**
+ * On a solid spotlight the terms and values read in the band's ink; a surface with its own
+ * background inside the band keeps the usual colors.
+ */
+export const ShouldReadTermsInSpotlightInk: Story = {
+  tags: ["!autodocs"],
+  decorators: [withSpotlightTheme],
+  render: () => (
+    <div data-spotlight data-testid="band" className={`${toneVariants.primary} grid gap-3 p-4`}>
+      <Facts label="On the band" />
+      <div className="bg-card p-2">
+        <Facts label="On a card" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const band = canvasElement.querySelector<HTMLElement>("[data-testid=band]");
+    const [onBand, onCard] = Array.from(canvasElement.querySelectorAll("dt"));
+    if (!band || !onBand || !onCard) throw new Error();
+    const color = (el: Element) => resolveColor(getComputedStyle(el).color);
+    await expect(color(onBand)).not.toBe(resolveColor(colorVar(onBand, "--muted-foreground")));
+    await expect(
+      contrastRatio(getComputedStyle(onBand).color, colorVar(band, "--spotlight-tone")),
+    ).toBeGreaterThanOrEqual(4.5);
+    await expect(color(onCard)).toBe(resolveColor(colorVar(onCard, "--muted-foreground")));
+    const [valueOnBand, valueOnCard] = Array.from(canvasElement.querySelectorAll("dd"));
+    if (!valueOnBand || !valueOnCard) throw new Error();
+    await expect(
+      contrastRatio(getComputedStyle(valueOnBand).color, colorVar(band, "--spotlight-tone")),
+    ).toBeGreaterThanOrEqual(4.5);
+    await expect(color(valueOnCard)).toBe(resolveColor(colorVar(valueOnCard, "--foreground")));
   },
 };

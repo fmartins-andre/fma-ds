@@ -19,6 +19,8 @@
         "position": "relative",
         "isolation": "isolate",
         "--spotlight-tone": "var(--tone, var(--primary))",
+        "--ghost-ink": "var(--spotlight-tone-foreground)",
+        "--ghost-ink-on": "var(--spotlight-on, 0)",
         "--spotlight-tone-foreground": "var(--tone-foreground, var(--primary-foreground))",
         "--spotlight-shade": "black",
         "--spotlight-pole": "var(--tone-soft, var(--spotlight-shade))",
@@ -27,14 +29,19 @@
         "color": "color-mix(\n      in oklab,\n      var(--spotlight-tone-foreground) calc(var(--spotlight-on, 0) * 100%),\n      currentColor\n    )"
       },
       "[data-spotlight=\"soft\"]": {
+        "--ghost-ink-on": "0",
         "--spotlight-tone": "var(--tone-soft, var(--tone, var(--primary)))",
         "--spotlight-tone-foreground": "var(\n      --tone-text,\n      var(--tone-foreground, var(--primary-foreground))\n    )",
         "--spotlight-pole": "var(--tone, var(--spotlight-shade))"
       },
       "[data-spotlight=\"ghost\"]": {
+        "--ghost-ink-on": "0",
         "--spotlight-tone": "transparent",
         "--spotlight-tone-foreground": "var(--tone-text, var(--primary-text))",
         "--spotlight-gradient-to": "var(--tone-soft, var(--primary))"
+      },
+      ":where(.bg-background, .bg-card, .bg-popover, .bg-input-background, .bg-sidebar)": {
+        "--ghost-ink-on": "0"
       },
       "[data-spotlight]::after": {
         "content": "\"\"",
