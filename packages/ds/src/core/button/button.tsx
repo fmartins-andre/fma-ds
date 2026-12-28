@@ -26,7 +26,10 @@ const buttonVariantsConfig = {
     soft: "bg-(--tone-soft) text-(color:--tone-text) hover:bg-(--tone-soft-hover) aria-expanded:bg-(--tone-soft-hover)",
     outline:
       "border-(--tone-line) bg-transparent text-(color:--tone-text) hover:bg-(--tone-hover) aria-expanded:bg-(--tone-hover)",
-    ghost: "text-(color:--tone-text) hover:bg-(--tone-hover) aria-expanded:bg-(--tone-hover)",
+    // At rest in the ink of a solid spotlight it sits on (spotlight.css); hover drops the ink and
+    // shows its own tone, leaving any text color set in className alone.
+    ghost:
+      "text-[color-mix(in_oklab,var(--ghost-ink,transparent)_calc(var(--ghost-ink-on,0)*100%),var(--tone-text))] hover:bg-(--tone-hover) hover:[--ghost-ink-on:0] aria-expanded:bg-(--tone-hover) aria-expanded:[--ghost-ink-on:0]",
   },
   size: {
     default: "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",

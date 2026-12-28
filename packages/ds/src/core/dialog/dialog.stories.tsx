@@ -49,7 +49,7 @@ import {
   TimelineTitle,
 } from "@/core/timeline/timeline";
 import { type DialogController, useDialogPromise } from "@/hooks/use-dialog-promise";
-import { isTransparentImage, resolveColor } from "../../../.storybook/color-helpers";
+import { contrastRatio, isTransparentImage, resolveColor } from "../../../.storybook/color-helpers";
 import { withSpotlightTheme } from "../../../.storybook/spotlight-theme";
 import { Button, LinkButton } from "../button/button";
 import {
@@ -845,7 +845,10 @@ export const Soft: Story = {
   },
 };
 
-/** Without a spotlight fill in the theme, `spotlight` changes nothing about the header. */
+/**
+ * Without a spotlight fill in the theme, `spotlight` changes nothing about the header but the
+ * room it keeps on the right for the close button.
+ */
 export const ShouldNotChangeWithoutFill: Story = {
   tags: ["!autodocs"],
   render: (args) => (
@@ -888,7 +891,11 @@ export const ShouldNotChangeWithoutFill: Story = {
     };
     const without = await read("Without");
     const withSpotlight = await read("With");
-    await expect(withSpotlight).toEqual(without);
+    await expect(withSpotlight[1]).toBe("0px 32px 0px 0px");
+    await expect([withSpotlight[0], ...withSpotlight.slice(2)]).toEqual([
+      without[0],
+      ...without.slice(2),
+    ]);
   },
 };
 
@@ -946,5 +953,53 @@ export const ShouldKeepOneCloseInsideAWrapper: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Open" }));
     const dialog = await within(document.body).findByRole("dialog");
     await expect(within(dialog).getAllByRole("button", { name: "Close" })).toHaveLength(1);
+  },
+};
+
+/**
+ * On a solid spotlight header the close button rests in the header's ink, and its hover chip
+ * keeps the X readable (the chip and the X come from the button's own tone), in light and dark.
+ */
+export const ShouldKeepCloseButtonContrast: Story = {
+  tags: ["!autodocs"],
+  decorators: [withSpotlightTheme],
+  render: (args) => (
+    <DialogTrigger>
+      <Button variant="outline">Open</Button>
+      <Dialog {...args}>
+        <DialogHeader spotlight>
+          <DialogTitle>Publish the changes?</DialogTitle>
+          <DialogDescription>Everyone with access will see the new version.</DialogDescription>
+        </DialogHeader>
+      </Dialog>
+    </DialogTrigger>
+  ),
+  play: async ({ canvas }) => {
+    const root = document.documentElement;
+    for (const dark of [false, true]) {
+      root.classList.toggle("dark", dark);
+      try {
+        await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+        const dialog = await within(document.body).findByRole("dialog");
+        const header = dialog.querySelector<HTMLElement>("[data-slot=dialog-header]");
+        if (!header) throw new Error();
+        const close = within(dialog).getByRole("button", { name: "Close" });
+        await expect(resolveColor(getComputedStyle(close).color)).toBe(
+          resolveColor(getComputedStyle(header).color),
+        );
+        // `userEvent.hover` doesn't reach CSS `:hover`; `aria-expanded` gets the same recipe.
+        // `transition-all` would report the colors before the change.
+        close.style.transition = "none";
+        close.setAttribute("aria-expanded", "true");
+        const pressed = getComputedStyle(close);
+        await expect(contrastRatio(pressed.backgroundColor, pressed.color)).toBeGreaterThanOrEqual(
+          3,
+        );
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
+      } finally {
+        root.classList.remove("dark");
+      }
+    }
   },
 };

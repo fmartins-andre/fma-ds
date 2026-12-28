@@ -95,6 +95,7 @@ describe("spotlight css", () => {
       "[data-spotlight]",
       '[data-spotlight="soft"]',
       '[data-spotlight="ghost"]',
+      ":where(.bg-background, .bg-card, .bg-popover, .bg-input-background, .bg-sidebar)",
       "[data-spotlight]::after",
       "@supports (color: oklch(from red l c h))",
     ]);

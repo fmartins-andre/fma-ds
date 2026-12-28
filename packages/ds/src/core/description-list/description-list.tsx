@@ -64,7 +64,7 @@ function DescriptionTerm({ className, ...props }: React.ComponentProps<"dt">) {
     <dt
       data-slot="description-term"
       className={cn(
-        "flex min-w-0 items-center gap-1.5 text-muted-foreground [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-4",
+        "flex min-w-0 items-center gap-1.5 text-[color-mix(in_oklab,var(--ghost-ink,transparent)_calc(var(--ghost-ink-on,0)*75%),var(--muted-foreground))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-4",
         "group-data-[layout=stacked]/description-list:text-xs",
         className,
       )}
@@ -79,7 +79,7 @@ function DescriptionDetails({ className, ...props }: React.ComponentProps<"dd">)
     <dd
       data-slot="description-details"
       className={cn(
-        "min-w-0 font-medium break-words text-foreground",
+        "min-w-0 font-medium break-words text-[color-mix(in_oklab,var(--ghost-ink,transparent)_calc(var(--ghost-ink-on,0)*100%),var(--foreground))]",
         "group-data-[layout=inline]/description-list:text-right group-data-[layout=inline]/description-list:tabular-nums",
         className,
       )}

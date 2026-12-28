@@ -77,6 +77,15 @@ describe("Button", () => {
     expect(css).not.toContain("text-(color:--tone-foreground)");
   });
 
+  it("ghost rests in the spotlight ink and hovers in its tone text", () => {
+    const ghost = buttonVariantsConfig.variant.ghost;
+    expect(ghost).toContain("--ghost-ink-on");
+    expect(ghost).toContain("hover:[--ghost-ink-on:0]");
+    expect(ghost).toContain("aria-expanded:[--ghost-ink-on:0]");
+    expect(ghost).not.toContain("hover:text-");
+    expect(ghost).toContain("hover:bg-(--tone-hover)");
+  });
+
   it("the other variants on a surface take toneSurface", () => {
     expect(buttonVariants({ variant: "ghost", tone: "info", surface: "soft" })).toContain(
       "[--tone-hover:var(--tone-base,var(--background))]",
@@ -404,7 +413,8 @@ describe("variant recipes", () => {
         solid: ["bg-(--tone)", "text-(color:--tone-foreground)"],
         soft: ["bg-(--tone-soft)", "text-(color:--tone-text)", "hover:bg-(--tone-soft-hover)"],
         outline: ["border-(--tone-line)", "text-(color:--tone-text)", "hover:bg-(--tone-hover)"],
-        ghost: ["text-(color:--tone-text)", "hover:bg-(--tone-hover)"],
+        // At rest the ghost mixes the spotlight ink into --tone-text (spotlight.css).
+        ghost: ["var(--tone-text))]", "hover:bg-(--tone-hover)"],
       },
     },
     {

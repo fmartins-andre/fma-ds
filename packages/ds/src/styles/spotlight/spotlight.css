@@ -24,12 +24,21 @@
  * fixed/absolute/sticky, [--spotlight-pole:...]) beats them: with the fill off nothing changes, and
  * with it on that utility still wins, so components drop their own text color on a spotlight
  * element.
+ *
+ * Descendants that paint text read the ink through two inherited variables: --ghost-ink (the
+ * ink) and --ghost-ink-on (how much of it, 0 to 1). Only a solid spotlight with the fill on turns
+ * it on; a soft or ghost spotlight, and any surface that paints its own background, turn it off
+ * for their subtree. A ghost Button rests in the ink (its hover chip keeps its own tone) and a
+ * DescriptionTerm reads it at 75% (DescriptionDetails at 100%); read them as
+ * color-mix(in oklab, var(--ghost-ink, transparent) calc(var(--ghost-ink-on, 0) * N%), <usual>).
  */
 @layer components {
   [data-spotlight] {
     position: relative;
     isolation: isolate;
     --spotlight-tone: var(--tone, var(--primary));
+    --ghost-ink: var(--spotlight-tone-foreground);
+    --ghost-ink-on: var(--spotlight-on, 0);
     --spotlight-tone-foreground: var(--tone-foreground, var(--primary-foreground));
     /* Black here, by the ink's lightness under @supports: the pole without a tone class. */
     --spotlight-shade: black;
@@ -86,6 +95,7 @@
 
   /* Soft: the tone's soft color, its in-tone text, ending toward the full tone. */
   [data-spotlight="soft"] {
+    --ghost-ink-on: 0;
     --spotlight-tone: var(--tone-soft, var(--tone, var(--primary)));
     --spotlight-tone-foreground: var(
       --tone-text,
@@ -99,9 +109,16 @@
    * ending on the tone's soft color. Without a tone class it ends on primary, never empty.
    */
   [data-spotlight="ghost"] {
+    --ghost-ink-on: 0;
     --spotlight-tone: transparent;
     --spotlight-tone-foreground: var(--tone-text, var(--primary-text));
     --spotlight-gradient-to: var(--tone-soft, var(--primary));
+  }
+
+  /* Surfaces with their own background: their text is not on the band. Zero specificity, so a
+   * spotlight on the same element still wins. */
+  :where(.bg-background, .bg-card, .bg-popover, .bg-input-background, .bg-sidebar) {
+    --ghost-ink-on: 0;
   }
 
   [data-spotlight]::after {

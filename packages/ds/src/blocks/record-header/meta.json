@@ -1,0 +1,8 @@
+{
+  "name": "record-header",
+  "category": "blocks",
+  "status": "experimental",
+  "source": "original",
+  "description": "The top of a record's detail (an invoice, an order, a customer, a ticket): which record it is and what you can do with it. It goes inside a `DialogHeader`, a `CardHeader` (usually with `spotlight`) or at the top of a page, and lays its parts out by its own width: one column when narrow; when wide, the actions beside the identity and the facts under them, on the right (across the whole row when there is no figure).\n\n- **`RecordHeaderIdentity`**: the type and ID line and the title, both yours: `DialogDescription` and `DialogTitle` in a modal (they label it), `CardTitle` in a card, an `<h1>` on a page. Without a figure, the status goes here, beside the title.\n- **`RecordHeaderFigure`**: the key figure (a total, a balance) with the status `Badge` beside it. Optional.\n- **`RecordHeaderFacts`**: a `DescriptionList` of a few `DescriptionItem`s in a row, ruled apart.\n- **`RecordHeaderActions`**: the record's actions, usually ghost icon `Button`s with a `Tooltip` and an `aria-label`. On a solid spotlight they rest in the band's text color and show their own tone on hover.",
+  "tags": ["block", "header", "record", "detail"]
+}
