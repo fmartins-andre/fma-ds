@@ -33,7 +33,7 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@fma-ds/registry": "workspace:*",
-    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.0",
     "@internationalized/date": "^3.12.4",
     "@maskito/core": "^5.7.0",
     "@maskito/kit": "^5.7.0",
